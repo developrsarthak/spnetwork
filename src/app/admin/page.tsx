@@ -170,7 +170,7 @@ export default function AdminPage() {
             </TabsList>
 
             <AnimatePresence mode="wait">
-              <TabsContent value="staff">
+              <TabsContent value="staff" key="tab-staff">
                 <motion.div initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }}>
                   <Card className="bg-white/5 border-white/10 text-white rounded-[2.5rem] overflow-hidden">
                     <CardHeader className="flex flex-row items-center justify-between p-8 border-b border-white/5">
@@ -180,9 +180,9 @@ export default function AdminPage() {
                       </Button>
                     </CardHeader>
                     <CardContent className="p-8 space-y-4">
-                      {staff?.map((s) => (
+                      {staff?.map((s, idx) => (
                         <AdminItemRow 
-                          key={s.id} 
+                          key={s.id || `staff-${idx}`} 
                           item={s} 
                           collectionName="staff_members" 
                           fields={[
@@ -198,7 +198,7 @@ export default function AdminPage() {
                 </motion.div>
               </TabsContent>
 
-              <TabsContent value="coupons">
+              <TabsContent value="coupons" key="tab-coupons">
                 <motion.div initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }}>
                   <Card className="bg-white/5 border-white/10 text-white rounded-[2.5rem] overflow-hidden">
                     <CardHeader className="flex flex-row items-center justify-between p-8 border-b border-white/5">
@@ -208,9 +208,9 @@ export default function AdminPage() {
                       </Button>
                     </CardHeader>
                     <CardContent className="p-8 space-y-4">
-                      {coupons?.map((c) => (
+                      {coupons?.map((c, idx) => (
                         <AdminItemRow 
-                          key={c.id} 
+                          key={c.id || `coupon-${idx}`} 
                           item={c} 
                           collectionName="coupons" 
                           fields={[
@@ -225,7 +225,7 @@ export default function AdminPage() {
                 </motion.div>
               </TabsContent>
 
-              <TabsContent value="votes">
+              <TabsContent value="votes" key="tab-votes">
                 <motion.div initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }}>
                   <Card className="bg-white/5 border-white/10 text-white rounded-[2.5rem] overflow-hidden">
                     <CardHeader className="flex flex-row items-center justify-between p-8 border-b border-white/5">
@@ -235,9 +235,9 @@ export default function AdminPage() {
                       </Button>
                     </CardHeader>
                     <CardContent className="p-8 space-y-4">
-                      {votes?.map((v) => (
+                      {votes?.map((v, idx) => (
                         <AdminItemRow 
-                          key={v.id} 
+                          key={v.id || `vote-${idx}`} 
                           item={v} 
                           collectionName="vote_links" 
                           fields={[
@@ -252,7 +252,7 @@ export default function AdminPage() {
                 </motion.div>
               </TabsContent>
 
-              <TabsContent value="store">
+              <TabsContent value="store" key="tab-store">
                 <motion.div initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }}>
                   <div className="grid grid-cols-1 gap-8">
                     <Card className="bg-white/5 border-white/10 text-white rounded-[2.5rem] overflow-hidden">
@@ -265,9 +265,9 @@ export default function AdminPage() {
                         </div>
                       </CardHeader>
                       <CardContent className="p-8 space-y-4">
-                        {storeItems?.map((item) => (
+                        {storeItems?.map((item, idx) => (
                           <AdminItemRow 
-                            key={item.id} 
+                            key={item.id || `store-${idx}`} 
                             item={item} 
                             collectionName="store_items" 
                             fields={[
