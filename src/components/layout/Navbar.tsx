@@ -54,17 +54,23 @@ export function Navbar() {
               <Link href="/auth/login">
                 <motion.div 
                   whileHover={{ scale: 1.1, x: 5 }}
-                  className="size-12 flex items-center justify-center rounded-2xl bg-black/60 backdrop-blur-xl border border-white/10 text-white/60 hover:text-primary hover:border-primary transition-all shadow-2xl group"
+                  className="size-12 flex items-center justify-center rounded-2xl bg-black/60 backdrop-blur-xl border border-white/10 text-white/60 hover:text-primary hover:border-primary transition-all shadow-2xl group relative"
                 >
                   <LogIn className="size-6 group-hover:drop-shadow-[0_0_8px_rgba(127,255,0,0.5)]" />
+                  <span className="absolute left-16 bg-black/80 backdrop-blur-md border border-white/10 px-3 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-widest text-white opacity-0 group-hover:opacity-100 -translate-x-4 group-hover:translate-x-0 transition-all pointer-events-none whitespace-nowrap shadow-2xl">
+                    Login
+                  </span>
                 </motion.div>
               </Link>
               <Link href="/auth/register">
                 <motion.div 
                   whileHover={{ scale: 1.1, x: 5 }}
-                  className="size-12 flex items-center justify-center rounded-2xl bg-black/60 backdrop-blur-xl border border-white/10 text-white/60 hover:text-primary hover:border-primary transition-all shadow-2xl group"
+                  className="size-12 flex items-center justify-center rounded-2xl bg-black/60 backdrop-blur-xl border border-white/10 text-white/60 hover:text-primary hover:border-primary transition-all shadow-2xl group relative"
                 >
                   <UserPlus className="size-6 group-hover:drop-shadow-[0_0_8px_rgba(127,255,0,0.5)]" />
+                  <span className="absolute left-16 bg-black/80 backdrop-blur-md border border-white/10 px-3 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-widest text-white opacity-0 group-hover:opacity-100 -translate-x-4 group-hover:translate-x-0 transition-all pointer-events-none whitespace-nowrap shadow-2xl">
+                    Register
+                  </span>
                 </motion.div>
               </Link>
             </motion.div>
@@ -77,17 +83,23 @@ export function Navbar() {
               className="flex flex-col gap-4"
             >
               <motion.div 
-                whileHover={{ scale: 1.1 }}
-                className="size-12 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary font-black text-xs shadow-lg"
+                whileHover={{ scale: 1.1, x: 5 }}
+                className="size-12 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary font-black text-xs shadow-lg group relative"
               >
                 {user.displayName?.substring(0, 2).toUpperCase() || user.email?.substring(0, 2).toUpperCase() || <UserIcon className="size-5" />}
+                <span className="absolute left-16 bg-black/80 backdrop-blur-md border border-white/10 px-3 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-widest text-white opacity-0 group-hover:opacity-100 -translate-x-4 group-hover:translate-x-0 transition-all pointer-events-none whitespace-nowrap shadow-2xl">
+                  {user.displayName || 'Profile'}
+                </span>
               </motion.div>
               <motion.button 
                 whileHover={{ scale: 1.1, x: 5 }}
                 onClick={() => signOut(auth)} 
-                className="size-12 flex items-center justify-center rounded-2xl bg-red-500/10 backdrop-blur-xl border border-red-500/30 text-red-500 hover:bg-red-500 hover:text-white transition-all shadow-2xl group"
+                className="size-12 flex items-center justify-center rounded-2xl bg-red-500/10 backdrop-blur-xl border border-red-500/30 text-red-500 hover:bg-red-500 hover:text-white transition-all shadow-2xl group relative"
               >
                 <LogOut className="size-6" />
+                <span className="absolute left-16 bg-red-500/80 backdrop-blur-md border border-red-500/10 px-3 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-widest text-white opacity-0 group-hover:opacity-100 -translate-x-4 group-hover:translate-x-0 transition-all pointer-events-none whitespace-nowrap shadow-2xl">
+                  Logout
+                </span>
               </motion.button>
             </motion.div>
           )}
