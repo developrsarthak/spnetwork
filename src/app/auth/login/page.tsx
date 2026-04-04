@@ -1,13 +1,47 @@
+'use client';
 
+import { useState } from 'react';
 import { Navbar } from "@/components/layout/Navbar"
 import { Footer } from "@/components/layout/Footer"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import Link from "next/link"
-import { LogIn } from "lucide-react"
+import { LogIn, Loader2 } from "lucide-react"
+import { useAuth } from "@/firebase";
+import { initiateEmailSignIn } from "@/firebase/non-blocking-login";
+import { useToast } from "@/hooks/use-toast";
+import { useRouter } from "next/navigation";
 
 export default function LoginPage() {
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
+  const auth = useAuth();
+  const { toast } = useToast();
+  const router = useRouter();
+
+  const handleLogin = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!email || !password) return;
+
+    setIsLoading(true);
+    // Note: non-blocking login doesn't return a promise we can await directly for success here,
+    // but the FirebaseProvider handles the user state change.
+    // We use a small timeout to allow the auth state to settle before checking or redirecting.
+    initiateEmailSignIn(auth, email, password);
+    
+    // Feedback to user
+    setTimeout(() => {
+      setIsLoading(false);
+      toast({
+        title: "Attempting login...",
+        description: "Redirecting you if successful.",
+      });
+      router.push("/");
+    }, 2000);
+  };
+
   return (
     <div className="flex flex-col min-h-screen">
       <Navbar />
@@ -21,20 +55,40 @@ export default function LoginPage() {
               <p className="text-muted-foreground">Sign in to your SPNETWORK account</p>
             </div>
 
-            <form className="space-y-6">
+            <form className="space-y-6" onSubmit={handleLogin}>
               <div className="space-y-2">
-                <Label htmlFor="email">Email or Username</Label>
-                <Input id="email" placeholder="steve@minecraft.net" className="rounded-xl h-12 bg-white/5 border-white/5 focus:border-primary/50 transition-all" />
+                <Label htmlFor="email">Email Address</Label>
+                <Input 
+                  id="email" 
+                  type="email"
+                  placeholder="steve@minecraft.net" 
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="rounded-xl h-12 bg-white/5 border-white/5 focus:border-primary/50 transition-all" 
+                  required
+                />
               </div>
               <div className="space-y-2">
                 <div className="flex justify-between items-center">
                   <Label htmlFor="password">Password</Label>
                   <Link href="#" className="text-xs text-primary hover:underline">Forgot password?</Link>
                 </div>
-                <Input id="password" type="password" placeholder="••••••••" className="rounded-xl h-12 bg-white/5 border-white/5 focus:border-primary/50 transition-all" />
+                <Input 
+                  id="password" 
+                  type="password" 
+                  placeholder="••••••••" 
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="rounded-xl h-12 bg-white/5 border-white/5 focus:border-primary/50 transition-all" 
+                  required
+                />
               </div>
-              <Button className="w-full btn-primary h-12 rounded-xl text-lg gap-2">
-                <LogIn className="size-4" />
+              <Button 
+                type="submit" 
+                disabled={isLoading}
+                className="w-full btn-primary h-12 rounded-xl text-lg gap-2"
+              >
+                {isLoading ? <Loader2 className="size-4 animate-spin" /> : <LogIn className="size-4" />}
                 Sign In
               </Button>
             </form>

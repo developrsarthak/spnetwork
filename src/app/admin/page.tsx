@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState } from 'react';
@@ -10,10 +9,13 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useFirestore, useCollection, useUser, useMemoFirebase } from "@/firebase";
-import { collection, doc, setDoc, deleteDoc, serverTimestamp, query, orderBy } from "firebase/firestore";
-import { ShieldCheck, Plus, Trash2, Edit, Save, PlusCircle, Star } from "lucide-react";
-import { setDocumentNonBlocking, addDocumentNonBlocking, deleteDocumentNonBlocking } from "@/firebase/non-blocking-updates";
+import { collection, doc, query, orderBy } from "firebase/firestore";
+import { ShieldCheck, Plus, Trash2, Edit, Save } from "lucide-react";
+import { setDocumentNonBlocking, deleteDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { useToast } from "@/hooks/use-toast";
+import Link from 'next/link';
+
+const ADMIN_EMAIL = "rg6636016@gmail.com";
 
 export default function AdminPage() {
   const { user, isUserLoading } = useUser();
@@ -30,8 +32,30 @@ export default function AdminPage() {
   const { data: storeItems } = useCollection(storeQuery);
   const { data: promotions } = useCollection(promotionsQuery);
 
-  if (isUserLoading) return <div className="min-h-screen bg-black flex items-center justify-center text-primary">Checking permissions...</div>;
-  if (!user) return <div className="min-h-screen bg-black flex items-center justify-center text-white">Please log in to access the admin panel.</div>;
+  if (isUserLoading) return <div className="min-h-screen bg-black flex items-center justify-center text-primary font-bold uppercase tracking-widest">Verifying Identity...</div>;
+  
+  if (!user) {
+    return (
+      <div className="min-h-screen bg-black flex flex-col items-center justify-center p-4">
+        <h2 className="text-2xl font-black uppercase mb-6">Restricted Access</h2>
+        <Button asChild className="bg-primary text-black font-bold">
+          <Link href="/auth/login">Please Log In</Link>
+        </Button>
+      </div>
+    );
+  }
+
+  if (user.email !== ADMIN_EMAIL) {
+    return (
+      <div className="min-h-screen bg-black flex flex-col items-center justify-center p-4 text-center">
+        <h2 className="text-2xl font-black uppercase text-red-500 mb-4">Access Denied</h2>
+        <p className="text-white/60 mb-8 max-w-md">You do not have permission to access the management console. This area is reserved for the network owner.</p>
+        <Button asChild variant="outline">
+          <Link href="/">Return Home</Link>
+        </Button>
+      </div>
+    );
+  }
 
   const handleAddStaff = () => {
     const id = doc(collection(firestore, 'staff_members')).id;
@@ -82,7 +106,7 @@ export default function AdminPage() {
           </div>
 
           <Tabs defaultValue="staff" className="w-full">
-            <TabsList className="bg-white/5 border border-white/10 p-1 mb-8">
+            <TabsList className="bg-white/5 border border-white/10 p-1 mb-8 overflow-x-auto justify-start">
               <TabsTrigger value="staff">Staff</TabsTrigger>
               <TabsTrigger value="votes">Vote Links</TabsTrigger>
               <TabsTrigger value="store">Store</TabsTrigger>
@@ -154,6 +178,24 @@ export default function AdminPage() {
                   </CardContent>
                 </Card>
               </div>
+            </TabsContent>
+
+            <TabsContent value="promotions">
+              <Card className="bg-white/5 border-white/10 text-white">
+                <CardHeader>
+                  <CardTitle>Active Promotions</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  {promotions?.map((p) => (
+                    <AdminItemRow 
+                      key={p.id} 
+                      item={p} 
+                      collectionName="promotions" 
+                      fields={['title', 'description', 'isActive']} 
+                    />
+                  ))}
+                </CardContent>
+              </Card>
             </TabsContent>
           </Tabs>
         </div>
