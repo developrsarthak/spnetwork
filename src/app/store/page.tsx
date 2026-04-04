@@ -31,16 +31,22 @@ import { collection, query, orderBy, where } from "firebase/firestore";
 export default function StorePage() {
   const { toast } = useToast();
   const [coupon, setCoupon] = useState("");
+  const [appliedCoupon, setAppliedCoupon] = useState<{ code: string, percent: number } | null>(null);
   const firestore = useFirestore();
 
   const storeQuery = useMemoFirebase(() => query(collection(firestore, 'store_items'), orderBy('order', 'asc')), [firestore]);
+  const couponsQuery = useMemoFirebase(() => query(collection(firestore, 'coupons'), where('isActive', '==', true)), [firestore]);
+
   const { data: storeItems, isLoading } = useCollection(storeQuery);
+  const { data: coupons } = useCollection(couponsQuery);
 
   const handleApplyCoupon = () => {
-    if (coupon.toUpperCase() === "LAUNCH") {
-      toast({ title: "Coupon Applied!", description: "Your 10% discount has been activated." });
+    const found = coupons?.find(c => c.code.toUpperCase() === coupon.toUpperCase());
+    if (found) {
+      setAppliedCoupon({ code: found.code, percent: found.discountPercent });
+      toast({ title: "Coupon Applied!", description: `Your ${found.discountPercent}% discount has been activated.` });
     } else {
-      toast({ variant: "destructive", title: "Invalid Code", description: "This coupon does not exist." });
+      toast({ variant: "destructive", title: "Invalid Code", description: "This coupon does not exist or is inactive." });
     }
   };
 
@@ -73,7 +79,7 @@ export default function StorePage() {
             <div className="inline-flex items-center gap-3 px-6 py-2 rounded-full bg-primary/10 border border-primary/30 mb-8 animate-pulse-subtle">
               <Clock className="size-4 text-primary" />
               <span className="text-[10px] md:text-xs font-black uppercase tracking-[0.2em] text-primary">
-                Launch Special: Extra 10% OFF on all items!
+                {appliedCoupon ? `Applied: ${appliedCoupon.code} (-${appliedCoupon.percent}%)` : "Launch Special: Extra 10% OFF on all items!"}
               </span>
             </div>
             <h1 className="text-6xl md:text-8xl font-black uppercase font-headline mb-6 tracking-tighter">

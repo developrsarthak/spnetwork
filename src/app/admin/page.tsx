@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -8,9 +9,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Switch } from "@/components/ui/switch";
 import { useFirestore, useCollection, useUser, useMemoFirebase } from "@/firebase";
 import { collection, doc, query, orderBy } from "firebase/firestore";
-import { ShieldCheck, Plus, Trash2, Edit, Save } from "lucide-react";
+import { ShieldCheck, Plus, Trash2, Edit, Save, Ticket } from "lucide-react";
 import { setDocumentNonBlocking, deleteDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { useToast } from "@/hooks/use-toast";
 import Link from 'next/link';
@@ -25,12 +27,12 @@ export default function AdminPage() {
   const staffQuery = useMemoFirebase(() => query(collection(firestore, 'staff_members'), orderBy('order', 'asc')), [firestore]);
   const voteQuery = useMemoFirebase(() => query(collection(firestore, 'vote_links'), orderBy('order', 'asc')), [firestore]);
   const storeQuery = useMemoFirebase(() => query(collection(firestore, 'store_items'), orderBy('order', 'asc')), [firestore]);
-  const promotionsQuery = useMemoFirebase(() => collection(firestore, 'promotions'), [firestore]);
+  const couponsQuery = useMemoFirebase(() => collection(firestore, 'coupons'), [firestore]);
 
   const { data: staff } = useCollection(staffQuery);
   const { data: votes } = useCollection(voteQuery);
   const { data: storeItems } = useCollection(storeQuery);
-  const { data: promotions } = useCollection(promotionsQuery);
+  const { data: coupons } = useCollection(couponsQuery);
 
   if (isUserLoading) return <div className="min-h-screen bg-black flex items-center justify-center text-primary font-bold uppercase tracking-widest">Verifying Identity...</div>;
   
@@ -65,6 +67,16 @@ export default function AdminPage() {
       role: 'Helper',
       avatarUrl: 'https://picsum.photos/seed/new/200/200',
       order: (staff?.length || 0) + 1
+    }, { merge: true });
+  };
+
+  const handleAddCoupon = () => {
+    const id = doc(collection(firestore, 'coupons')).id;
+    setDocumentNonBlocking(doc(firestore, 'coupons', id), {
+      id,
+      code: 'NEWCODE',
+      discountPercent: 10,
+      isActive: true
     }, { merge: true });
   };
 
@@ -107,16 +119,16 @@ export default function AdminPage() {
 
           <Tabs defaultValue="staff" className="w-full">
             <TabsList className="bg-white/5 border border-white/10 p-1 mb-8 overflow-x-auto justify-start">
-              <TabsTrigger value="staff">Staff</TabsTrigger>
+              <TabsTrigger value="staff">Staff Roles & Skins</TabsTrigger>
+              <TabsTrigger value="coupons">Coupon Codes</TabsTrigger>
               <TabsTrigger value="votes">Vote Links</TabsTrigger>
-              <TabsTrigger value="store">Store</TabsTrigger>
-              <TabsTrigger value="promotions">Promotions</TabsTrigger>
+              <TabsTrigger value="store">Store Management</TabsTrigger>
             </TabsList>
 
             <TabsContent value="staff">
               <Card className="bg-white/5 border-white/10 text-white">
                 <CardHeader className="flex flex-row items-center justify-between">
-                  <CardTitle>Manage Staff</CardTitle>
+                  <CardTitle>Manage Staff Team</CardTitle>
                   <Button onClick={handleAddStaff} size="sm" className="bg-primary text-black font-bold">
                     <Plus className="size-4 mr-2" /> Add Staff
                   </Button>
@@ -127,7 +139,37 @@ export default function AdminPage() {
                       key={s.id} 
                       item={s} 
                       collectionName="staff_members" 
-                      fields={['name', 'role', 'avatarUrl', 'order']} 
+                      fields={[
+                        { name: 'name', type: 'text', label: 'Minecraft Name' },
+                        { name: 'role', type: 'text', label: 'Role' },
+                        { name: 'avatarUrl', type: 'text', label: 'Skin URL' },
+                        { name: 'order', type: 'number', label: 'Display Order' }
+                      ]} 
+                    />
+                  ))}
+                </CardContent>
+              </Card>
+            </TabsContent>
+
+            <TabsContent value="coupons">
+              <Card className="bg-white/5 border-white/10 text-white">
+                <CardHeader className="flex flex-row items-center justify-between">
+                  <CardTitle>Manage Coupons</CardTitle>
+                  <Button onClick={handleAddCoupon} size="sm" className="bg-primary text-black font-bold">
+                    <Ticket className="size-4 mr-2" /> Create Coupon
+                  </Button>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  {coupons?.map((c) => (
+                    <AdminItemRow 
+                      key={c.id} 
+                      item={c} 
+                      collectionName="coupons" 
+                      fields={[
+                        { name: 'code', type: 'text', label: 'Coupon Code' },
+                        { name: 'discountPercent', type: 'number', label: 'Off %' },
+                        { name: 'isActive', type: 'boolean', label: 'Active' }
+                      ]} 
                     />
                   ))}
                 </CardContent>
@@ -148,7 +190,11 @@ export default function AdminPage() {
                       key={v.id} 
                       item={v} 
                       collectionName="vote_links" 
-                      fields={['title', 'url', 'order']} 
+                      fields={[
+                        { name: 'title', type: 'text', label: 'Site Title' },
+                        { name: 'url', type: 'text', label: 'Site URL' },
+                        { name: 'order', type: 'number', label: 'Order' }
+                      ]} 
                     />
                   ))}
                 </CardContent>
@@ -159,7 +205,7 @@ export default function AdminPage() {
               <div className="grid grid-cols-1 gap-8">
                 <Card className="bg-white/5 border-white/10 text-white">
                   <CardHeader className="flex flex-row items-center justify-between">
-                    <CardTitle>Store Items (Ranks/Coins/Bundles)</CardTitle>
+                    <CardTitle>Store Items</CardTitle>
                     <div className="flex gap-2">
                       <Button onClick={() => handleAddStoreItem('rank')} size="sm" variant="outline">Add Rank</Button>
                       <Button onClick={() => handleAddStoreItem('coins')} size="sm" variant="outline">Add Coins</Button>
@@ -172,30 +218,18 @@ export default function AdminPage() {
                         key={item.id} 
                         item={item} 
                         collectionName="store_items" 
-                        fields={['name', 'price', 'category', 'type', 'order']} 
+                        fields={[
+                          { name: 'name', type: 'text', label: 'Name' },
+                          { name: 'price', type: 'text', label: 'Price (e.g. 69₹)' },
+                          { name: 'category', type: 'text', label: 'Category' },
+                          { name: 'type', type: 'text', label: 'Type' },
+                          { name: 'order', type: 'number', label: 'Order' }
+                        ]} 
                       />
                     ))}
                   </CardContent>
                 </Card>
               </div>
-            </TabsContent>
-
-            <TabsContent value="promotions">
-              <Card className="bg-white/5 border-white/10 text-white">
-                <CardHeader>
-                  <CardTitle>Active Promotions</CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  {promotions?.map((p) => (
-                    <AdminItemRow 
-                      key={p.id} 
-                      item={p} 
-                      collectionName="promotions" 
-                      fields={['title', 'description', 'isActive']} 
-                    />
-                  ))}
-                </CardContent>
-              </Card>
             </TabsContent>
           </Tabs>
         </div>
@@ -223,15 +257,26 @@ function AdminItemRow({ item, collectionName, fields }: any) {
 
   return (
     <div className="flex flex-wrap items-end gap-4 p-4 rounded-xl bg-white/5 border border-white/10">
-      {fields.map((field: string) => (
-        <div key={field} className="flex-1 min-w-[150px] space-y-1">
-          <Label className="text-[10px] uppercase font-bold text-white/40">{field}</Label>
-          <Input 
-            value={data[field]} 
-            onChange={(e) => setData({ ...data, [field]: field === 'order' ? Number(e.target.value) : e.target.value })}
-            className="bg-black/40 border-white/10 text-xs"
-            disabled={!isEditing}
-          />
+      {fields.map((field: any) => (
+        <div key={field.name} className="flex-1 min-w-[120px] space-y-1">
+          <Label className="text-[10px] uppercase font-bold text-white/40">{field.label}</Label>
+          {field.type === 'boolean' ? (
+            <div className="h-10 flex items-center">
+              <Switch 
+                checked={data[field.name]} 
+                onCheckedChange={(checked) => setData({ ...data, [field.name]: checked })}
+                disabled={!isEditing}
+              />
+            </div>
+          ) : (
+            <Input 
+              type={field.type}
+              value={data[field.name]} 
+              onChange={(e) => setData({ ...data, [field.name]: field.type === 'number' ? Number(e.target.value) : e.target.value })}
+              className="bg-black/40 border-white/10 text-xs h-10"
+              disabled={!isEditing}
+            />
+          )}
         </div>
       ))}
       <div className="flex gap-2">

@@ -1,53 +1,20 @@
-/**
- * SPNETWORK SECURITY RULES
- *
- * Core Philosophy:
- * This ruleset implements a Database-Based Access Control (DBAC) model for a Minecraft community website. 
- * Authorization is primarily driven by administrative status and user ownership. Administrative 
- * status is decoupled from user profile data and stored in a dedicated 'admin_roles' collection 
- * to ensure high performance and Authorization Independence.
- *
- * Data Structure:
- * - /users/{userId}: User profiles, readable and updatable by the owner or administrators.
- * - /admin_roles/{adminId}: A lookup collection where the presence of a UID grants full administrative rights.
- * - /posts, /staff_members, /vote_links, /rules, /promotions, /configuration, /store_items: Publicly readable data 
- *   managed exclusively by administrators.
- * - /posts_drafts: Administrative workspace for unpublished content, hidden from the public.
- */
 
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // --- GLOBAL HELPER FUNCTIONS ---
-
-    /** 
-     * @description Basic check for authenticated users.
-     */
     function isSignedIn() {
       return request.auth != null;
     }
 
-    /** 
-     * @description Checks if the current user's UID exists in the admin_roles collection.
-     * This is a performant lookup-based authorization check.
-     */
     function isAdmin() {
       return isSignedIn() && exists(/databases/$(database)/documents/admin_roles/$(request.auth.uid));
     }
 
-    /** 
-     * @description Checks if the user's UID matches a provided path variable.
-     */
     function isOwner(userId) {
       return isSignedIn() && request.auth.uid == userId;
     }
 
-    // --- COLLECTION RULES ---
-
-    /**
-     * @description User profiles. Users can manage their own data; admins have full override.
-     */
     match /users/{userId} {
       allow get: if isOwner(userId) || isAdmin();
       allow list: if isAdmin() || isOwner(userId);
@@ -56,9 +23,6 @@ service cloud.firestore {
       allow delete: if isAdmin() && resource != null;
     }
 
-    /**
-     * @description Administrative role lookup. Only admins can manage this collection.
-     */
     match /admin_roles/{adminId} {
       allow get, list: if isAdmin();
       allow create: if isAdmin();
@@ -66,9 +30,6 @@ service cloud.firestore {
       allow delete: if isAdmin() && resource != null;
     }
 
-    /**
-     * @description Publicly readable announcements and news articles.
-     */
     match /posts/{postId} {
       allow get, list: if true;
       allow create: if isAdmin();
@@ -76,19 +37,6 @@ service cloud.firestore {
       allow delete: if isAdmin() && resource != null;
     }
 
-    /**
-     * @description Private draft posts accessible only to the administration.
-     */
-    match /posts_drafts/{postId} {
-      allow get, list: if isAdmin();
-      allow create: if isAdmin();
-      allow update: if isAdmin() && resource != null;
-      allow delete: if isAdmin() && resource != null;
-    }
-
-    /**
-     * @description Information about server staff members.
-     */
     match /staff_members/{staffMemberId} {
       allow get, list: if true;
       allow create: if isAdmin();
@@ -96,9 +44,6 @@ service cloud.firestore {
       allow delete: if isAdmin() && resource != null;
     }
 
-    /**
-     * @description External links for server voting.
-     */
     match /vote_links/{voteLinkId} {
       allow get, list: if true;
       allow create: if isAdmin();
@@ -106,9 +51,6 @@ service cloud.firestore {
       allow delete: if isAdmin() && resource != null;
     }
 
-    /**
-     * @description Items available in the web store (ranks, coins, bundles).
-     */
     match /store_items/{itemId} {
       allow get, list: if true;
       allow create: if isAdmin();
@@ -116,30 +58,14 @@ service cloud.firestore {
       allow delete: if isAdmin() && resource != null;
     }
 
-    /**
-     * @description Server rules and policies.
-     */
-    match /rules/{ruleId} {
-      allow get, list: if true;
-      allow create: if isAdmin();
-      allow update: if isAdmin() && resource != null;
-      allow delete: if isAdmin() && resource != null;
-    }
-
-    /**
-     * @description Global application configuration.
-     */
-    match /configuration/{configId} {
-      allow get, list: if true;
-      allow create: if isAdmin();
-      allow update: if isAdmin() && resource != null;
-      allow delete: if isAdmin() && resource != null;
-    }
-
-    /**
-     * @description Special offers and promotional links.
-     */
     match /promotions/{promotionId} {
+      allow get, list: if true;
+      allow create: if isAdmin();
+      allow update: if isAdmin() && resource != null;
+      allow delete: if isAdmin() && resource != null;
+    }
+
+    match /coupons/{couponId} {
       allow get, list: if true;
       allow create: if isAdmin();
       allow update: if isAdmin() && resource != null;
