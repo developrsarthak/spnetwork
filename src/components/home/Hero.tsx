@@ -1,4 +1,3 @@
-
 "use client"
 
 import { Play, ChevronDown } from "lucide-react"
@@ -75,7 +74,7 @@ export function Hero() {
     <section 
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      className="relative min-h-screen flex flex-col items-center justify-center pt-24 pb-12 overflow-hidden"
+      className="relative min-h-[85vh] flex flex-col items-center justify-center pt-32 pb-6 overflow-hidden"
     >
       {/* Background with parallax optimized image */}
       <motion.div style={{ y: y1 }} className="absolute inset-0 z-0">
@@ -215,8 +214,8 @@ export function Hero() {
         style={{ opacity }}
         animate={{ y: [0, 10, 0] }}
         transition={{ duration: 2, repeat: Infinity }}
-        className="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 cursor-pointer"
-        onClick={() => window.scrollTo({ top: window.innerHeight, behavior: 'smooth' })}
+        className="absolute bottom-6 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 cursor-pointer"
+        onClick={() => window.scrollTo({ top: window.innerHeight - 100, behavior: 'smooth' })}
       >
         <span className="text-[10px] font-black uppercase tracking-[0.3em] text-white/20">Explore</span>
         <ChevronDown className="size-6 text-white/20" />

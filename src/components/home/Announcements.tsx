@@ -1,5 +1,4 @@
-
-'use client';
+"use client"
 
 import Image from "next/image"
 import { Eye, MessageSquare, Share2 } from "lucide-react"
@@ -26,7 +25,7 @@ export function Announcements() {
   }
 
   return (
-    <section className="pt-24 pb-12">
+    <section className="pt-10 pb-12">
       <div className="container mx-auto px-4 lg:px-8 max-w-5xl">
         <motion.div 
           initial={{ opacity: 0, y: 40 }}
