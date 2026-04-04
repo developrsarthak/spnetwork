@@ -4,15 +4,15 @@ import { PlaceHolderImages } from "@/lib/placeholder-images"
 
 export function Announcements() {
   const featuredPost = {
-    title: "APPLEMC CHAPTER 2 - SEASON 1!",
+    title: "SPNETWORK CHAPTER 2 - SEASON 1!",
     author: "Noxillio",
     date: "about 1 year ago",
     avatar: "https://picsum.photos/seed/author/80/80",
     image: PlaceHolderImages.find(img => img.id === "announcement-1")?.imageUrl || "https://picsum.photos/seed/s1/1200/600",
     excerpt: [
       "Hello everyone!",
-      "We would like to inform you that for the past several weeks we have been working on a total revamp of AppleMC.",
-      "We are bringing you this update because in our eyes AppleMC does not look like it once was in its former glory, and that hurts to see. Therefore, we are developing a massive update which will bring back many old features and much fewer bugs.",
+      "We would like to inform you that for the past several weeks we have been working on a total revamp of SPNETWORK.",
+      "We are bringing you this update because in our eyes SPNETWORK does not look like it once was in its former glory, and that hurts to see. Therefore, we are developing a massive update which will bring back many old features and much fewer bugs.",
       "As part of this update, we have chosen to reduce the number of gamemodes available, because many have simply gone unplayed, which results in us having less time to release critical updates and bug fixes for the major gamemodes. Please see ..."
     ],
     stats: {
