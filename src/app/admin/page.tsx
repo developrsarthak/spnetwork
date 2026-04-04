@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { Button } from "@/components/ui/button";
@@ -12,13 +12,14 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
 import { useFirestore, useCollection, useUser, useDoc, useMemoFirebase } from "@/firebase";
 import { collection, doc, query, orderBy } from "firebase/firestore";
-import { ShieldCheck, Plus, Trash2, Edit, Save, Ticket, Users, Store, ExternalLink } from "lucide-react";
+import { ShieldCheck, Plus, Trash2, Edit, Save, Ticket, Users, Store, ExternalLink, Upload, Loader2 } from "lucide-react";
 import { setDocumentNonBlocking, deleteDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { useToast } from "@/hooks/use-toast";
 import Link from 'next/link';
 import { motion, AnimatePresence } from "framer-motion";
 
 const ADMIN_EMAIL = "rg6636016@gmail.com";
+const IMGBB_API_KEY = "50743b396927b48d764ee35ba09d22a9";
 
 export default function AdminPage() {
   const { user, isUserLoading } = useUser();
@@ -188,7 +189,7 @@ export default function AdminPage() {
                           fields={[
                             { name: 'name', type: 'text', label: 'IGN' },
                             { name: 'role', type: 'text', label: 'Role' },
-                            { name: 'avatarUrl', type: 'text', label: 'Avatar URL' },
+                            { name: 'avatarUrl', type: 'image', label: 'Avatar URL' },
                             { name: 'order', type: 'number', label: 'Priority' }
                           ]} 
                         />
@@ -297,6 +298,8 @@ function AdminItemRow({ item, collectionName, fields }: any) {
   const firestore = useFirestore();
   const [isEditing, setIsEditing] = useState(false);
   const [data, setData] = useState(item);
+  const [isUploading, setIsUploading] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
 
   const handleSave = () => {
@@ -309,6 +312,34 @@ function AdminItemRow({ item, collectionName, fields }: any) {
     if (confirm('Permanently remove this entry?')) {
       deleteDocumentNonBlocking(doc(firestore, collectionName, item.id));
       toast({ variant: "destructive", title: "Deleted successfully" });
+    }
+  };
+
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>, fieldName: string) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setIsUploading(true);
+    const formData = new FormData();
+    formData.append('image', file);
+
+    try {
+      const response = await fetch(`https://api.imgbb.com/1/upload?key=${IMGBB_API_KEY}`, {
+        method: 'POST',
+        body: formData,
+      });
+
+      const result = await response.json();
+      if (result.success) {
+        setData({ ...data, [fieldName]: result.data.url });
+        toast({ title: "Image uploaded successfully!" });
+      } else {
+        throw new Error(result.error?.message || "Upload failed");
+      }
+    } catch (error: any) {
+      toast({ variant: "destructive", title: "Upload Failed", description: error.message });
+    } finally {
+      setIsUploading(false);
     }
   };
 
@@ -326,6 +357,38 @@ function AdminItemRow({ item, collectionName, fields }: any) {
                 checked={data[field.name]} 
                 onCheckedChange={(checked) => setData({ ...data, [field.name]: checked })}
                 disabled={!isEditing}
+              />
+            </div>
+          ) : field.type === 'image' ? (
+            <div className="relative group/upload">
+              <Input 
+                type="text"
+                value={data[field.name]} 
+                onChange={(e) => setData({ ...data, [field.name]: e.target.value })}
+                className="bg-black/40 border-white/5 text-sm h-12 rounded-xl focus:ring-primary/20 pr-12"
+                disabled={!isEditing}
+              />
+              <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1">
+                {isUploading ? (
+                  <Loader2 className="size-4 text-primary animate-spin" />
+                ) : (
+                  <Button 
+                    size="icon" 
+                    variant="ghost" 
+                    className="size-8 rounded-lg text-white/40 hover:text-primary hover:bg-white/5"
+                    disabled={!isEditing}
+                    onClick={() => fileInputRef.current?.click()}
+                  >
+                    <Upload className="size-4" />
+                  </Button>
+                )}
+              </div>
+              <input 
+                type="file" 
+                ref={fileInputRef} 
+                className="hidden" 
+                accept="image/*"
+                onChange={(e) => handleImageUpload(e, field.name)} 
               />
             </div>
           ) : (
