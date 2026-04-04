@@ -426,7 +426,7 @@ function AdminItemRow({ item, collectionName, fields }: any) {
       }
       const ign = (data.name || 'Steve').trim();
       const type = data.viewType || 'head';
-      return `https://mc-heads.net/${type}/${ign}/200`;
+      return `https://mc-heads.net/${type}/${ign}/400`;
     }
     if (collectionName === 'posts') {
       return data.imageUrl || "https://picsum.photos/seed/news/200/200";
@@ -444,21 +444,22 @@ function AdminItemRow({ item, collectionName, fields }: any) {
       {(collectionName === 'staff_members' || collectionName === 'posts') && (
         <div className={cn(
           "shrink-0 rounded-2xl bg-black/40 border border-white/5 overflow-hidden flex items-center justify-center",
-          isFullSkin ? "w-14 aspect-[2/3]" : "size-20"
+          isFullSkin ? "w-14 aspect-[3/4]" : "size-20"
         )}>
-          <Image 
-            src={getPreview() || "https://picsum.photos/seed/placeholder/200/200"} 
-            alt="Preview" 
-            width={isFullSkin ? 160 : 80} 
-            height={isFullSkin ? 240 : 80} 
-            className={cn(
-              "transition-transform duration-500",
-              isFullSkin 
-                ? "object-cover object-top scale-[2.2] origin-top translate-y-2 group-hover:scale-[2.3]" 
-                : "object-contain p-1.5 group-hover:scale-105"
-            )}
-            unoptimized
-          />
+          <div className="relative w-full h-full">
+            <Image 
+              src={getPreview() || "https://picsum.photos/seed/placeholder/200/200"} 
+              alt="Preview" 
+              fill
+              className={cn(
+                "transition-transform duration-500",
+                isFullSkin 
+                  ? "object-cover object-top scale-[2.8] origin-top translate-y-3 group-hover:scale-[3.0]" 
+                  : "object-contain p-1.5 group-hover:scale-105"
+              )}
+              unoptimized
+            />
+          </div>
         </div>
       )}
 

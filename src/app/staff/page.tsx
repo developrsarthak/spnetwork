@@ -148,7 +148,7 @@ export default function StaffPage() {
                               
                               <div className={cn(
                                 "relative shrink-0 rounded-lg overflow-hidden bg-black/40 border border-white/5 transition-all duration-300",
-                                isFullSkin ? "w-16 aspect-[4/5]" : "size-16"
+                                isFullSkin ? "w-16 aspect-[3/4]" : "size-16"
                               )}>
                                 <Image 
                                   src={getAvatarUrl(member)} 
@@ -157,7 +157,7 @@ export default function StaffPage() {
                                   className={cn(
                                     "transition-transform duration-500",
                                     isFullSkin 
-                                      ? "object-cover object-top scale-[2.2] origin-top group-hover:scale-[2.3] translate-y-2" 
+                                      ? "object-cover object-top scale-[2.8] origin-top translate-y-3 group-hover:scale-[3.0]" 
                                       : "object-contain p-1.5 group-hover:scale-105"
                                   )} 
                                   data-ai-hint="minecraft skin"
@@ -211,7 +211,7 @@ export default function StaffPage() {
                         >
                           <div className={cn(
                             "relative shrink-0 rounded-lg overflow-hidden bg-black/40 border border-white/5 transition-all duration-300",
-                            isFullSkin ? "w-16 aspect-[4/5]" : "size-16"
+                            isFullSkin ? "w-16 aspect-[3/4]" : "size-16"
                           )}>
                             <Image 
                               src={getAvatarUrl(member)} 
@@ -220,7 +220,7 @@ export default function StaffPage() {
                               className={cn(
                                 "transition-transform duration-500",
                                 isFullSkin 
-                                  ? "object-cover object-top scale-[2.2] origin-top translate-y-2 group-hover:scale-[2.3]" 
+                                  ? "object-cover object-top scale-[2.8] origin-top translate-y-3 group-hover:scale-[3.0]" 
                                   : "object-contain p-1.5 group-hover:scale-105"
                               )} 
                               unoptimized 
