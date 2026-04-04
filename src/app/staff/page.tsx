@@ -1,4 +1,3 @@
-
 import { Navbar } from "@/components/layout/Navbar"
 import { Footer } from "@/components/layout/Footer"
 import Image from "next/image"
@@ -7,7 +6,7 @@ import { ShieldCheck, Star, Heart, Sword } from "lucide-react"
 const STAFF_GROUPS = [
   {
     role: "Management",
-    icon: <ShieldCheck className="size-5 text-red-500" />,
+    icon: <ShieldCheck className="size-5 text-primary" />,
     members: [
       { name: "ApexCore", uuid: "f78acefd-613d-4c3d-888e-6c9213192461", avatar: "https://picsum.photos/seed/s1/200/200" },
       { name: "NovaAdmin", uuid: "f78acefd-613d-4c3d-888e-6c9213192462", avatar: "https://picsum.photos/seed/s2/200/200" }
@@ -15,7 +14,7 @@ const STAFF_GROUPS = [
   },
   {
     role: "Administrators",
-    icon: <Star className="size-5 text-orange-500" />,
+    icon: <Star className="size-5 text-accent" />,
     members: [
       { name: "Zephyr", avatar: "https://picsum.photos/seed/s3/200/200" },
       { name: "EchoDev", avatar: "https://picsum.photos/seed/s4/200/200" },
@@ -24,7 +23,7 @@ const STAFF_GROUPS = [
   },
   {
     role: "Moderators",
-    icon: <Sword className="size-5 text-blue-500" />,
+    icon: <Sword className="size-5 text-primary" />,
     members: [
       { name: "PixelMod", avatar: "https://picsum.photos/seed/s6/200/200" },
       { name: "Ghostly", avatar: "https://picsum.photos/seed/s7/200/200" },
@@ -34,7 +33,7 @@ const STAFF_GROUPS = [
   },
   {
     role: "Helpers",
-    icon: <Heart className="size-5 text-green-500" />,
+    icon: <Heart className="size-5 text-accent" />,
     members: [
       { name: "KindSoul", avatar: "https://picsum.photos/seed/s10/200/200" },
       { name: "BuilderBoi", avatar: "https://picsum.photos/seed/s11/200/200" }
@@ -62,7 +61,7 @@ export default function StaffPage() {
               <div key={idx} className="relative">
                 <div className="flex items-center gap-4 mb-10">
                   <div className="h-px flex-1 bg-white/5" />
-                  <div className="flex items-center gap-3 px-6 py-2 rounded-full border border-white/5 bg-secondary/50 backdrop-blur">
+                  <div className="flex items-center gap-3 px-6 py-2 rounded-full border border-primary/20 bg-secondary/50 backdrop-blur">
                     {group.icon}
                     <h2 className="text-lg font-bold uppercase tracking-widest">{group.role}</h2>
                   </div>

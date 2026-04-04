@@ -1,4 +1,3 @@
-
 import { Navbar } from "@/components/layout/Navbar"
 import { Footer } from "@/components/layout/Footer"
 import { Button } from "@/components/ui/button"
@@ -45,7 +44,7 @@ export default function StorePage() {
                 </div>
                 <h3 className="text-2xl font-bold uppercase tracking-tight mb-2">{cat.name}</h3>
                 <p className="text-muted-foreground text-sm leading-relaxed mb-8">{cat.desc}</p>
-                <Button variant="secondary" className="w-full rounded-xl border border-white/5 group-hover:bg-primary group-hover:text-white transition-all">
+                <Button variant="secondary" className="w-full rounded-xl border border-white/5 group-hover:bg-primary group-hover:text-primary-foreground transition-all">
                   View Items
                 </Button>
               </div>
@@ -54,7 +53,7 @@ export default function StorePage() {
 
           <div className="mt-24 p-12 rounded-[2.5rem] bg-secondary/30 border border-white/5 relative overflow-hidden">
             <div className="absolute top-0 right-0 p-12 opacity-5 pointer-events-none">
-              <ShoppingBag className="size-64" />
+              <ShoppingBag className="size-64 text-primary" />
             </div>
             <div className="relative z-10 grid grid-cols-1 lg:grid-cols-3 gap-12 items-center">
               <div className="lg:col-span-2">

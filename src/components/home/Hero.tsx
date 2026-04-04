@@ -21,66 +21,55 @@ export function Hero() {
 
   return (
     <section className="relative min-h-[50vh] flex items-center justify-center pt-32 pb-24 overflow-hidden">
-      {/* Background with darker overlay and vignette */}
       <div className="absolute inset-0 z-0">
         <Image 
           src={heroBg}
           alt="Hero Background"
           fill
-          className="object-cover opacity-70"
+          className="object-cover opacity-60"
           priority
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-black/80 via-transparent to-black" />
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_0%,rgba(0,0,0,0.8)_100%)]" />
+        <div className="absolute inset-0 bg-gradient-to-b from-black/90 via-transparent to-black" />
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_0%,rgba(0,0,0,0.9)_100%)]" />
       </div>
 
       <div className="container relative z-10 mx-auto px-4">
-        <div className="flex flex-col md:flex-row items-center justify-center gap-8 md:gap-16">
+        <div className="flex flex-col md:flex-row items-center justify-center gap-8 md:gap-16 lg:gap-24">
           
-          {/* Left Stats */}
           <div className="flex items-center gap-5">
             <div className="text-right">
-              <div className="text-primary font-black text-base md:text-lg leading-none tracking-tighter uppercase">986 PLAYERS ONLINE</div>
-              <div className="text-white/60 text-[10px] md:text-xs font-black uppercase tracking-tighter mt-1">{ip}</div>
+              <div className="text-primary font-black text-lg md:text-xl leading-none tracking-tighter uppercase">986 PLAYERS ONLINE</div>
+              <div className="text-white/40 text-[10px] md:text-xs font-black uppercase tracking-tighter mt-1">{ip}</div>
             </div>
             <button 
               onClick={copyIp}
-              className="size-12 md:size-14 rounded-full bg-primary/20 border-2 border-primary/40 flex items-center justify-center hover:scale-110 hover:bg-primary hover:border-primary transition-all duration-300 shadow-[0_0_20px_rgba(255,0,0,0.3)] relative group"
+              className="size-14 md:size-16 rounded-full bg-primary/20 border-2 border-primary/40 flex items-center justify-center hover:scale-110 hover:bg-primary hover:border-primary transition-all duration-300 shadow-[0_0_25px_rgba(127,255,0,0.4)] group"
             >
-              <Play className="size-6 text-white fill-white ml-1" />
-              <div className="absolute -bottom-1 w-4 h-1 bg-primary rounded-full group-hover:bg-white" />
+              <Play className="size-6 text-white fill-white ml-1 group-hover:text-black group-hover:fill-black" />
             </button>
           </div>
 
-          {/* Central Logo */}
-          <div className="relative group cursor-pointer transform hover:scale-105 transition-transform duration-500">
-            <div className="absolute inset-0 bg-primary/20 blur-[80px] rounded-full scale-150 animate-pulse" />
-            <div className="relative flex flex-col items-center">
-              <div className="relative">
-                <div className="text-[60px] md:text-[90px] lg:text-[110px] font-black leading-none text-primary drop-shadow-[0_12px_0_rgb(153,0,0)] tracking-tighter select-none uppercase">
-                  SPNETWORK
-                </div>
-                {/* The decorative icon above the text */}
-                <div className="absolute -top-12 md:-top-16 left-1/2 -translate-x-1/2">
-                   <div className="size-14 md:size-18 bg-primary rounded-[1.5rem] border-4 border-black/20 flex items-center justify-center shadow-2xl transform rotate-12 group-hover:rotate-0 transition-transform duration-300">
-                      <div className="size-2 bg-white/20 rounded-full absolute top-2 right-2" />
-                   </div>
-                </div>
+          <div className="relative group cursor-pointer transform hover:scale-105 transition-transform duration-500 text-center">
+            <div className="absolute inset-0 bg-primary/20 blur-[100px] rounded-full scale-150 animate-pulse" />
+            <div className="relative">
+              <div className="text-[48px] sm:text-[60px] md:text-[80px] lg:text-[100px] font-black leading-none text-primary drop-shadow-[0_8px_0_rgb(63,127,0)] tracking-tighter select-none uppercase">
+                SPNETWORK
+              </div>
+              <div className="mt-2 text-accent font-bold uppercase tracking-[0.4em] text-xs md:text-sm drop-shadow-md">
+                ESTABLISHED 2024
               </div>
             </div>
           </div>
 
-          {/* Right Stats */}
           <div className="flex items-center gap-5 flex-row-reverse md:flex-row">
             <button 
-              className="size-12 md:size-14 rounded-full bg-primary/20 border-2 border-primary/40 flex items-center justify-center hover:scale-110 hover:bg-primary hover:border-primary transition-all duration-300 shadow-[0_0_20px_rgba(255,0,0,0.3)] relative group"
+              className="size-14 md:size-16 rounded-full bg-accent/20 border-2 border-accent/40 flex items-center justify-center hover:scale-110 hover:bg-accent hover:border-accent transition-all duration-300 shadow-[0_0_25px_rgba(255,215,0,0.4)] group"
             >
-              <MessageCircle className="size-6 text-white fill-white" />
-              <div className="absolute -bottom-1 w-4 h-1 bg-primary rounded-full group-hover:bg-white" />
+              <MessageCircle className="size-6 text-white fill-white group-hover:text-black group-hover:fill-black" />
             </button>
             <div className="text-left">
-              <div className="text-primary font-black text-base md:text-lg leading-none tracking-tighter uppercase">3535 USERS ONLINE</div>
-              <div className="text-white/60 text-[10px] md:text-xs font-black uppercase tracking-tighter mt-1">DISCORD.GG/SPNETWORK</div>
+              <div className="text-accent font-black text-lg md:text-xl leading-none tracking-tighter uppercase">3535 ONLINE</div>
+              <div className="text-white/40 text-[10px] md:text-xs font-black uppercase tracking-tighter mt-1">DISCORD.GG/SPNETWORK</div>
             </div>
           </div>
 
