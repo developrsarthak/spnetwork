@@ -1,0 +1,211 @@
+
+'use client';
+
+import { useState } from 'react';
+import { Navbar } from "@/components/layout/Navbar";
+import { Footer } from "@/components/layout/Footer";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { useFirestore, useCollection, useUser, useMemoFirebase } from "@/firebase";
+import { collection, doc, setDoc, deleteDoc, serverTimestamp, query, orderBy } from "firebase/firestore";
+import { ShieldCheck, Plus, Trash2, Edit, Save, PlusCircle, Star } from "lucide-react";
+import { setDocumentNonBlocking, addDocumentNonBlocking, deleteDocumentNonBlocking } from "@/firebase/non-blocking-updates";
+import { useToast } from "@/hooks/use-toast";
+
+export default function AdminPage() {
+  const { user, isUserLoading } = useUser();
+  const firestore = useFirestore();
+  const { toast } = useToast();
+
+  const staffQuery = useMemoFirebase(() => query(collection(firestore, 'staff_members'), orderBy('order', 'asc')), [firestore]);
+  const voteQuery = useMemoFirebase(() => query(collection(firestore, 'vote_links'), orderBy('order', 'asc')), [firestore]);
+  const storeQuery = useMemoFirebase(() => query(collection(firestore, 'store_items'), orderBy('order', 'asc')), [firestore]);
+  const promotionsQuery = useMemoFirebase(() => collection(firestore, 'promotions'), [firestore]);
+
+  const { data: staff } = useCollection(staffQuery);
+  const { data: votes } = useCollection(voteQuery);
+  const { data: storeItems } = useCollection(storeQuery);
+  const { data: promotions } = useCollection(promotionsQuery);
+
+  if (isUserLoading) return <div className="min-h-screen bg-black flex items-center justify-center text-primary">Checking permissions...</div>;
+  if (!user) return <div className="min-h-screen bg-black flex items-center justify-center text-white">Please log in to access the admin panel.</div>;
+
+  const handleAddStaff = () => {
+    const id = doc(collection(firestore, 'staff_members')).id;
+    setDocumentNonBlocking(doc(firestore, 'staff_members', id), {
+      id,
+      name: 'New Staff',
+      role: 'Helper',
+      avatarUrl: 'https://picsum.photos/seed/new/200/200',
+      order: (staff?.length || 0) + 1
+    }, { merge: true });
+  };
+
+  const handleAddVoteLink = () => {
+    const id = doc(collection(firestore, 'vote_links')).id;
+    setDocumentNonBlocking(doc(firestore, 'vote_links', id), {
+      id,
+      title: 'New Vote Site',
+      url: 'https://example.com',
+      order: (votes?.length || 0) + 1
+    }, { merge: true });
+  };
+
+  const handleAddStoreItem = (type: 'rank' | 'coins' | 'bundle') => {
+    const id = doc(collection(firestore, 'store_items')).id;
+    setDocumentNonBlocking(doc(firestore, 'store_items', id), {
+      id,
+      name: 'New Item',
+      price: '0₹',
+      category: 'lifesteal',
+      type,
+      features: [],
+      color: 'text-primary',
+      order: (storeItems?.length || 0) + 1,
+      isPopular: false
+    }, { merge: true });
+  };
+
+  return (
+    <div className="flex flex-col min-h-screen bg-black">
+      <Navbar />
+      <main className="flex-grow pt-32 pb-24">
+        <div className="container mx-auto px-4 lg:px-8">
+          <div className="flex items-center gap-4 mb-12">
+            <ShieldCheck className="size-10 text-primary" />
+            <h1 className="text-4xl md:text-6xl font-black uppercase font-headline tracking-tighter">
+              Admin <span className="text-primary">Dashboard</span>
+            </h1>
+          </div>
+
+          <Tabs defaultValue="staff" className="w-full">
+            <TabsList className="bg-white/5 border border-white/10 p-1 mb-8">
+              <TabsTrigger value="staff">Staff</TabsTrigger>
+              <TabsTrigger value="votes">Vote Links</TabsTrigger>
+              <TabsTrigger value="store">Store</TabsTrigger>
+              <TabsTrigger value="promotions">Promotions</TabsTrigger>
+            </TabsList>
+
+            <TabsContent value="staff">
+              <Card className="bg-white/5 border-white/10 text-white">
+                <CardHeader className="flex flex-row items-center justify-between">
+                  <CardTitle>Manage Staff</CardTitle>
+                  <Button onClick={handleAddStaff} size="sm" className="bg-primary text-black font-bold">
+                    <Plus className="size-4 mr-2" /> Add Staff
+                  </Button>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  {staff?.map((s) => (
+                    <AdminItemRow 
+                      key={s.id} 
+                      item={s} 
+                      collectionName="staff_members" 
+                      fields={['name', 'role', 'avatarUrl', 'order']} 
+                    />
+                  ))}
+                </CardContent>
+              </Card>
+            </TabsContent>
+
+            <TabsContent value="votes">
+              <Card className="bg-white/5 border-white/10 text-white">
+                <CardHeader className="flex flex-row items-center justify-between">
+                  <CardTitle>Manage Vote Links</CardTitle>
+                  <Button onClick={handleAddVoteLink} size="sm" className="bg-primary text-black font-bold">
+                    <Plus className="size-4 mr-2" /> Add Link
+                  </Button>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  {votes?.map((v) => (
+                    <AdminItemRow 
+                      key={v.id} 
+                      item={v} 
+                      collectionName="vote_links" 
+                      fields={['title', 'url', 'order']} 
+                    />
+                  ))}
+                </CardContent>
+              </Card>
+            </TabsContent>
+
+            <TabsContent value="store">
+              <div className="grid grid-cols-1 gap-8">
+                <Card className="bg-white/5 border-white/10 text-white">
+                  <CardHeader className="flex flex-row items-center justify-between">
+                    <CardTitle>Store Items (Ranks/Coins/Bundles)</CardTitle>
+                    <div className="flex gap-2">
+                      <Button onClick={() => handleAddStoreItem('rank')} size="sm" variant="outline">Add Rank</Button>
+                      <Button onClick={() => handleAddStoreItem('coins')} size="sm" variant="outline">Add Coins</Button>
+                      <Button onClick={() => handleAddStoreItem('bundle')} size="sm" variant="outline">Add Bundle</Button>
+                    </div>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    {storeItems?.map((item) => (
+                      <AdminItemRow 
+                        key={item.id} 
+                        item={item} 
+                        collectionName="store_items" 
+                        fields={['name', 'price', 'category', 'type', 'order']} 
+                      />
+                    ))}
+                  </CardContent>
+                </Card>
+              </div>
+            </TabsContent>
+          </Tabs>
+        </div>
+      </main>
+      <Footer />
+    </div>
+  );
+}
+
+function AdminItemRow({ item, collectionName, fields }: any) {
+  const firestore = useFirestore();
+  const [isEditing, setIsEditing] = useState(false);
+  const [data, setData] = useState(item);
+
+  const handleSave = () => {
+    setDocumentNonBlocking(doc(firestore, collectionName, item.id), data, { merge: true });
+    setIsEditing(false);
+  };
+
+  const handleDelete = () => {
+    if (confirm('Are you sure you want to delete this?')) {
+      deleteDocumentNonBlocking(doc(firestore, collectionName, item.id));
+    }
+  };
+
+  return (
+    <div className="flex flex-wrap items-end gap-4 p-4 rounded-xl bg-white/5 border border-white/10">
+      {fields.map((field: string) => (
+        <div key={field} className="flex-1 min-w-[150px] space-y-1">
+          <Label className="text-[10px] uppercase font-bold text-white/40">{field}</Label>
+          <Input 
+            value={data[field]} 
+            onChange={(e) => setData({ ...data, [field]: field === 'order' ? Number(e.target.value) : e.target.value })}
+            className="bg-black/40 border-white/10 text-xs"
+            disabled={!isEditing}
+          />
+        </div>
+      ))}
+      <div className="flex gap-2">
+        {isEditing ? (
+          <Button size="icon" variant="ghost" className="text-green-400" onClick={handleSave}>
+            <Save className="size-4" />
+          </Button>
+        ) : (
+          <Button size="icon" variant="ghost" className="text-blue-400" onClick={() => setIsEditing(true)}>
+            <Edit className="size-4" />
+          </Button>
+        )}
+        <Button size="icon" variant="ghost" className="text-red-400" onClick={handleDelete}>
+          <Trash2 className="size-4" />
+        </Button>
+      </div>
+    </div>
+  );
+}
