@@ -1,117 +1,147 @@
+
 "use client"
 
 import Image from "next/image"
-import { Eye, MessageSquare, Share2 } from "lucide-react"
+import { Eye, MessageSquare, Share2, Newspaper } from "lucide-react"
 import { PlaceHolderImages } from "@/lib/placeholder-images"
-import { motion } from "framer-motion"
+import { motion, AnimatePresence } from "framer-motion"
+import { useFirestore, useCollection, useMemoFirebase } from "@/firebase"
+import { collection, query, orderBy, limit, where } from "firebase/firestore"
 
 export function Announcements() {
-  const featuredPost = {
+  const firestore = useFirestore();
+  const postsQuery = useMemoFirebase(() => 
+    query(
+      collection(firestore, 'posts'), 
+      where('isPublished', '==', true),
+      orderBy('createdAt', 'desc'), 
+      limit(1)
+    ), 
+    [firestore]
+  );
+
+  const { data: posts, isLoading } = useCollection(postsQuery);
+  const featuredPost = posts?.[0];
+
+  const defaultPost = {
     title: "SPNETWORK CHAPTER 2 - SEASON 1!",
     author: "Noxillio",
     date: "about 1 year ago",
     avatar: "https://picsum.photos/seed/author/80/80",
-    image: PlaceHolderImages.find(img => img.id === "announcement-1")?.imageUrl || "https://picsum.photos/seed/s1/1200/600",
-    excerpt: [
-      "Hello everyone!",
-      "We would like to inform you that for the past several weeks we have been working on a total revamp of SPNETWORK.",
-      "We are bringing you this update because in our eyes SPNETWORK does not look like it once was in its former glory, and that hurts to see. Therefore, we are developing a massive update which will bring back many old features and much fewer bugs.",
-      "As part of this update, we have chosen to reduce the number of gamemodes available, because many have simply gone unplayed, which results in us having less time to release critical updates and bug fixes for the major gamemodes. Please see ..."
-    ],
+    imageUrl: PlaceHolderImages.find(img => img.id === "announcement-1")?.imageUrl || "https://picsum.photos/seed/s1/1200/600",
+    content: "Welcome to the official SPNETWORK portal! Stay tuned for more updates as we revamp our systems for an even better player experience.",
     stats: {
       views: 31548,
       comments: 1
     }
   }
 
+  const post = featuredPost ? {
+    title: featuredPost.title,
+    author: "Network Team",
+    date: new Date(featuredPost.createdAt).toLocaleDateString(),
+    avatar: "https://picsum.photos/seed/author/80/80",
+    imageUrl: featuredPost.imageUrl || defaultPost.imageUrl,
+    content: featuredPost.content,
+    stats: {
+      views: Math.floor(Math.random() * 5000) + 1000,
+      comments: 0
+    }
+  } : defaultPost;
+
   return (
     <section className="pt-0 pb-8">
       <div className="container mx-auto px-4 lg:px-8 max-w-5xl">
-        <motion.div 
-          initial={{ opacity: 0, y: 40 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-100px" }}
-          transition={{ duration: 0.8, ease: "easeOut" }}
-          className="glass-card rounded-3xl p-6 md:p-10 overflow-hidden border border-white/5 bg-white/5 backdrop-blur-sm"
-        >
-          {/* Post Header */}
-          <div className="flex flex-col md:flex-row md:items-start justify-between gap-6 mb-8">
-            <h2 className="text-2xl md:text-4xl font-black text-primary uppercase tracking-tighter max-w-2xl leading-tight">
-              {featuredPost.title}
-            </h2>
-            <div className="flex items-center gap-4 shrink-0">
-              <div className="text-right">
-                <div className="text-primary font-bold text-sm">{featuredPost.author}</div>
-                <div className="text-white/40 text-[10px] uppercase font-bold">{featuredPost.date}</div>
+        <AnimatePresence mode="wait">
+          {isLoading ? (
+            <div className="glass-card rounded-3xl p-12 flex flex-col items-center justify-center text-white/20">
+              <div className="size-10 border-2 border-primary/20 border-t-primary rounded-full animate-spin mb-4" />
+              <span className="text-[10px] font-black uppercase tracking-[0.3em]">Retrieving Intel...</span>
+            </div>
+          ) : (
+            <motion.div 
+              key={post.title}
+              initial={{ opacity: 0, y: 40 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8, ease: "easeOut" }}
+              className="glass-card rounded-3xl p-6 md:p-10 overflow-hidden border border-white/5 bg-white/5 backdrop-blur-sm"
+            >
+              {/* Post Header */}
+              <div className="flex flex-col md:flex-row md:items-start justify-between gap-6 mb-8">
+                <div className="flex items-center gap-3 mb-2 md:mb-0">
+                  <div className="size-8 rounded-lg bg-primary/10 flex items-center justify-center text-primary">
+                    <Newspaper className="size-4" />
+                  </div>
+                  <h2 className="text-2xl md:text-4xl font-black text-primary uppercase tracking-tighter max-w-2xl leading-tight">
+                    {post.title}
+                  </h2>
+                </div>
+                <div className="flex items-center gap-4 shrink-0">
+                  <div className="text-right">
+                    <div className="text-primary font-bold text-sm">{post.author}</div>
+                    <div className="text-white/40 text-[10px] uppercase font-bold">{post.date}</div>
+                  </div>
+                  <motion.div 
+                    whileHover={{ scale: 1.1 }}
+                    className="size-12 rounded-xl overflow-hidden border border-white/10 ring-2 ring-primary/20 shadow-xl"
+                  >
+                    <Image 
+                      src={post.avatar} 
+                      alt={post.author} 
+                      width={48} 
+                      height={48} 
+                      className="object-cover"
+                    />
+                  </motion.div>
+                </div>
               </div>
+
+              {/* Featured Image */}
               <motion.div 
-                whileHover={{ scale: 1.1 }}
-                className="size-12 rounded-xl overflow-hidden border border-white/10 ring-2 ring-primary/20 shadow-xl"
+                whileHover={{ scale: 1.01 }}
+                transition={{ type: "spring", stiffness: 300, damping: 20 }}
+                className="relative aspect-video rounded-2xl overflow-hidden mb-8 shadow-[0_20px_50px_rgba(0,0,0,0.5)] group cursor-pointer"
               >
                 <Image 
-                  src={featuredPost.avatar} 
-                  alt={featuredPost.author} 
-                  width={48} 
-                  height={48} 
-                  className="object-cover"
+                  src={post.imageUrl} 
+                  alt={post.title} 
+                  fill 
+                  className="object-cover group-hover:scale-105 transition-transform duration-700" 
+                  data-ai-hint="minecraft news"
                 />
               </motion.div>
-            </div>
-          </div>
 
-          {/* Featured Image */}
-          <motion.div 
-            whileHover={{ scale: 1.02 }}
-            transition={{ type: "spring", stiffness: 300, damping: 20 }}
-            className="relative aspect-video rounded-2xl overflow-hidden mb-8 shadow-[0_20px_50px_rgba(0,0,0,0.5)] group cursor-pointer"
-          >
-            <div className="absolute inset-0 bg-primary/10 opacity-0 group-hover:opacity-100 transition-opacity z-10" />
-            <Image 
-              src={featuredPost.image} 
-              alt={featuredPost.title} 
-              fill 
-              className="object-cover group-hover:scale-105 transition-transform duration-700" 
-              data-ai-hint="minecraft update"
-            />
-          </motion.div>
+              {/* Post Content */}
+              <div className="space-y-6 text-white/70 text-base leading-relaxed mb-10 line-clamp-4">
+                <p className="flex items-center gap-2 font-bold text-primary italic">
+                  <span className="opacity-50 text-xl">📄</span> Latest Broadcast:
+                </p>
+                <div className="text-white/60 whitespace-pre-wrap">{post.content}</div>
+              </div>
 
-          {/* Post Content */}
-          <div className="space-y-6 text-white/70 text-base leading-relaxed mb-10">
-            <p className="flex items-center gap-2 font-bold text-primary italic">
-              <span className="opacity-50 text-xl">📄</span> {featuredPost.excerpt[0]}
-            </p>
-            {featuredPost.excerpt.slice(1).map((para, i) => (
-              <p key={i} className="text-white/60">{para}</p>
-            ))}
-          </div>
-
-          {/* Post Footer */}
-          <div className="flex items-center justify-between py-6 border-t border-white/5">
-            <div className="flex items-center gap-8">
-              <motion.div 
-                whileHover={{ scale: 1.1, color: "#7fff00" }}
-                className="flex items-center gap-2 text-white/40 font-bold text-xs uppercase tracking-tighter cursor-default"
-              >
-                <Eye className="size-4" />
-                {featuredPost.stats.views.toLocaleString()}
-              </motion.div>
-              <motion.div 
-                whileHover={{ scale: 1.1, color: "#7fff00" }}
-                className="flex items-center gap-2 text-white/40 font-bold text-xs uppercase tracking-tighter cursor-default"
-              >
-                <MessageSquare className="size-4" />
-                {featuredPost.stats.comments}
-              </motion.div>
-            </div>
-            <motion.button 
-              whileHover={{ x: 5, color: "#fff" }}
-              className="flex items-center gap-2 text-white/40 font-bold text-xs uppercase tracking-tighter hover:text-white transition-colors group"
-            >
-              Read full post
-              <Share2 className="size-3 -rotate-90 group-hover:text-primary" />
-            </motion.button>
-          </div>
-        </motion.div>
+              {/* Post Footer */}
+              <div className="flex items-center justify-between py-6 border-t border-white/5">
+                <div className="flex items-center gap-8">
+                  <div className="flex items-center gap-2 text-white/40 font-bold text-xs uppercase tracking-tighter cursor-default">
+                    <Eye className="size-4" />
+                    {post.stats.views.toLocaleString()}
+                  </div>
+                  <div className="flex items-center gap-2 text-white/40 font-bold text-xs uppercase tracking-tighter cursor-default">
+                    <MessageSquare className="size-4" />
+                    {post.stats.comments}
+                  </div>
+                </div>
+                <motion.button 
+                  whileHover={{ x: 5, color: "#fff" }}
+                  className="flex items-center gap-2 text-white/40 font-bold text-xs uppercase tracking-tighter hover:text-white transition-colors group"
+                >
+                  Read full story
+                  <Share2 className="size-3 -rotate-90 group-hover:text-primary" />
+                </motion.button>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
     </section>
   )
