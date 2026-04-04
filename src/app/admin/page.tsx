@@ -260,7 +260,6 @@ export default function AdminPage() {
                 </motion.div>
               </TabsContent>
 
-              {/* Other tabs follow the same pattern... */}
               <TabsContent value="coupons">
                 <motion.div initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }}>
                   <Card className="bg-white/5 border-white/10 text-white rounded-[2.5rem] overflow-hidden">
@@ -445,17 +444,17 @@ function AdminItemRow({ item, collectionName, fields }: any) {
       {(collectionName === 'staff_members' || collectionName === 'posts') && (
         <div className={cn(
           "shrink-0 rounded-2xl bg-black/40 border border-white/5 overflow-hidden flex items-center justify-center",
-          isFullSkin ? "w-20 aspect-[3/4]" : "size-20"
+          isFullSkin ? "w-14 aspect-[2/3]" : "size-20"
         )}>
           <Image 
             src={getPreview() || "https://picsum.photos/seed/placeholder/200/200"} 
             alt="Preview" 
             width={isFullSkin ? 160 : 80} 
-            height={isFullSkin ? 200 : 80} 
+            height={isFullSkin ? 240 : 80} 
             className={cn(
               "transition-transform duration-500",
               isFullSkin 
-                ? "object-cover object-top scale-[1.6] origin-top p-0 group-hover:scale-[1.7]" 
+                ? "object-cover object-top scale-[1.7] origin-top translate-y-1 group-hover:scale-[1.8]" 
                 : "object-contain p-1.5 group-hover:scale-105"
             )}
             unoptimized

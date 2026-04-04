@@ -142,13 +142,13 @@ export default function StaffPage() {
                               viewport={{ once: true }}
                               transition={{ delay: mIdx * 0.05 }}
                               whileHover={{ y: -4, scale: 1.01 }}
-                              className="flex items-center gap-5 p-4 rounded-xl bg-white/5 border border-white/5 hover:border-white/10 transition-all group overflow-hidden relative shadow-xl h-28"
+                              className="flex items-center gap-5 p-4 rounded-xl bg-white/5 border border-white/5 hover:border-white/10 transition-all group overflow-hidden relative shadow-xl h-24"
                             >
                               <div className="absolute inset-0 bg-gradient-to-r from-transparent to-white/[0.01] opacity-0 group-hover:opacity-100 transition-opacity" />
                               
                               <div className={cn(
                                 "relative shrink-0 rounded-lg overflow-hidden bg-black/40 border border-white/5 transition-all duration-300",
-                                isFullSkin ? "w-20 aspect-[3/4]" : "size-20"
+                                isFullSkin ? "w-20 aspect-[4/5]" : "size-16"
                               )}>
                                 <Image 
                                   src={getAvatarUrl(member)} 
@@ -157,7 +157,7 @@ export default function StaffPage() {
                                   className={cn(
                                     "transition-transform duration-500",
                                     isFullSkin 
-                                      ? "object-cover object-top scale-[1.6] origin-top p-0 group-hover:scale-[1.7]" 
+                                      ? "object-cover object-top scale-[1.7] origin-top group-hover:scale-[1.8] translate-y-1" 
                                       : "object-contain p-1.5 group-hover:scale-105"
                                   )} 
                                   data-ai-hint="minecraft skin"
@@ -207,11 +207,11 @@ export default function StaffPage() {
                           viewport={{ once: true }}
                           transition={{ delay: mIdx * 0.05 }}
                           whileHover={{ y: -4, scale: 1.01 }}
-                          className="flex items-center gap-5 p-4 rounded-xl bg-white/5 border border-white/5 hover:border-white/10 transition-all group overflow-hidden relative shadow-xl h-28"
+                          className="flex items-center gap-5 p-4 rounded-xl bg-white/5 border border-white/5 hover:border-white/10 transition-all group overflow-hidden relative shadow-xl h-24"
                         >
                           <div className={cn(
                             "relative shrink-0 rounded-lg overflow-hidden bg-black/40 border border-white/5 transition-all duration-300",
-                            isFullSkin ? "w-20 aspect-[3/4]" : "size-20"
+                            isFullSkin ? "w-20 aspect-[4/5]" : "size-16"
                           )}>
                             <Image 
                               src={getAvatarUrl(member)} 
@@ -220,7 +220,7 @@ export default function StaffPage() {
                               className={cn(
                                 "transition-transform duration-500",
                                 isFullSkin 
-                                  ? "object-cover object-top scale-[1.6] origin-top p-0 group-hover:scale-[1.7]" 
+                                  ? "object-cover object-top scale-[1.7] origin-top translate-y-1 group-hover:scale-[1.8]" 
                                   : "object-contain p-1.5 group-hover:scale-105"
                               )} 
                               unoptimized 
