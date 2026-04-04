@@ -92,16 +92,19 @@ export function Hero() {
       onMouseLeave={handleMouseLeave}
       className="relative min-h-[50vh] flex flex-col items-center justify-center pt-16 pb-2 overflow-hidden"
     >
-      {/* Admin Quick Access */}
+      {/* Admin Quick Access - Draggable */}
       <AnimatePresence>
         {isAdmin && (
           <motion.div 
+            drag
+            dragMomentum={false}
+            whileDrag={{ scale: 1.1, zIndex: 50 }}
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -20 }}
-            className="absolute top-28 z-30"
+            className="absolute top-28 z-30 cursor-grab active:cursor-grabbing"
           >
-            <Button asChild variant="outline" className="h-8 rounded-full bg-red-500/10 border-red-500/20 text-red-500 hover:bg-red-500 hover:text-white transition-all text-[9px] font-black uppercase tracking-widest gap-2 backdrop-blur-md">
+            <Button asChild variant="outline" className="h-8 rounded-full bg-red-500/10 border-red-500/20 text-red-500 hover:bg-red-500 hover:text-white transition-all text-[9px] font-black uppercase tracking-widest gap-2 backdrop-blur-md shadow-2xl">
               <Link href="/admin">
                 <ShieldAlert className="size-3" />
                 Management Panel
