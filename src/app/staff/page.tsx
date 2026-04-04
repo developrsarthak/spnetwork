@@ -4,7 +4,7 @@
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import Image from "next/image";
-import { Crown, ShieldCheck, Star, Sword, Heart, Users as UsersIcon } from "lucide-react";
+import { Crown, ShieldCheck, Star, Sword, Heart } from "lucide-react";
 import { useFirestore, useCollection, useMemoFirebase } from "@/firebase";
 import { collection, query, orderBy } from "firebase/firestore";
 import { motion, AnimatePresence } from "framer-motion";
@@ -106,7 +106,7 @@ export default function StaffPage() {
             </div>
           ) : (
             <div className="space-y-16">
-              {groups.map((group, idx) => {
+              {groups.map((group) => {
                 const members = staff?.filter(m => {
                   const match = isMemberInGroup(m.role, group.role);
                   if (match) displayedMemberIds.add(m.id);

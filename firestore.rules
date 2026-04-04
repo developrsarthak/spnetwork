@@ -29,11 +29,12 @@ service cloud.firestore {
     }
 
     match /posts/{postId} {
-      // EXPLICIT list permission to resolve 'Missing or insufficient permissions' for queries
+      // EXPLICIT list and get permissions to resolve 'Missing or insufficient permissions' for queries
+      // Evaluation is done separately for list (queries) and get (single docs)
       allow list: if isSignedIn();
       allow get: if isSignedIn();
       
-      // Management restricted to admins
+      // Management restricted to network administrators
       allow create, update, delete: if isAdmin();
     }
 
