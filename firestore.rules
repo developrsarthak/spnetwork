@@ -29,37 +29,35 @@ service cloud.firestore {
     }
 
     match /posts/{postId} {
-      // Explicitly allow list and get for authenticated users as requested
-      // Note: useCollection triggers a 'list' operation
+      // Explicitly allow list and get for all authenticated users
       allow list, get: if isSignedIn();
       
-      // Management rules
-      allow create: if isAdmin() || (isSignedIn() && request.resource.data.authorId == request.auth.uid);
-      allow update, delete: if isAdmin() || (isSignedIn() && resource.data.authorId == request.auth.uid);
+      // Management rules restricted to admins
+      allow create, update, delete: if isAdmin();
     }
 
     match /staff_members/{staffMemberId} {
-      allow read: if true;
+      allow read, list, get: if true;
       allow write: if isAdmin();
     }
 
     match /vote_links/{voteLinkId} {
-      allow read: if true;
+      allow read, list, get: if true;
       allow write: if isAdmin();
     }
 
     match /store_items/{itemId} {
-      allow read: if true;
+      allow read, list, get: if true;
       allow write: if isAdmin();
     }
 
     match /promotions/{promotionId} {
-      allow read: if true;
+      allow read, list, get: if true;
       allow write: if isAdmin();
     }
 
     match /coupons/{couponId} {
-      allow read: if true;
+      allow read, list, get: if true;
       allow write: if isAdmin();
     }
   }
