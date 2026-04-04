@@ -21,7 +21,8 @@ import {
   Gamepad2,
   Sword,
   HeartPulse,
-  Construction
+  Construction,
+  Loader2
 } from "lucide-react";
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
@@ -52,8 +53,18 @@ export default function StorePage() {
   };
 
   const renderItems = (category: string, type: string) => {
-    const filtered = storeItems?.filter(item => item.category === category && item.type === type) || [];
-    if (filtered.length === 0 && !isLoading) return <ComingSoonSection mode={`${category} ${type}`} />;
+    const filtered = storeItems?.filter(item => item.category?.toLowerCase() === category.toLowerCase() && item.type === type) || [];
+    
+    if (isLoading) {
+      return (
+        <div className="py-12 flex flex-col items-center justify-center text-white/20">
+          <Loader2 className="size-8 animate-spin mb-4" />
+          <span className="text-xs font-black uppercase tracking-widest">Fetching items...</span>
+        </div>
+      );
+    }
+
+    if (filtered.length === 0) return <ComingSoonSection mode={`${category} ${type}`} />;
     
     return (
       <motion.div 
@@ -74,9 +85,22 @@ export default function StorePage() {
               {type === 'coins' ? (
                 <CoinCard amount={item.name} price={item.price} />
               ) : type === 'bundle' ? (
-                <OfferCard offer={{ name: item.name, desc: item.features?.join(', '), price: item.price, realPrice: item.discountPrice, badge: item.isPopular ? 'Most Popular' : 'Special Offer', gradient: 'from-primary/20 to-yellow-500/20' }} />
+                <OfferCard offer={{ 
+                  name: item.name, 
+                  desc: item.features?.join(', ') || 'Special bundle package', 
+                  price: item.price, 
+                  realPrice: item.discountPrice, 
+                  badge: item.isPopular ? 'Most Popular' : 'Special Offer', 
+                  gradient: 'from-primary/20 to-yellow-500/20' 
+                }} />
               ) : (
-                <StoreItemCard title={item.name} price={item.price} features={item.features || []} color={item.color || 'text-primary'} icon={<Trophy className={`size-7 ${item.color || 'text-primary'}`} />} />
+                <StoreItemCard 
+                  title={item.name} 
+                  price={item.price} 
+                  features={item.features || []} 
+                  color={item.color || 'text-primary'} 
+                  icon={<Trophy className={`size-7 ${item.color || 'text-primary'}`} />} 
+                />
               )}
             </motion.div>
           ))}

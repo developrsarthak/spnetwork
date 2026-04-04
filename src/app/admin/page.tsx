@@ -290,6 +290,7 @@ export default function AdminPage() {
                               { name: 'price', type: 'text', label: 'Price (e.g. 99₹)' },
                               { name: 'category', type: 'text', label: 'Mode' },
                               { name: 'type', type: 'text', label: 'Type' },
+                              { name: 'features', type: 'text', label: 'Features (Comma Separated)' },
                               { name: 'order', type: 'number', label: 'Priority' }
                             ]} 
                           />
@@ -311,13 +312,20 @@ export default function AdminPage() {
 function AdminItemRow({ item, collectionName, fields }: any) {
   const firestore = useFirestore();
   const [isEditing, setIsEditing] = useState(false);
-  const [data, setData] = useState(item);
+  const [data, setData] = useState({
+    ...item,
+    features: Array.isArray(item.features) ? item.features.join(', ') : item.features || ''
+  });
   const [isUploading, setIsUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
 
   const handleSave = () => {
-    setDocumentNonBlocking(doc(firestore, collectionName, item.id), data, { merge: true });
+    const finalData = { ...data };
+    if (collectionName === 'store_items' && typeof finalData.features === 'string') {
+      finalData.features = finalData.features.split(',').map((f: string) => f.trim()).filter(Boolean);
+    }
+    setDocumentNonBlocking(doc(firestore, collectionName, item.id), finalData, { merge: true });
     setIsEditing(false);
     toast({ title: "Changes saved!" });
   };
