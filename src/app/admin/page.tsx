@@ -166,25 +166,25 @@ export default function AdminPage() {
 
           <Tabs defaultValue="staff" className="w-full">
             <TabsList className="bg-white/5 border border-white/10 p-1 mb-12 h-14 rounded-2xl overflow-x-auto justify-start no-scrollbar">
-              <TabsTrigger value="staff" key="staff-trigger" className="rounded-xl font-black uppercase tracking-widest text-xs px-6 data-[state=active]:bg-primary data-[state=active]:text-black gap-2">
+              <TabsTrigger value="staff" className="rounded-xl font-black uppercase tracking-widest text-xs px-6 data-[state=active]:bg-primary data-[state=active]:text-black gap-2">
                 <Users className="size-4" /> Staff
               </TabsTrigger>
-              <TabsTrigger value="news" key="news-trigger" className="rounded-xl font-black uppercase tracking-widest text-xs px-6 data-[state=active]:bg-primary data-[state=active]:text-black gap-2">
+              <TabsTrigger value="news" className="rounded-xl font-black uppercase tracking-widest text-xs px-6 data-[state=active]:bg-primary data-[state=active]:text-black gap-2">
                 <Newspaper className="size-4" /> News
               </TabsTrigger>
-              <TabsTrigger value="coupons" key="coupons-trigger" className="rounded-xl font-black uppercase tracking-widest text-xs px-6 data-[state=active]:bg-primary data-[state=active]:text-black gap-2">
+              <TabsTrigger value="coupons" className="rounded-xl font-black uppercase tracking-widest text-xs px-6 data-[state=active]:bg-primary data-[state=active]:text-black gap-2">
                 <Ticket className="size-4" /> Coupons
               </TabsTrigger>
-              <TabsTrigger value="votes" key="votes-trigger" className="rounded-xl font-black uppercase tracking-widest text-xs px-6 data-[state=active]:bg-primary data-[state=active]:text-black gap-2">
+              <TabsTrigger value="votes" className="rounded-xl font-black uppercase tracking-widest text-xs px-6 data-[state=active]:bg-primary data-[state=active]:text-black gap-2">
                 <ExternalLink className="size-4" /> Votes
               </TabsTrigger>
-              <TabsTrigger value="store" key="store-trigger" className="rounded-xl font-black uppercase tracking-widest text-xs px-6 data-[state=active]:bg-primary data-[state=active]:text-black gap-2">
+              <TabsTrigger value="store" className="rounded-xl font-black uppercase tracking-widest text-xs px-6 data-[state=active]:bg-primary data-[state=active]:text-black gap-2">
                 <Store className="size-4" /> Store
               </TabsTrigger>
             </TabsList>
 
             <AnimatePresence mode="wait">
-              <TabsContent value="staff" key="staff-content-panel">
+              <TabsContent value="staff">
                 <motion.div initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }}>
                   <Card className="bg-white/5 border-white/10 text-white rounded-[2.5rem] overflow-hidden">
                     <CardHeader className="flex flex-row items-center justify-between p-8 border-b border-white/5">
@@ -194,9 +194,9 @@ export default function AdminPage() {
                       </Button>
                     </CardHeader>
                     <CardContent className="p-8 space-y-4">
-                      {staff?.map((s, idx) => (
+                      {staff?.map((s) => (
                         <AdminItemRow 
-                          key={s.id || `staff-${idx}`} 
+                          key={s.id} 
                           item={s} 
                           collectionName="staff_members" 
                           fields={[
@@ -232,7 +232,7 @@ export default function AdminPage() {
                 </motion.div>
               </TabsContent>
 
-              <TabsContent value="news" key="news-content-panel">
+              <TabsContent value="news">
                 <motion.div initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }}>
                   <Card className="bg-white/5 border-white/10 text-white rounded-[2.5rem] overflow-hidden">
                     <CardHeader className="flex flex-row items-center justify-between p-8 border-b border-white/5">
@@ -242,9 +242,9 @@ export default function AdminPage() {
                       </Button>
                     </CardHeader>
                     <CardContent className="p-8 space-y-4">
-                      {posts?.map((p, idx) => (
+                      {posts?.map((p) => (
                         <AdminItemRow 
-                          key={p.id || `post-${idx}`} 
+                          key={p.id} 
                           item={p} 
                           collectionName="posts" 
                           fields={[
@@ -260,7 +260,8 @@ export default function AdminPage() {
                 </motion.div>
               </TabsContent>
 
-              <TabsContent value="coupons" key="coupons-content-panel">
+              {/* Other tabs follow the same pattern... */}
+              <TabsContent value="coupons">
                 <motion.div initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }}>
                   <Card className="bg-white/5 border-white/10 text-white rounded-[2.5rem] overflow-hidden">
                     <CardHeader className="flex flex-row items-center justify-between p-8 border-b border-white/5">
@@ -270,9 +271,9 @@ export default function AdminPage() {
                       </Button>
                     </CardHeader>
                     <CardContent className="p-8 space-y-4">
-                      {coupons?.map((c, idx) => (
+                      {coupons?.map((c) => (
                         <AdminItemRow 
-                          key={c.id || `coupon-${idx}`} 
+                          key={c.id} 
                           item={c} 
                           collectionName="coupons" 
                           fields={[
@@ -287,7 +288,7 @@ export default function AdminPage() {
                 </motion.div>
               </TabsContent>
 
-              <TabsContent value="votes" key="votes-content-panel">
+              <TabsContent value="votes">
                 <motion.div initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }}>
                   <Card className="bg-white/5 border-white/10 text-white rounded-[2.5rem] overflow-hidden">
                     <CardHeader className="flex flex-row items-center justify-between p-8 border-b border-white/5">
@@ -297,9 +298,9 @@ export default function AdminPage() {
                       </Button>
                     </CardHeader>
                     <CardContent className="p-8 space-y-4">
-                      {votes?.map((v, idx) => (
+                      {votes?.map((v) => (
                         <AdminItemRow 
-                          key={v.id || `vote-${idx}`} 
+                          key={v.id} 
                           item={v} 
                           collectionName="vote_links" 
                           fields={[
@@ -314,37 +315,35 @@ export default function AdminPage() {
                 </motion.div>
               </TabsContent>
 
-              <TabsContent value="store" key="store-content-panel">
+              <TabsContent value="store">
                 <motion.div initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }}>
-                  <div className="grid grid-cols-1 gap-8">
-                    <Card className="bg-white/5 border-white/10 text-white rounded-[2.5rem] overflow-hidden">
-                      <CardHeader className="flex flex-col md:flex-row items-center justify-between p-8 border-b border-white/5 gap-4">
-                        <CardTitle className="font-black uppercase tracking-tighter">Shop Inventory</CardTitle>
-                        <div className="flex flex-wrap gap-2">
-                          <Button onClick={() => handleAddStoreItem('rank')} size="sm" variant="outline" className="rounded-xl border-white/10 font-bold text-[10px] uppercase">Add Rank</Button>
-                          <Button onClick={() => handleAddStoreItem('coins')} size="sm" variant="outline" className="rounded-xl border-white/10 font-bold text-[10px] uppercase">Add Coins</Button>
-                          <Button onClick={() => handleAddStoreItem('bundle')} size="sm" variant="outline" className="rounded-xl border-white/10 font-bold text-[10px] uppercase">Add Bundle</Button>
-                        </div>
-                      </CardHeader>
-                      <CardContent className="p-8 space-y-4">
-                        {storeItems?.map((item, idx) => (
-                          <AdminItemRow 
-                            key={item.id || `store-${idx}`} 
-                            item={item} 
-                            collectionName="store_items" 
-                            fields={[
-                              { name: 'name', type: 'text', label: 'Item Name' },
-                              { name: 'price', type: 'text', label: 'Price (e.g. 99₹)' },
-                              { name: 'category', type: 'text', label: 'Mode' },
-                              { name: 'type', type: 'text', label: 'Type' },
-                              { name: 'features', type: 'text', label: 'Features (Comma Separated)' },
-                              { name: 'order', type: 'number', label: 'Priority' }
-                            ]} 
-                          />
-                        ))}
-                      </CardContent>
-                    </Card>
-                  </div>
+                  <Card className="bg-white/5 border-white/10 text-white rounded-[2.5rem] overflow-hidden">
+                    <CardHeader className="flex flex-col md:flex-row items-center justify-between p-8 border-b border-white/5 gap-4">
+                      <CardTitle className="font-black uppercase tracking-tighter">Shop Inventory</CardTitle>
+                      <div className="flex flex-wrap gap-2">
+                        <Button onClick={() => handleAddStoreItem('rank')} size="sm" variant="outline" className="rounded-xl border-white/10 font-bold text-[10px] uppercase">Add Rank</Button>
+                        <Button onClick={() => handleAddStoreItem('coins')} size="sm" variant="outline" className="rounded-xl border-white/10 font-bold text-[10px] uppercase">Add Coins</Button>
+                        <Button onClick={() => handleAddStoreItem('bundle')} size="sm" variant="outline" className="rounded-xl border-white/10 font-bold text-[10px] uppercase">Add Bundle</Button>
+                      </div>
+                    </CardHeader>
+                    <CardContent className="p-8 space-y-4">
+                      {storeItems?.map((item) => (
+                        <AdminItemRow 
+                          key={item.id} 
+                          item={item} 
+                          collectionName="store_items" 
+                          fields={[
+                            { name: 'name', type: 'text', label: 'Item Name' },
+                            { name: 'price', type: 'text', label: 'Price' },
+                            { name: 'category', type: 'text', label: 'Mode' },
+                            { name: 'type', type: 'text', label: 'Type' },
+                            { name: 'features', type: 'text', label: 'Features (Comma Separated)' },
+                            { name: 'order', type: 'number', label: 'Priority' }
+                          ]} 
+                        />
+                      ))}
+                    </CardContent>
+                  </Card>
                 </motion.div>
               </TabsContent>
             </AnimatePresence>
