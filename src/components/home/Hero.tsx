@@ -208,18 +208,6 @@ export function Hero() {
 
         </div>
       </div>
-
-      {/* Scroll Indicator */}
-      <motion.div 
-        style={{ opacity }}
-        animate={{ y: [0, 10, 0] }}
-        transition={{ duration: 2, repeat: Infinity }}
-        className="absolute bottom-6 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 cursor-pointer"
-        onClick={() => window.scrollTo({ top: window.innerHeight - 100, behavior: 'smooth' })}
-      >
-        <span className="text-[10px] font-black uppercase tracking-[0.3em] text-white/20">Explore</span>
-        <ChevronDown className="size-6 text-white/20" />
-      </motion.div>
     </section>
   )
 }
