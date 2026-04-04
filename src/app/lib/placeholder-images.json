@@ -1,3 +1,4 @@
+
 {
   "placeholderImages": [
     {
@@ -5,6 +6,12 @@
       "description": "Dark epic Minecraft landscape with dramatic lighting",
       "imageUrl": "https://picsum.photos/seed/mc-dark-bg/1920/1080",
       "imageHint": "minecraft dark landscape"
+    },
+    {
+      "id": "network-logo",
+      "description": "Official SPNETWORK logo",
+      "imageUrl": "https://i.ibb.co/Q7gsbjWp/logo.png",
+      "imageHint": "network logo"
     },
     {
       "id": "announcement-1",

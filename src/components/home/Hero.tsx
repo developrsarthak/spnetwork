@@ -16,6 +16,7 @@ export function Hero() {
   const opacity = useTransform(scrollY, [0, 300], [1, 0])
 
   const heroBg = PlaceHolderImages.find(img => img.id === "hero-bg")?.imageUrl || "https://picsum.photos/seed/mc-dark-bg/1920/1080"
+  const logoImg = PlaceHolderImages.find(img => img.id === "network-logo")?.imageUrl || "https://i.ibb.co/Q7gsbjWp/logo.png"
 
   const copyIp = () => {
     navigator.clipboard.writeText(ip)
@@ -75,7 +76,7 @@ export function Hero() {
             </motion.button>
           </motion.div>
 
-          {/* Center: Branding */}
+          {/* Center: Branding (Logo) */}
           <motion.div 
             initial={{ opacity: 0, scale: 0.8, y: 20 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -88,9 +89,15 @@ export function Hero() {
               className="relative"
             >
               <div className="absolute inset-0 bg-primary/20 blur-[100px] rounded-full scale-150 animate-pulse" />
-              <h1 className="text-[60px] sm:text-[80px] md:text-[100px] lg:text-[140px] font-black leading-none text-primary drop-shadow-[0_12px_0_rgb(63,127,0)] tracking-tighter select-none uppercase font-headline">
-                SPNETWORK
-              </h1>
+              <div className="relative w-[300px] h-[100px] sm:w-[400px] sm:h-[130px] md:w-[500px] md:h-[160px] lg:w-[650px] lg:h-[210px] mx-auto">
+                <Image 
+                  src={logoImg}
+                  alt="SPNETWORK"
+                  fill
+                  className="object-contain drop-shadow-[0_12px_20px_rgba(0,0,0,0.5)]"
+                  priority
+                />
+              </div>
               <motion.div 
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
