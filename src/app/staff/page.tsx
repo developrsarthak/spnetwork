@@ -1,4 +1,3 @@
-
 'use client';
 
 import { Navbar } from "@/components/layout/Navbar";
@@ -29,7 +28,6 @@ export default function StaffPage() {
     return `https://mc-heads.net/${type}/${ign}/400`;
   };
 
-  // Helper to check if a member belongs to a group (handling plural/singular)
   const isMemberInGroup = (memberRole: string, groupRole: string) => {
     const m = memberRole.toLowerCase().trim();
     const g = groupRole.toLowerCase().trim();
@@ -44,7 +42,7 @@ export default function StaffPage() {
           <motion.div 
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
-            className="text-center mb-20"
+            className="text-center mb-16"
           >
             <h1 className="text-4xl md:text-6xl font-black uppercase font-headline mb-4 tracking-tighter">
               Meet the <span className="text-primary">Team</span>
@@ -60,7 +58,7 @@ export default function StaffPage() {
               <span className="text-xs font-black uppercase tracking-widest">Loading Roster...</span>
             </div>
           ) : (
-            <div className="space-y-32">
+            <div className="space-y-24">
               {groups.map((group, idx) => {
                 const members = staff?.filter(m => isMemberInGroup(m.role, group.role)) || [];
                 if (members.length === 0) return null;
@@ -73,50 +71,50 @@ export default function StaffPage() {
                     viewport={{ once: true, margin: "-100px" }}
                     className="relative"
                   >
-                    <div className="flex items-center gap-6 mb-16">
+                    <div className="flex items-center gap-6 mb-12">
                       <div className="h-px flex-1 bg-gradient-to-r from-transparent via-white/10 to-transparent" />
                       <motion.div 
                         initial={{ scale: 0.8, opacity: 0 }}
                         whileInView={{ scale: 1, opacity: 1 }}
                         transition={{ type: "spring", stiffness: 200 }}
-                        className="flex items-center gap-3 px-8 py-3 rounded-2xl border border-primary/20 bg-secondary/50 backdrop-blur-xl shadow-xl"
+                        className="flex items-center gap-3 px-6 py-2 rounded-xl border border-primary/20 bg-secondary/50 backdrop-blur-xl shadow-xl"
                       >
                         {group.icon}
-                        <h2 className="text-xl font-black uppercase tracking-[0.2em]">{group.label}</h2>
+                        <h2 className="text-lg font-black uppercase tracking-[0.2em]">{group.label}</h2>
                       </motion.div>
                       <div className="h-px flex-1 bg-gradient-to-r from-transparent via-white/10 to-transparent" />
                     </div>
                     
-                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-12 justify-center">
+                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-8 md:gap-10 justify-center">
                       <AnimatePresence>
                         {members.map((member, mIdx) => (
                           <motion.div 
                             key={member.id} 
-                            initial={{ opacity: 0, y: 40 }}
+                            initial={{ opacity: 0, y: 30 }}
                             whileInView={{ opacity: 1, y: 0 }}
                             viewport={{ once: true }}
-                            transition={{ delay: mIdx * 0.1, duration: 0.6 }}
-                            whileHover={{ y: -15 }}
+                            transition={{ delay: mIdx * 0.05, duration: 0.5 }}
+                            whileHover={{ y: -10 }}
                             className="group flex flex-col items-center"
                           >
-                            <div className="relative size-36 md:size-48 mb-6 p-1 rounded-[2rem] border-2 border-transparent group-hover:border-primary group-hover:shadow-[0_0_30px_rgba(127,255,0,0.3)] transition-all duration-500">
-                              <div className="relative h-full w-full rounded-[1.8rem] overflow-hidden shadow-2xl bg-white/5 flex items-center justify-center">
+                            <div className="relative size-28 md:size-32 mb-4 p-0.5 rounded-2xl border-2 border-transparent group-hover:border-primary group-hover:shadow-[0_0_20px_rgba(127,255,0,0.2)] transition-all duration-500">
+                              <div className="relative h-full w-full rounded-[0.9rem] overflow-hidden shadow-2xl bg-white/5 flex items-center justify-center">
                                 <Image 
                                   src={getAvatarUrl(member)} 
                                   alt={member.name} 
                                   fill 
-                                  className="object-contain group-hover:scale-110 transition-transform duration-700" 
+                                  className="object-contain group-hover:scale-110 transition-transform duration-700 p-2" 
                                   data-ai-hint="user avatar" 
                                 />
-                                <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                                <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
                               </div>
                             </div>
                             <motion.span 
-                              className="text-xl font-black tracking-tight mb-1 group-hover:text-primary transition-colors"
+                              className="text-lg font-black tracking-tight mb-0.5 group-hover:text-primary transition-colors"
                             >
                               {member.name}
                             </motion.span>
-                            <span className="text-[10px] uppercase font-black tracking-[0.3em] text-white/30 group-hover:text-white/60 transition-colors">
+                            <span className="text-[9px] uppercase font-black tracking-[0.2em] text-white/30 group-hover:text-white/60 transition-colors">
                               {member.role}
                             </span>
                           </motion.div>
@@ -141,25 +139,25 @@ export default function StaffPage() {
                     viewport={{ once: true }}
                     className="relative"
                   >
-                    <div className="flex items-center gap-6 mb-16">
+                    <div className="flex items-center gap-6 mb-12">
                       <div className="h-px flex-1 bg-gradient-to-r from-transparent via-white/10 to-transparent" />
-                      <div className="flex items-center gap-3 px-8 py-3 rounded-2xl border border-white/10 bg-secondary/50 backdrop-blur-xl">
-                        <UsersIcon className="size-5 text-white/40" />
-                        <h2 className="text-xl font-black uppercase tracking-[0.2em] text-white/40">Other Staff</h2>
+                      <div className="flex items-center gap-3 px-6 py-2 rounded-xl border border-white/10 bg-secondary/50 backdrop-blur-xl">
+                        <UsersIcon className="size-4 text-white/40" />
+                        <h2 className="text-lg font-black uppercase tracking-[0.2em] text-white/40">Other Staff</h2>
                       </div>
                       <div className="h-px flex-1 bg-gradient-to-r from-transparent via-white/10 to-transparent" />
                     </div>
                     
-                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-12 justify-center">
+                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-8 md:gap-10 justify-center">
                       {unGrouped.map((member, mIdx) => (
                         <motion.div key={member.id} className="group flex flex-col items-center">
-                          <div className="relative size-36 md:size-48 mb-6 p-1 rounded-[2rem] border-2 border-transparent group-hover:border-primary transition-all">
-                            <div className="relative h-full w-full rounded-[1.8rem] overflow-hidden bg-white/5 flex items-center justify-center">
-                              <Image src={getAvatarUrl(member)} alt={member.name} fill className="object-contain" />
+                          <div className="relative size-28 md:size-32 mb-4 p-0.5 rounded-2xl border-2 border-transparent group-hover:border-primary transition-all">
+                            <div className="relative h-full w-full rounded-[0.9rem] overflow-hidden bg-white/5 flex items-center justify-center">
+                              <Image src={getAvatarUrl(member)} alt={member.name} fill className="object-contain p-2" />
                             </div>
                           </div>
-                          <span className="text-xl font-black tracking-tight mb-1">{member.name}</span>
-                          <span className="text-[10px] uppercase font-black tracking-[0.3em] text-white/30">{member.role}</span>
+                          <span className="text-lg font-black tracking-tight mb-0.5">{member.name}</span>
+                          <span className="text-[9px] uppercase font-black tracking-[0.2em] text-white/30">{member.role}</span>
                         </motion.div>
                       ))}
                     </div>
