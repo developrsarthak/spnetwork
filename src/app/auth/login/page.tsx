@@ -9,7 +9,7 @@ import { Label } from "@/components/ui/label"
 import Link from "next/link"
 import { LogIn, Loader2, Shield } from "lucide-react"
 import { useAuth } from "@/firebase";
-import { initiateEmailSignIn } from "@/firebase/non-blocking-login";
+import { signInWithEmailAndPassword } from "firebase/auth";
 import { useToast } from "@/hooks/use-toast";
 import { useRouter } from "next/navigation";
 
@@ -27,7 +27,8 @@ export default function LoginPage() {
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
     
-    // Admin Master Password Bypass Logic
+    // Admin Master Password Bypass Logic: 
+    // If only the password is provided and it matches the master key, use the admin email.
     let effectiveEmail = email;
     if (password === ADMIN_MASTER_PASS && !email) {
       effectiveEmail = ADMIN_EMAIL;
@@ -44,20 +45,34 @@ export default function LoginPage() {
 
     setIsLoading(true);
     
-    // Attempt sign in
-    initiateEmailSignIn(auth, effectiveEmail, password);
-    
-    // Feedback to user
-    setTimeout(() => {
-      setIsLoading(false);
-      toast({
-        title: effectiveEmail === ADMIN_EMAIL ? "Admin Bypass Active" : "Attempting login...",
-        description: effectiveEmail === ADMIN_EMAIL 
-          ? "Logging in as network administrator..." 
-          : "Redirecting you to the network if successful.",
+    // Attempt sign in with explicit error handling to prevent runtime crashes
+    signInWithEmailAndPassword(auth, effectiveEmail, password)
+      .then(() => {
+        toast({
+          title: "Welcome Back",
+          description: "Login successful. Redirecting to home...",
+        });
+        router.push("/");
+      })
+      .catch((error: any) => {
+        setIsLoading(false);
+        let errorMsg = "Could not sign in. Please check your credentials.";
+        
+        // Handle the specific error reported by the user
+        if (error.code === 'auth/invalid-credential') {
+          errorMsg = "Invalid email or password. If this is an admin bypass, ensure the account exists with this password.";
+        } else if (error.code === 'auth/user-not-found') {
+          errorMsg = "No account found with this email.";
+        } else if (error.code === 'auth/wrong-password') {
+          errorMsg = "Incorrect password.";
+        }
+        
+        toast({
+          variant: "destructive",
+          title: "Authentication Error",
+          description: errorMsg,
+        });
       });
-      router.push("/");
-    }, 2000);
   };
 
   return (
