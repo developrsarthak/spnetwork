@@ -27,81 +27,72 @@ export function Navbar() {
   const auth = useAuth();
 
   return (
-    <nav className="fixed top-0 z-50 w-full bg-black/60 backdrop-blur-md border-b border-white/5">
-      <div className="container mx-auto px-4 h-16 flex items-center justify-between gap-4">
-        {/* Brand/Logo Mobile Toggle placeholder could go here */}
-        
-        {/* Navigation Links - Scrollable on mobile */}
-        <div className="flex-1 flex items-center gap-4 md:gap-6 overflow-x-auto no-scrollbar scroll-smooth">
-          {NAV_LINKS.map((link) => (
-            <Link
-              key={link.name}
-              href={link.href}
-              className={cn(
-                "flex items-center gap-2 py-5 text-[10px] md:text-xs font-bold uppercase tracking-widest transition-all border-b-2 border-transparent hover:text-primary whitespace-nowrap",
-                pathname === link.href ? "text-white border-primary" : "text-white/60"
-              )}
-            >
-              {link.icon}
-              <span className="hidden sm:inline">{link.name}</span>
-            </Link>
-          ))}
-          
-          {user?.email === ADMIN_EMAIL && (
-            <Link
-              href="/admin"
-              className={cn(
-                "flex items-center gap-2 py-5 text-[10px] md:text-xs font-bold uppercase tracking-widest transition-all border-b-2 border-transparent hover:text-red-500 whitespace-nowrap",
-                pathname === "/admin" ? "text-red-500 border-red-500" : "text-red-500/60"
-              )}
-            >
-              <ShieldAlert className="size-4" />
-              <span className="hidden sm:inline">Manage</span>
-            </Link>
-          )}
-        </div>
-
-        {/* Right Auth Section - Fixed position */}
-        <div className="flex items-center gap-2 shrink-0">
-          {!user ? (
-            <>
-              <Link href="/auth/login">
-                <motion.div 
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                  className="flex items-center gap-2 px-3 md:px-4 py-2 rounded-lg bg-white/5 border border-white/10 text-[9px] md:text-xs font-bold uppercase tracking-widest hover:bg-primary hover:text-black transition-all"
-                >
-                  <LogIn className="size-3 md:size-4" />
-                  <span className="hidden xs:inline">Login</span>
-                </motion.div>
-              </Link>
-              <Link href="/auth/register">
-                <motion.div 
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                  className="flex items-center gap-2 px-3 md:px-4 py-2 rounded-lg bg-primary text-black text-[9px] md:text-xs font-bold uppercase tracking-widest transition-all"
-                >
-                  <UserPlus className="size-3 md:size-4" />
-                  <span className="hidden xs:inline">Join</span>
-                </motion.div>
-              </Link>
-            </>
-          ) : (
-            <div className="flex items-center gap-3">
-              <span className="hidden lg:block text-[10px] font-bold text-white/40 uppercase tracking-widest truncate max-w-[120px]">{user.email}</span>
-              <motion.button 
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                onClick={() => signOut(auth)} 
-                className="flex items-center gap-2 px-3 md:px-4 py-2 rounded-lg bg-red-500/10 border border-red-500/30 text-red-500 text-[9px] md:text-xs font-bold uppercase tracking-widest hover:bg-red-500 hover:text-white transition-all"
+    <>
+      {/* Floating Side Auth Bar */}
+      <div className="fixed left-4 top-1/2 -translate-y-1/2 z-50 flex flex-col gap-3">
+        {!user ? (
+          <>
+            <Link href="/auth/login">
+              <motion.div 
+                whileHover={{ scale: 1.1, x: 5 }}
+                className="size-10 flex items-center justify-center rounded-lg bg-black/60 backdrop-blur-md border border-white/10 text-white/60 hover:text-primary hover:border-primary transition-all"
               >
-                <LogOut className="size-3 md:size-4" />
-                Logout
-              </motion.button>
-            </div>
-          )}
-        </div>
+                <LogIn className="size-5" />
+              </motion.div>
+            </Link>
+            <Link href="/auth/register">
+              <motion.div 
+                whileHover={{ scale: 1.1, x: 5 }}
+                className="size-10 flex items-center justify-center rounded-lg bg-black/60 backdrop-blur-md border border-white/10 text-white/60 hover:text-primary hover:border-primary transition-all"
+              >
+                <UserPlus className="size-5" />
+              </motion.div>
+            </Link>
+          </>
+        ) : (
+          <motion.button 
+            whileHover={{ scale: 1.1, x: 5 }}
+            onClick={() => signOut(auth)} 
+            className="size-10 flex items-center justify-center rounded-lg bg-red-500/10 backdrop-blur-md border border-red-500/30 text-red-500 hover:bg-red-500 hover:text-white transition-all"
+          >
+            <LogOut className="size-5" />
+          </motion.button>
+        )}
       </div>
-    </nav>
+
+      {/* Main Navbar */}
+      <nav className="fixed top-0 z-40 w-full flex justify-center pt-4">
+        <div className="bg-black/40 backdrop-blur-md border border-white/5 rounded-full px-8 h-12 flex items-center shadow-2xl">
+          <div className="flex items-center gap-1 md:gap-4 overflow-x-auto no-scrollbar scroll-smooth">
+            {NAV_LINKS.map((link) => (
+              <Link
+                key={link.name}
+                href={link.href}
+                className={cn(
+                  "flex items-center gap-2 py-2 px-3 text-[10px] md:text-xs font-bold uppercase tracking-widest transition-all hover:text-primary whitespace-nowrap",
+                  pathname === link.href ? "text-primary" : "text-white/60"
+                )}
+              >
+                {link.icon}
+                <span className="hidden sm:inline">{link.name}</span>
+              </Link>
+            ))}
+            
+            {user?.email === ADMIN_EMAIL && (
+              <Link
+                href="/admin"
+                className={cn(
+                  "flex items-center gap-2 py-2 px-3 text-[10px] md:text-xs font-bold uppercase tracking-widest transition-all hover:text-red-500 whitespace-nowrap",
+                  pathname === "/admin" ? "text-red-500" : "text-red-500/60"
+                )}
+              >
+                <ShieldAlert className="size-4" />
+                <span className="hidden sm:inline">Manage</span>
+              </Link>
+            )}
+          </div>
+        </div>
+      </nav>
+    </>
   )
 }
