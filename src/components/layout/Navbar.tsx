@@ -4,7 +4,6 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { cn } from "@/lib/utils"
 import { Home, Scale, CheckSquare, Map, ShoppingBag, ShieldCheck, FileText, LogIn, UserPlus } from "lucide-react"
-import { useState } from "react"
 
 const NAV_LINKS = [
   { name: "Home", href: "/", icon: <Home className="size-4" /> },
@@ -27,7 +26,7 @@ export function Navbar() {
           <div className="flex items-center gap-6">
             {NAV_LINKS.map((link) => (
               <Link
-                key={link.href}
+                key={link.name}
                 href={link.href}
                 className={cn(
                   "flex items-center gap-2 px-1 py-4 text-xs font-bold uppercase tracking-widest transition-colors border-b-2 border-transparent hover:text-primary",
