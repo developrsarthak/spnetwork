@@ -32,32 +32,34 @@ service cloud.firestore {
     }
 
     match /posts/{postId} {
-      allow read, get, list: if true;
+      // Authenticated users (including anonymous) can read and list announcements
+      allow read: if isSignedIn();
+      // Only authorized administrators can manage news posts
       allow write: if isAdmin();
     }
 
     match /staff_members/{staffMemberId} {
-      allow read, get, list: if true;
+      allow read: if true;
       allow write: if isAdmin();
     }
 
     match /vote_links/{voteLinkId} {
-      allow read, get, list: if true;
+      allow read: if true;
       allow write: if isAdmin();
     }
 
     match /store_items/{itemId} {
-      allow read, get, list: if true;
+      allow read: if true;
       allow write: if isAdmin();
     }
 
     match /promotions/{promotionId} {
-      allow read, get, list: if true;
+      allow read: if true;
       allow write: if isAdmin();
     }
 
     match /coupons/{couponId} {
-      allow read, get, list: if true;
+      allow read: if true;
       allow write: if isAdmin();
     }
   }
