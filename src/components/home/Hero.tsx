@@ -10,7 +10,7 @@ import { motion, useScroll, useTransform, AnimatePresence, useMotionValue, useSp
 
 export function Hero() {
   const { toast } = useToast()
-  const [ip] = useState("SPNETWORK.FUN")
+  const [ip] = useState("SPNETWORK.IN")
   const discordUrl = "https://discord.gg/29k8YpmRuY"
   const { scrollY } = useScroll()
   const y1 = useTransform(scrollY, [0, 500], [0, 150])
@@ -49,7 +49,7 @@ export function Hero() {
   }
 
   const heroBg = PlaceHolderImages.find(img => img.id === "hero-bg")?.imageUrl || "https://picsum.photos/seed/mc-dark-bg/1920/1080"
-  const logoImg = PlaceHolderImages.find(img => img.id === "network-logo")?.imageUrl || "https://i.ibb.co/Q7gsbjWp/logo.png"
+  const logoImg = "https://i.ibb.co/Q7gsbjWp/logo.png"
 
   const copyIp = () => {
     navigator.clipboard.writeText(ip)
