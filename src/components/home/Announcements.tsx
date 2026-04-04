@@ -1,77 +1,90 @@
-
 import Image from "next/image"
-import { Calendar, ArrowRight } from "lucide-react"
-import Link from "next/link"
+import { Eye, MessageSquare, Share2 } from "lucide-react"
 import { PlaceHolderImages } from "@/lib/placeholder-images"
 
-const POSTS = [
-  {
-    title: "Survival Season 4: The Great Awakening",
-    date: "May 24, 2024",
-    preview: "New custom enchantments, land claiming overhaul, and a brand new world map awaits our survival pioneers...",
-    image: PlaceHolderImages.find(img => img.id === "announcement-1")?.imageUrl || "https://picsum.photos/seed/s1/800/450"
-  },
-  {
-    title: "Staff Applications are now OPEN",
-    date: "May 20, 2024",
-    preview: "Think you have what it takes to join the SPNETWORK team? We're looking for passionate helpers and moderators...",
-    image: PlaceHolderImages.find(img => img.id === "announcement-2")?.imageUrl || "https://picsum.photos/seed/s2/800/450"
-  },
-  {
-    title: "Big Summer Sale: Up to 40% OFF",
-    date: "May 15, 2024",
-    preview: "Celebrate the heat with our biggest sale yet! All ranks and crate keys are currently discounted on the webstore...",
-    image: PlaceHolderImages.find(img => img.id === "announcement-3")?.imageUrl || "https://picsum.photos/seed/s3/800/450"
-  }
-]
-
 export function Announcements() {
-  return (
-    <section className="py-24 bg-background">
-      <div className="container mx-auto px-4 lg:px-8">
-        <div className="flex flex-col md:flex-row justify-between items-end mb-12 gap-6">
-          <div>
-            <h2 className="text-3xl md:text-5xl font-black uppercase font-headline mb-4 tracking-tight">Latest <span className="text-primary">News</span></h2>
-            <p className="text-muted-foreground text-lg">Stay updated with the latest changes and events on SPNETWORK.</p>
-          </div>
-          <Link href="/news" className="group flex items-center gap-2 text-primary font-bold uppercase tracking-widest text-sm">
-            View all news
-            <ArrowRight className="size-4 group-hover:translate-x-1 transition-transform" />
-          </Link>
-        </div>
+  const featuredPost = {
+    title: "APPLEMC CHAPTER 2 - SEASON 1!",
+    author: "Noxillio",
+    date: "about 1 year ago",
+    avatar: "https://picsum.photos/seed/author/80/80",
+    image: PlaceHolderImages.find(img => img.id === "announcement-1")?.imageUrl || "https://picsum.photos/seed/s1/1200/600",
+    excerpt: [
+      "Hello everyone!",
+      "We would like to inform you that for the past several weeks we have been working on a total revamp of AppleMC.",
+      "We are bringing you this update because in our eyes AppleMC does not look like it once was in its former glory, and that hurts to see. Therefore, we are developing a massive update which will bring back many old features and much fewer bugs.",
+      "As part of this update, we have chosen to reduce the number of gamemodes available, because many have simply gone unplayed, which results in us having less time to release critical updates and bug fixes for the major gamemodes. Please see ..."
+    ],
+    stats: {
+      views: 31548,
+      comments: 1
+    }
+  }
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          {POSTS.map((post, i) => (
-            <div key={i} className="group glass-card rounded-3xl overflow-hidden flex flex-col hover:-translate-y-2 transition-all duration-500">
-              <div className="relative h-56 overflow-hidden">
-                <Image 
-                  src={post.image} 
-                  alt={post.title} 
-                  fill 
-                  className="object-cover group-hover:scale-110 transition-transform duration-700" 
-                  data-ai-hint="gaming background"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-background/90 to-transparent" />
-                <div className="absolute bottom-4 left-6 flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-white/70">
-                  <Calendar className="size-3 text-primary" />
-                  {post.date}
-                </div>
+  return (
+    <section className="pt-24 pb-12">
+      <div className="container mx-auto px-4 lg:px-8 max-w-5xl">
+        <div className="glass-card rounded-xl overflow-hidden border-none bg-transparent">
+          {/* Post Header */}
+          <div className="flex items-start justify-between mb-8">
+            <h2 className="text-xl md:text-2xl font-black text-primary uppercase tracking-tighter">
+              {featuredPost.title}
+            </h2>
+            <div className="flex items-center gap-3">
+              <div className="text-right">
+                <div className="text-primary font-bold text-sm">{featuredPost.author}</div>
+                <div className="text-white/40 text-[10px] uppercase font-bold">{featuredPost.date}</div>
               </div>
-              <div className="p-8 flex flex-col flex-1">
-                <h3 className="text-xl font-bold mb-4 group-hover:text-primary transition-colors leading-tight">
-                  {post.title}
-                </h3>
-                <p className="text-muted-foreground text-sm line-clamp-3 mb-6 leading-relaxed">
-                  {post.preview}
-                </p>
-                <div className="mt-auto pt-4 border-t border-white/5">
-                  <span className="text-xs font-bold uppercase tracking-widest text-primary group-hover:gap-3 flex items-center gap-2 transition-all">
-                    Read More <ArrowRight className="size-3" />
-                  </span>
-                </div>
+              <div className="size-10 rounded-lg overflow-hidden border border-white/10">
+                <Image 
+                  src={featuredPost.avatar} 
+                  alt={featuredPost.author} 
+                  width={40} 
+                  height={40} 
+                  className="object-cover"
+                />
               </div>
             </div>
-          ))}
+          </div>
+
+          {/* Featured Image */}
+          <div className="relative aspect-video rounded-lg overflow-hidden mb-12 shadow-2xl">
+            <Image 
+              src={featuredPost.image} 
+              alt={featuredPost.title} 
+              fill 
+              className="object-cover" 
+              data-ai-hint="minecraft update"
+            />
+          </div>
+
+          {/* Post Content */}
+          <div className="space-y-6 text-white/70 text-sm leading-relaxed mb-12">
+            <p className="flex items-center gap-2">
+              <span className="opacity-50">📄</span> {featuredPost.excerpt[0]}
+            </p>
+            {featuredPost.excerpt.slice(1).map((para, i) => (
+              <p key={i}>{para}</p>
+            ))}
+          </div>
+
+          {/* Post Footer */}
+          <div className="flex items-center justify-between py-4 border-t border-white/5">
+            <div className="flex items-center gap-6">
+              <div className="flex items-center gap-2 text-white/40 font-bold text-xs uppercase tracking-tighter">
+                <Eye className="size-4" />
+                {featuredPost.stats.views}
+              </div>
+              <div className="flex items-center gap-2 text-white/40 font-bold text-xs uppercase tracking-tighter">
+                <MessageSquare className="size-4" />
+                {featuredPost.stats.comments}
+              </div>
+            </div>
+            <button className="flex items-center gap-2 text-white/40 font-bold text-xs uppercase tracking-tighter hover:text-white transition-colors">
+              Read full post
+              <Share2 className="size-3 -rotate-90" />
+            </button>
+          </div>
         </div>
       </div>
     </section>

@@ -1,13 +1,13 @@
 "use client"
 
-import { Button } from "@/components/ui/button"
 import { Play, MessageCircle } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
 import { useState } from "react"
+import Image from "next/image"
 
 export function Hero() {
   const { toast } = useToast()
-  const [ip] = useState("PLAY.SPNETWORK.FUN")
+  const [ip] = useState("APPLEMC.FUN")
 
   const copyIp = () => {
     navigator.clipboard.writeText(ip)
@@ -18,47 +18,67 @@ export function Hero() {
   }
 
   return (
-    <section className="relative min-h-[70vh] flex items-center justify-center pt-24 pb-12 overflow-hidden">
+    <section className="relative min-h-[50vh] flex items-center justify-center pt-32 pb-24 overflow-hidden">
+      {/* Background with darker overlay to match screenshot */}
+      <div className="absolute inset-0 z-0">
+        <Image 
+          src="https://picsum.photos/seed/minecraft1/1920/1080"
+          alt="Hero Background"
+          fill
+          className="object-cover opacity-60"
+          priority
+        />
+        <div className="absolute inset-0 bg-gradient-to-b from-black/80 via-black/40 to-black" />
+      </div>
+
       <div className="container relative z-10 mx-auto px-4">
-        <div className="flex flex-col md:flex-row items-center justify-center gap-12 md:gap-24">
+        <div className="flex flex-col md:flex-row items-center justify-center gap-8 md:gap-16">
           
-          {/* Left: Players Online */}
-          <div className="flex items-center gap-6 group">
+          {/* Left Stats */}
+          <div className="flex items-center gap-5">
             <div className="text-right">
-              <div className="text-primary font-black text-xl leading-none">986 PLAYERS ONLINE</div>
-              <div className="text-white/40 text-sm font-bold uppercase tracking-widest mt-1">{ip}</div>
+              <div className="text-primary font-black text-base md:text-lg leading-none tracking-tighter uppercase">986 PLAYERS ONLINE</div>
+              <div className="text-white/60 text-[10px] md:text-xs font-black uppercase tracking-tighter mt-1">{ip}</div>
             </div>
             <button 
               onClick={copyIp}
-              className="size-16 rounded-full bg-primary/20 border-4 border-primary/40 flex items-center justify-center group-hover:scale-110 group-hover:bg-primary group-hover:border-primary transition-all duration-300 shadow-[0_0_30px_rgba(255,0,0,0.3)]"
+              className="size-12 md:size-14 rounded-full bg-primary/20 border-2 border-primary/40 flex items-center justify-center hover:scale-110 hover:bg-primary hover:border-primary transition-all duration-300 shadow-[0_0_20px_rgba(255,0,0,0.3)] relative group"
             >
-              <Play className="size-8 text-white fill-white ml-1" />
+              <Play className="size-6 text-white fill-white ml-1" />
+              <div className="absolute -bottom-1 w-4 h-1 bg-primary rounded-full group-hover:bg-white" />
             </button>
           </div>
 
-          {/* Center: Logo */}
-          <div className="relative group">
-            <div className="absolute inset-0 bg-primary/20 blur-[80px] rounded-full scale-150 animate-pulse" />
+          {/* Central Logo */}
+          <div className="relative">
+            <div className="absolute inset-0 bg-primary/20 blur-[60px] rounded-full scale-150 animate-pulse" />
             <div className="relative flex flex-col items-center">
-              <div className="size-32 bg-primary rounded-3xl flex items-center justify-center shadow-[0_0_50px_rgba(255,0,0,0.5)] transform rotate-12 mb-2">
-                <span className="text-white text-6xl font-black -rotate-12">MC</span>
-              </div>
-              <div className="absolute -top-6 bg-red-600 size-12 rounded-full border-4 border-black flex items-center justify-center">
-                 <div className="size-2 bg-green-500 rounded-full absolute -top-2" />
+              {/* Custom Logo approximation from screenshot */}
+              <div className="relative group">
+                <div className="text-[120px] font-black leading-none text-red-600 drop-shadow-[0_8px_0_rgb(153,0,0)] tracking-tighter">
+                  MC
+                </div>
+                {/* The "Apple" part */}
+                <div className="absolute -top-10 left-1/2 -translate-x-1/2">
+                   <div className="size-12 bg-red-600 rounded-2xl border-4 border-black/20 flex items-center justify-center shadow-lg transform rotate-12">
+                      <div className="size-3 bg-green-500 rounded-full absolute -top-1" />
+                   </div>
+                </div>
               </div>
             </div>
           </div>
 
-          {/* Right: Discord */}
-          <div className="flex items-center gap-6 group flex-row-reverse md:flex-row">
+          {/* Right Stats */}
+          <div className="flex items-center gap-5 flex-row-reverse md:flex-row">
             <button 
-              className="size-16 rounded-full bg-primary/20 border-4 border-primary/40 flex items-center justify-center group-hover:scale-110 group-hover:bg-primary group-hover:border-primary transition-all duration-300 shadow-[0_0_30px_rgba(255,0,0,0.3)]"
+              className="size-12 md:size-14 rounded-full bg-primary/20 border-2 border-primary/40 flex items-center justify-center hover:scale-110 hover:bg-primary hover:border-primary transition-all duration-300 shadow-[0_0_20px_rgba(255,0,0,0.3)] relative group"
             >
-              <MessageCircle className="size-8 text-white fill-white" />
+              <MessageCircle className="size-6 text-white fill-white" />
+              <div className="absolute -bottom-1 w-4 h-1 bg-primary rounded-full group-hover:bg-white" />
             </button>
             <div className="text-left">
-              <div className="text-primary font-black text-xl leading-none">3535 USERS ONLINE</div>
-              <div className="text-white/40 text-sm font-bold uppercase tracking-widest mt-1">DISCORD.GG/SPNETWORK</div>
+              <div className="text-primary font-black text-base md:text-lg leading-none tracking-tighter uppercase">3535 USERS ONLINE</div>
+              <div className="text-white/60 text-[10px] md:text-xs font-black uppercase tracking-tighter mt-1">DISCORD.GG/APPLEMC</div>
             </div>
           </div>
 
