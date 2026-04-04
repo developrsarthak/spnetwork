@@ -29,10 +29,13 @@ service cloud.firestore {
     }
 
     match /posts/{postId} {
-      // Allow any authenticated user to read/list announcements (Public access preferred for gaming news)
-      allow read: if true;
-      // Only admins can manage posts
-      allow write: if isAdmin();
+      // Explicitly allow list and get for authenticated users as requested
+      // Note: useCollection triggers a 'list' operation
+      allow list, get: if isSignedIn();
+      
+      // Management rules
+      allow create: if isAdmin() || (isSignedIn() && request.resource.data.authorId == request.auth.uid);
+      allow update, delete: if isAdmin() || (isSignedIn() && resource.data.authorId == request.auth.uid);
     }
 
     match /staff_members/{staffMemberId} {
