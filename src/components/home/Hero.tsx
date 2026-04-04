@@ -49,10 +49,10 @@ export function Hero() {
             </button>
           </div>
 
-          <div className="relative group cursor-pointer transform hover:scale-105 transition-transform duration-500 text-center">
+          <div className="relative group cursor-pointer transform hover:scale-105 transition-transform duration-500 text-center px-4">
             <div className="absolute inset-0 bg-primary/20 blur-[100px] rounded-full scale-150 animate-pulse" />
             <div className="relative">
-              <div className="text-[48px] sm:text-[60px] md:text-[80px] lg:text-[100px] font-black leading-none text-primary drop-shadow-[0_8px_0_rgb(63,127,0)] tracking-tighter select-none uppercase">
+              <div className="text-[36px] sm:text-[48px] md:text-[64px] lg:text-[80px] font-black leading-none text-primary drop-shadow-[0_8px_0_rgb(63,127,0)] tracking-tighter select-none uppercase">
                 SPNETWORK
               </div>
               <div className="mt-2 text-accent font-bold uppercase tracking-[0.4em] text-xs md:text-sm drop-shadow-md">
