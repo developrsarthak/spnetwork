@@ -1,11 +1,17 @@
 "use client"
 
-import { Play, ChevronDown } from "lucide-react"
+import { Play, ChevronDown, ShieldAlert } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
 import { useState, useEffect } from "react"
 import Image from "next/image"
+import Link from "next/link"
 import { PlaceHolderImages } from "@/lib/placeholder-images"
 import { motion, AnimatePresence, useScroll, useTransform, useMotionValue, useSpring } from "framer-motion"
+import { useUser, useFirestore, useDoc, useMemoFirebase } from "@/firebase"
+import { doc } from "firebase/firestore"
+import { Button } from "@/components/ui/button"
+
+const ADMIN_EMAIL = "rg6636016@gmail.com";
 
 // Official Discord Logo SVG
 const DiscordIcon = ({ className }: { className?: string }) => (
@@ -21,10 +27,21 @@ const DiscordIcon = ({ className }: { className?: string }) => (
 
 export function Hero() {
   const { toast } = useToast()
+  const { user } = useUser()
+  const firestore = useFirestore()
   const [ip] = useState("SPNETWORK.IN")
   const discordUrl = "https://discord.gg/29k8YpmRuY"
   const { scrollY } = useScroll()
   const y1 = useTransform(scrollY, [0, 500], [0, 150])
+
+  // Admin check
+  const adminRef = useMemoFirebase(() => {
+    if (!user || !firestore) return null;
+    return doc(firestore, 'admin_roles', user.uid);
+  }, [user, firestore]);
+  
+  const { data: adminRole } = useDoc(adminRef);
+  const isAdmin = user?.email === ADMIN_EMAIL || !!adminRole;
 
   // Mouse Parallax for Logo
   const mouseX = useMotionValue(0)
@@ -75,6 +92,25 @@ export function Hero() {
       onMouseLeave={handleMouseLeave}
       className="relative min-h-[50vh] flex flex-col items-center justify-center pt-16 pb-2 overflow-hidden"
     >
+      {/* Admin Quick Access */}
+      <AnimatePresence>
+        {isAdmin && (
+          <motion.div 
+            initial={{ opacity: 0, y: -20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -20 }}
+            className="absolute top-28 z-30"
+          >
+            <Button asChild variant="outline" className="h-8 rounded-full bg-red-500/10 border-red-500/20 text-red-500 hover:bg-red-500 hover:text-white transition-all text-[9px] font-black uppercase tracking-widest gap-2 backdrop-blur-md">
+              <Link href="/admin">
+                <ShieldAlert className="size-3" />
+                Management Panel
+              </Link>
+            </Button>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       {/* Background with parallax optimized image */}
       <motion.div style={{ y: y1 }} className="absolute inset-0 z-0">
         <Image 
