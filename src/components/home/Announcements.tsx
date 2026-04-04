@@ -1,6 +1,10 @@
+
+'use client';
+
 import Image from "next/image"
 import { Eye, MessageSquare, Share2 } from "lucide-react"
 import { PlaceHolderImages } from "@/lib/placeholder-images"
+import { motion } from "framer-motion"
 
 export function Announcements() {
   const featuredPost = {
@@ -24,7 +28,12 @@ export function Announcements() {
   return (
     <section className="pt-24 pb-12">
       <div className="container mx-auto px-4 lg:px-8 max-w-5xl">
-        <div className="glass-card rounded-xl overflow-hidden border-none bg-transparent">
+        <motion.div 
+          initial={{ opacity: 0, scale: 0.95 }}
+          whileInView={{ opacity: 1, scale: 1 }}
+          viewport={{ once: true }}
+          className="glass-card rounded-xl overflow-hidden border-none bg-transparent"
+        >
           {/* Post Header */}
           <div className="flex items-start justify-between mb-8">
             <h2 className="text-xl md:text-2xl font-black text-primary uppercase tracking-tighter">
@@ -48,7 +57,10 @@ export function Announcements() {
           </div>
 
           {/* Featured Image */}
-          <div className="relative aspect-video rounded-lg overflow-hidden mb-12 shadow-2xl">
+          <motion.div 
+            whileHover={{ scale: 1.02 }}
+            className="relative aspect-video rounded-lg overflow-hidden mb-12 shadow-2xl"
+          >
             <Image 
               src={featuredPost.image} 
               alt={featuredPost.title} 
@@ -56,7 +68,7 @@ export function Announcements() {
               className="object-cover" 
               data-ai-hint="minecraft update"
             />
-          </div>
+          </motion.div>
 
           {/* Post Content */}
           <div className="space-y-6 text-white/70 text-sm leading-relaxed mb-12">
@@ -85,7 +97,7 @@ export function Announcements() {
               <Share2 className="size-3 -rotate-90" />
             </button>
           </div>
-        </div>
+        </motion.div>
       </div>
     </section>
   )

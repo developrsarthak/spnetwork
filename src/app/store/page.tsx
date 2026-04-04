@@ -27,6 +27,7 @@ import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { useFirestore, useCollection, useMemoFirebase } from "@/firebase";
 import { collection, query, orderBy, where } from "firebase/firestore";
+import { motion, AnimatePresence } from "framer-motion";
 
 export default function StorePage() {
   const { toast } = useToast();
@@ -55,17 +56,32 @@ export default function StorePage() {
     if (filtered.length === 0 && !isLoading) return <ComingSoonSection mode={`${category} ${type}`} />;
     
     return (
-      <div className={`grid grid-cols-1 ${type === 'coins' ? 'sm:grid-cols-2 lg:grid-cols-4' : 'md:grid-cols-2 lg:grid-cols-3'} gap-8`}>
-        {filtered.map((item, i) => (
-          type === 'coins' ? (
-            <CoinCard key={i} amount={item.name} price={item.price} />
-          ) : type === 'bundle' ? (
-            <OfferCard key={i} offer={{ name: item.name, desc: item.features?.join(', '), price: item.price, realPrice: item.discountPrice, badge: item.isPopular ? 'Most Popular' : 'Special Offer', gradient: 'from-primary/20 to-yellow-500/20' }} />
-          ) : (
-            <StoreItemCard key={i} title={item.name} price={item.price} features={item.features || []} color={item.color || 'text-primary'} icon={<Trophy className={`size-7 ${item.color || 'text-primary'}`} />} />
-          )
-        ))}
-      </div>
+      <motion.div 
+        layout
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        className={`grid grid-cols-1 ${type === 'coins' ? 'sm:grid-cols-2 lg:grid-cols-4' : 'md:grid-cols-2 lg:grid-cols-3'} gap-8`}
+      >
+        <AnimatePresence mode="popLayout">
+          {filtered.map((item, i) => (
+            <motion.div
+              key={item.id}
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.9 }}
+              transition={{ delay: i * 0.05 }}
+            >
+              {type === 'coins' ? (
+                <CoinCard amount={item.name} price={item.price} />
+              ) : type === 'bundle' ? (
+                <OfferCard offer={{ name: item.name, desc: item.features?.join(', '), price: item.price, realPrice: item.discountPrice, badge: item.isPopular ? 'Most Popular' : 'Special Offer', gradient: 'from-primary/20 to-yellow-500/20' }} />
+              ) : (
+                <StoreItemCard title={item.name} price={item.price} features={item.features || []} color={item.color || 'text-primary'} icon={<Trophy className={`size-7 ${item.color || 'text-primary'}`} />} />
+              )}
+            </motion.div>
+          ))}
+        </AnimatePresence>
+      </motion.div>
     );
   };
 
@@ -75,8 +91,12 @@ export default function StorePage() {
       <main className="flex-grow pt-32 pb-24">
         <div className="container mx-auto px-4 lg:px-8 max-w-7xl">
           
-          <div className="text-center max-w-4xl mx-auto mb-16">
-            <div className="inline-flex items-center gap-3 px-6 py-2 rounded-full bg-primary/10 border border-primary/30 mb-8 animate-pulse-subtle">
+          <motion.div 
+            initial={{ opacity: 0, y: -20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="text-center max-w-4xl mx-auto mb-16"
+          >
+            <div className="inline-flex items-center gap-3 px-6 py-2 rounded-full bg-primary/10 border border-primary/30 mb-8">
               <Clock className="size-4 text-primary" />
               <span className="text-[10px] md:text-xs font-black uppercase tracking-[0.2em] text-primary">
                 {appliedCoupon ? `Applied: ${appliedCoupon.code} (-${appliedCoupon.percent}%)` : "Launch Special: Extra 10% OFF on all items!"}
@@ -86,7 +106,10 @@ export default function StorePage() {
               The <span className="text-primary italic">Webstore</span>
             </h1>
             
-            <div className="max-w-md mx-auto mt-10 p-1 rounded-2xl bg-white/5 border border-white/10 flex gap-2">
+            <motion.div 
+              whileFocus={{ scale: 1.02 }}
+              className="max-w-md mx-auto mt-10 p-1 rounded-2xl bg-white/5 border border-white/10 flex gap-2"
+            >
               <div className="flex-1 flex items-center px-4 gap-3">
                 <Tag className="size-4 text-primary" />
                 <Input 
@@ -99,8 +122,8 @@ export default function StorePage() {
               <Button onClick={handleApplyCoupon} className="bg-primary hover:bg-primary/90 text-black font-black uppercase px-6 rounded-xl transition-all">
                 Apply
               </Button>
-            </div>
-          </div>
+            </motion.div>
+          </motion.div>
 
           <Tabs defaultValue="lifesteal" className="w-full">
             <div className="flex justify-center mb-12">
@@ -143,7 +166,7 @@ export default function StorePage() {
 
 function StoreItemCard({ title, price, features, color, icon }: any) {
   return (
-    <div className="glass-card rounded-[2rem] p-8 border-white/5 hover:border-primary/40 transition-all duration-300 flex flex-col group relative overflow-hidden">
+    <div className="glass-card rounded-[2rem] p-8 border-white/5 hover:border-primary/40 transition-all duration-300 flex flex-col group relative overflow-hidden h-full">
       <div className="absolute -right-8 -top-8 size-32 bg-primary/5 rounded-full blur-3xl group-hover:bg-primary/10 transition-colors" />
       <div className="mb-8 text-center">
         <div className="size-14 rounded-2xl bg-white/5 flex items-center justify-center mx-auto mb-6 group-hover:bg-primary/20 transition-colors">
@@ -166,7 +189,7 @@ function StoreItemCard({ title, price, features, color, icon }: any) {
 
 function CoinCard({ amount, price }: any) {
   return (
-    <div className="glass-card rounded-2xl p-6 flex flex-col gap-6 hover:border-primary/30 transition-all group cursor-pointer bg-white/5 border-white/5">
+    <div className="glass-card rounded-2xl p-6 flex flex-col gap-6 hover:border-primary/30 transition-all group cursor-pointer bg-white/5 border-white/5 h-full">
       <div className="flex items-center justify-between">
         <div className="size-12 rounded-xl bg-yellow-400/10 flex items-center justify-center text-yellow-400 group-hover:scale-110 transition-transform"><Coins className="size-6" /></div>
         <Badge variant="outline" className="border-white/10 text-[10px] font-black uppercase text-white/40">In-Game Currency</Badge>
@@ -175,14 +198,14 @@ function CoinCard({ amount, price }: any) {
         <div className="text-2xl font-black uppercase tracking-tight text-white">{amount}</div>
         <div className="text-lg text-primary font-black">{price}</div>
       </div>
-      <Button className="w-full bg-white/5 hover:bg-primary hover:text-primary-foreground border-none text-xs font-black uppercase">Add to Cart</Button>
+      <Button className="w-full bg-white/5 hover:bg-primary hover:text-primary-foreground border-none text-xs font-black uppercase mt-auto">Add to Cart</Button>
     </div>
   );
 }
 
 function OfferCard({ offer }: any) {
   return (
-    <div className={`glass-card relative overflow-hidden rounded-[2.5rem] p-10 border-white/10 hover:border-primary/40 transition-all duration-500 group bg-gradient-to-br ${offer.gradient}`}>
+    <div className={`glass-card relative overflow-hidden rounded-[2.5rem] p-10 border-white/10 hover:border-primary/40 transition-all duration-500 group bg-gradient-to-br ${offer.gradient} h-full flex flex-col`}>
       <div className="absolute top-8 right-8">
         <Badge className="bg-primary text-black font-black uppercase text-[10px] px-4 py-1.5 rounded-full tracking-widest">{offer.badge}</Badge>
       </div>
@@ -206,12 +229,22 @@ function OfferCard({ offer }: any) {
 
 function ComingSoonSection({ mode }: { mode: string }) {
   return (
-    <div className="py-24 flex flex-col items-center justify-center text-center space-y-6 bg-white/5 rounded-[3rem] border border-white/5">
-      <div className="size-20 rounded-full bg-primary/10 flex items-center justify-center text-primary animate-bounce"><Construction className="size-10" /></div>
+    <motion.div 
+      initial={{ opacity: 0, scale: 0.95 }}
+      animate={{ opacity: 1, scale: 1 }}
+      className="py-24 flex flex-col items-center justify-center text-center space-y-6 bg-white/5 rounded-[3rem] border border-white/5"
+    >
+      <motion.div 
+        animate={{ y: [0, -10, 0] }}
+        transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
+        className="size-20 rounded-full bg-primary/10 flex items-center justify-center text-primary"
+      >
+        <Construction className="size-10" />
+      </motion.div>
       <div>
         <h2 className="text-4xl font-black uppercase tracking-tighter mb-2">{mode} <span className="text-primary">Coming Soon</span></h2>
         <p className="text-white/40 font-bold uppercase tracking-widest text-sm">We are preparing something epic. Stay tuned!</p>
       </div>
-    </div>
+    </motion.div>
   );
 }

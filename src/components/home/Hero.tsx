@@ -1,3 +1,4 @@
+
 "use client"
 
 import { Play, MessageCircle } from "lucide-react"
@@ -5,6 +6,7 @@ import { useToast } from "@/hooks/use-toast"
 import { useState } from "react"
 import Image from "next/image"
 import { PlaceHolderImages } from "@/lib/placeholder-images"
+import { motion } from "framer-motion"
 
 export function Hero() {
   const { toast } = useToast()
@@ -36,7 +38,12 @@ export function Hero() {
       <div className="container relative z-10 mx-auto px-4">
         <div className="flex flex-col md:flex-row items-center justify-center gap-8 md:gap-16 lg:gap-24">
           
-          <div className="flex items-center gap-5">
+          <motion.div 
+            initial={{ opacity: 0, x: -50 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.8, delay: 0.2 }}
+            className="flex items-center gap-5"
+          >
             <div className="text-right">
               <div className="text-primary font-black text-lg md:text-xl leading-none tracking-tighter uppercase">986 PLAYERS ONLINE</div>
               <div className="text-white/40 text-[10px] md:text-xs font-black uppercase tracking-tighter mt-1">{ip}</div>
@@ -47,9 +54,14 @@ export function Hero() {
             >
               <Play className="size-6 text-white fill-white ml-1 group-hover:text-black group-hover:fill-black" />
             </button>
-          </div>
+          </motion.div>
 
-          <div className="relative group cursor-pointer transform hover:scale-105 transition-transform duration-500 text-center px-4">
+          <motion.div 
+            initial={{ opacity: 0, scale: 0.8 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.8, type: "spring", stiffness: 100 }}
+            className="relative group cursor-pointer transform hover:scale-105 transition-transform duration-500 text-center px-4"
+          >
             <div className="absolute inset-0 bg-primary/20 blur-[100px] rounded-full scale-150 animate-pulse" />
             <div className="relative">
               <div className="text-[36px] sm:text-[48px] md:text-[64px] lg:text-[80px] font-black leading-none text-primary drop-shadow-[0_8px_0_rgb(63,127,0)] tracking-tighter select-none uppercase">
@@ -59,9 +71,14 @@ export function Hero() {
                 ESTABLISHED 2024
               </div>
             </div>
-          </div>
+          </motion.div>
 
-          <div className="flex items-center gap-5 flex-row-reverse md:flex-row">
+          <motion.div 
+            initial={{ opacity: 0, x: 50 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.8, delay: 0.2 }}
+            className="flex items-center gap-5 flex-row-reverse md:flex-row"
+          >
             <button 
               className="size-14 md:size-16 rounded-full bg-accent/20 border-2 border-accent/40 flex items-center justify-center hover:scale-110 hover:bg-accent hover:border-accent transition-all duration-300 shadow-[0_0_25px_rgba(255,215,0,0.4)] group"
             >
@@ -71,7 +88,7 @@ export function Hero() {
               <div className="text-accent font-black text-lg md:text-xl leading-none tracking-tighter uppercase">3535 ONLINE</div>
               <div className="text-white/40 text-[10px] md:text-xs font-black uppercase tracking-tighter mt-1">DISCORD.GG/SPNETWORK</div>
             </div>
-          </div>
+          </motion.div>
 
         </div>
       </div>
