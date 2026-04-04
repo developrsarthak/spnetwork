@@ -1,123 +1,60 @@
-
 "use client"
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
-import { Menu, X, User, LogIn, LogOut, Shield } from "lucide-react"
+import { Home, Scale, CheckSquare, Map, ShoppingBag, ShieldCheck, FileText, LogIn, UserPlus } from "lucide-react"
 import { useState } from "react"
 
 const NAV_LINKS = [
-  { name: "Home", href: "/" },
-  { name: "Vote", href: "/vote" },
-  { name: "Rules", href: "/rules" },
-  { name: "Staff", href: "/staff" },
-  { name: "Store", href: "/store" },
+  { name: "Home", href: "/", icon: <Home className="size-4" /> },
+  { name: "Rules", href: "/rules", icon: <Scale className="size-4" /> },
+  { name: "Vote", href: "/vote", icon: <CheckSquare className="size-4" /> },
+  { name: "Map", href: "#", icon: <Map className="size-4" /> },
+  { name: "Store", href: "/store", icon: <ShoppingBag className="size-4" /> },
+  { name: "Staff", href: "/staff", icon: <ShieldCheck className="size-4" /> },
+  { name: "Apply", href: "#", icon: <FileText className="size-4" /> },
 ]
 
 export function Navbar() {
   const pathname = usePathname()
-  const [isOpen, setIsOpen] = useState(false)
-  const [isLoggedIn, setIsLoggedIn] = useState(false) // Mock auth state
 
   return (
-    <nav className="sticky top-0 z-50 w-full border-b border-white/5 bg-background/80 backdrop-blur-xl">
-      <div className="container mx-auto px-4 lg:px-8">
-        <div className="flex h-16 items-center justify-between">
-          <div className="flex items-center gap-8">
-            <Link href="/" className="flex items-center gap-2 group">
-              <div className="size-10 rounded-xl bg-primary flex items-center justify-center font-black text-white shadow-lg shadow-primary/20 group-hover:scale-105 transition-transform">
-                SP
-              </div>
-              <span className="text-xl font-black tracking-tighter uppercase font-headline">
-                SPNETWORK
-              </span>
-            </Link>
-
-            <div className="hidden md:flex items-center gap-1">
-              {NAV_LINKS.map((link) => (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  className={cn(
-                    "px-4 py-2 rounded-lg text-sm font-medium transition-colors hover:bg-white/5",
-                    pathname === link.href ? "text-primary bg-white/5" : "text-muted-foreground hover:text-foreground"
-                  )}
-                >
-                  {link.name}
-                </Link>
-              ))}
-            </div>
+    <>
+      {/* Top Navigation */}
+      <nav className="fixed top-0 z-50 w-full bg-black/40 backdrop-blur-sm border-b border-white/5">
+        <div className="container mx-auto px-4 h-14 flex items-center justify-center">
+          <div className="flex items-center gap-6">
+            {NAV_LINKS.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                className={cn(
+                  "flex items-center gap-2 px-1 py-4 text-xs font-bold uppercase tracking-widest transition-colors border-b-2 border-transparent hover:text-primary",
+                  pathname === link.href ? "text-white border-primary" : "text-white/60"
+                )}
+              >
+                {link.icon}
+                {link.name}
+              </Link>
+            ))}
           </div>
-
-          <div className="hidden md:flex items-center gap-3">
-            {isLoggedIn ? (
-              <div className="flex items-center gap-2">
-                <Button variant="ghost" size="sm" className="gap-2">
-                  <Shield className="size-4 text-primary" />
-                  Admin
-                </Button>
-                <div className="h-8 w-px bg-white/10" />
-                <Button variant="ghost" size="icon" onClick={() => setIsLoggedIn(false)}>
-                  <LogOut className="size-5" />
-                </Button>
-              </div>
-            ) : (
-              <>
-                <Link href="/auth/login">
-                  <Button variant="ghost" size="sm" className="gap-2">
-                    <LogIn className="size-4" />
-                    Login
-                  </Button>
-                </Link>
-                <Link href="/auth/register">
-                  <Button className="btn-primary" size="sm">
-                    Register
-                  </Button>
-                </Link>
-              </>
-            )}
-          </div>
-
-          <button
-            className="md:hidden p-2 rounded-lg hover:bg-white/5"
-            onClick={() => setIsOpen(!isOpen)}
-          >
-            {isOpen ? <X className="size-6" /> : <Menu className="size-6" />}
-          </button>
         </div>
+      </nav>
+
+      {/* Auth Sidebar */}
+      <div className="fixed left-4 top-1/2 -translate-y-1/2 z-50 flex flex-col gap-2">
+        <Link href="/auth/login">
+          <div className="size-10 rounded-lg bg-black/60 border border-white/10 flex items-center justify-center hover:bg-primary/20 hover:border-primary/50 transition-all text-white/80 hover:text-white shadow-xl">
+            <LogIn className="size-5" />
+          </div>
+        </Link>
+        <Link href="/auth/register">
+          <div className="size-10 rounded-lg bg-black/60 border border-white/10 flex items-center justify-center hover:bg-primary/20 hover:border-primary/50 transition-all text-white/80 hover:text-white shadow-xl">
+            <UserPlus className="size-5" />
+          </div>
+        </Link>
       </div>
-
-      {/* Mobile Menu */}
-      {isOpen && (
-        <div className="md:hidden absolute top-16 left-0 w-full bg-background border-b border-white/5 p-4 space-y-2">
-          {NAV_LINKS.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              onClick={() => setIsOpen(false)}
-              className={cn(
-                "block px-4 py-3 rounded-xl text-base font-semibold",
-                pathname === link.href ? "bg-primary/10 text-primary" : "text-muted-foreground hover:bg-white/5"
-              )}
-            >
-              {link.name}
-            </Link>
-          ))}
-          <div className="pt-4 border-t border-white/5 flex flex-col gap-2">
-            <Link href="/auth/login" onClick={() => setIsOpen(false)}>
-              <Button variant="outline" className="w-full justify-start gap-2">
-                <LogIn className="size-4" />
-                Login
-              </Button>
-            </Link>
-            <Link href="/auth/register" onClick={() => setIsOpen(false)}>
-              <Button className="w-full btn-primary">Register</Button>
-            </Link>
-          </div>
-        </div>
-      )}
-    </nav>
+    </>
   )
 }
