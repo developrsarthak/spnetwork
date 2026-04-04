@@ -1,4 +1,3 @@
-
 'use client';
 
 import { Hero } from "@/components/home/Hero"
@@ -31,7 +30,7 @@ export default function Home() {
         >
           <Announcements />
           
-          <div className="container mx-auto px-4 pb-20 flex justify-center">
+          <div className="container mx-auto px-4 pb-12 flex justify-center">
             <motion.div 
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
@@ -52,7 +51,7 @@ export default function Home() {
           </div>
         </motion.div>
 
-        <section className="py-40 bg-black relative overflow-hidden">
+        <section className="py-20 bg-black relative overflow-hidden">
           {/* Subtle Grid Pattern with Mouse Interaction */}
           <div className="absolute inset-0 opacity-[0.03] pointer-events-none" 
                style={{ backgroundImage: `radial-gradient(circle at 1px 1px, white 1px, transparent 0)`, backgroundSize: '60px 60px' }} />

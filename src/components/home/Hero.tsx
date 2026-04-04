@@ -25,7 +25,6 @@ export function Hero() {
   const discordUrl = "https://discord.gg/29k8YpmRuY"
   const { scrollY } = useScroll()
   const y1 = useTransform(scrollY, [0, 500], [0, 150])
-  const opacity = useTransform(scrollY, [0, 300], [1, 0])
 
   // Mouse Parallax for Logo
   const mouseX = useMotionValue(0)
@@ -74,7 +73,7 @@ export function Hero() {
     <section 
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      className="relative min-h-[85vh] flex flex-col items-center justify-center pt-32 pb-6 overflow-hidden"
+      className="relative min-h-[60vh] flex flex-col items-center justify-center pt-24 pb-4 overflow-hidden"
     >
       {/* Background with parallax optimized image */}
       <motion.div style={{ y: y1 }} className="absolute inset-0 z-0">
@@ -89,7 +88,7 @@ export function Hero() {
       </motion.div>
 
       <div className="container relative z-10 mx-auto px-4 flex flex-col items-center max-w-7xl">
-        <div className="w-full flex flex-col lg:flex-row items-center justify-center gap-8 lg:gap-24 mb-16">
+        <div className="w-full flex flex-col lg:flex-row items-center justify-center gap-6 lg:gap-16 mb-8">
           
           {/* Left Side: Player Count */}
           <motion.div 
@@ -145,11 +144,11 @@ export function Hero() {
             className="relative flex justify-center"
           >
             <motion.div 
-              animate={{ y: [0, -15, 0] }}
+              animate={{ y: [0, -10, 0] }}
               transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
-              className="relative w-[250px] md:w-[450px] aspect-[3/2] cursor-pointer"
+              className="relative w-[200px] md:w-[380px] aspect-[3/2] cursor-pointer"
             >
-              <div className="absolute inset-0 bg-primary/20 blur-[100px] rounded-full scale-75 animate-pulse" />
+              <div className="absolute inset-0 bg-primary/20 blur-[80px] rounded-full scale-75 animate-pulse" />
               <Image 
                 src={logoImg}
                 alt="SPNETWORK"

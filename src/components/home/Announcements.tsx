@@ -25,17 +25,17 @@ export function Announcements() {
   }
 
   return (
-    <section className="pt-10 pb-12">
+    <section className="pt-0 pb-8">
       <div className="container mx-auto px-4 lg:px-8 max-w-5xl">
         <motion.div 
           initial={{ opacity: 0, y: 40 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "-100px" }}
           transition={{ duration: 0.8, ease: "easeOut" }}
-          className="glass-card rounded-3xl p-8 md:p-12 overflow-hidden border border-white/5 bg-white/5 backdrop-blur-sm"
+          className="glass-card rounded-3xl p-6 md:p-10 overflow-hidden border border-white/5 bg-white/5 backdrop-blur-sm"
         >
           {/* Post Header */}
-          <div className="flex flex-col md:flex-row md:items-start justify-between gap-6 mb-10">
+          <div className="flex flex-col md:flex-row md:items-start justify-between gap-6 mb-8">
             <h2 className="text-2xl md:text-4xl font-black text-primary uppercase tracking-tighter max-w-2xl leading-tight">
               {featuredPost.title}
             </h2>
@@ -63,7 +63,7 @@ export function Announcements() {
           <motion.div 
             whileHover={{ scale: 1.02 }}
             transition={{ type: "spring", stiffness: 300, damping: 20 }}
-            className="relative aspect-video rounded-2xl overflow-hidden mb-12 shadow-[0_20px_50px_rgba(0,0,0,0.5)] group cursor-pointer"
+            className="relative aspect-video rounded-2xl overflow-hidden mb-8 shadow-[0_20px_50px_rgba(0,0,0,0.5)] group cursor-pointer"
           >
             <div className="absolute inset-0 bg-primary/10 opacity-0 group-hover:opacity-100 transition-opacity z-10" />
             <Image 
@@ -76,7 +76,7 @@ export function Announcements() {
           </motion.div>
 
           {/* Post Content */}
-          <div className="space-y-6 text-white/70 text-base leading-relaxed mb-12">
+          <div className="space-y-6 text-white/70 text-base leading-relaxed mb-10">
             <p className="flex items-center gap-2 font-bold text-primary italic">
               <span className="opacity-50 text-xl">📄</span> {featuredPost.excerpt[0]}
             </p>
