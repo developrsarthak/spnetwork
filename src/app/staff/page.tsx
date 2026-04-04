@@ -68,7 +68,8 @@ export default function StaffPage() {
   const isMemberInGroup = (memberRole: string, groupRole: string) => {
     const m = memberRole.toLowerCase().trim();
     const g = groupRole.toLowerCase().trim();
-    return m === g || m === g + 's' || g === m + 's' || (g === 'managers' && m === 'management');
+    // Handle both singular (Helper) and plural (Helpers) rank naming
+    return m === g || m === g.replace(/s$/, '') || (g.replace(/s$/, '') === m) || (g === 'managers' && m === 'management');
   };
 
   return (
@@ -116,40 +117,48 @@ export default function StaffPage() {
                     
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                       <AnimatePresence>
-                        {members.map((member, mIdx) => (
-                          <motion.div 
-                            key={member.id} 
-                            initial={{ opacity: 0, scale: 0.95 }}
-                            whileInView={{ opacity: 1, scale: 1 }}
-                            viewport={{ once: true }}
-                            transition={{ delay: mIdx * 0.05 }}
-                            whileHover={{ y: -4, scale: 1.01 }}
-                            className="flex items-center gap-5 p-4 rounded-xl bg-white/5 border border-white/5 hover:border-white/10 transition-all group overflow-hidden relative shadow-xl"
-                          >
-                            <div className="absolute inset-0 bg-gradient-to-r from-transparent to-white/[0.01] opacity-0 group-hover:opacity-100 transition-opacity" />
-                            
-                            {/* Compact Avatar Section */}
-                            <div className="relative size-16 md:size-20 shrink-0 rounded-lg overflow-hidden bg-black/40 border border-white/5">
-                              <Image 
-                                src={getAvatarUrl(member)} 
-                                alt={member.name} 
-                                fill 
-                                className="object-contain p-1.5 group-hover:scale-105 transition-transform duration-500" 
-                                data-ai-hint="minecraft skin" 
-                              />
-                            </div>
+                        {members.map((member, mIdx) => {
+                          const isFullSkin = member.viewType === 'body' || member.viewType === 'player';
+                          
+                          return (
+                            <motion.div 
+                              key={member.id} 
+                              initial={{ opacity: 0, scale: 0.95 }}
+                              whileInView={{ opacity: 1, scale: 1 }}
+                              viewport={{ once: true }}
+                              transition={{ delay: mIdx * 0.05 }}
+                              whileHover={{ y: -4, scale: 1.01 }}
+                              className="flex items-center gap-5 p-4 rounded-xl bg-white/5 border border-white/5 hover:border-white/10 transition-all group overflow-hidden relative shadow-xl"
+                            >
+                              <div className="absolute inset-0 bg-gradient-to-r from-transparent to-white/[0.01] opacity-0 group-hover:opacity-100 transition-opacity" />
+                              
+                              {/* Compact Avatar Section - Dynamic aspect ratio based on skin view */}
+                              <div className={cn(
+                                "relative shrink-0 rounded-lg overflow-hidden bg-black/40 border border-white/5 transition-all duration-300",
+                                isFullSkin ? "w-16 md:w-20 aspect-[1/2]" : "size-16 md:size-20"
+                              )}>
+                                <Image 
+                                  src={getAvatarUrl(member)} 
+                                  alt={member.name} 
+                                  fill 
+                                  className="object-contain p-1.5 group-hover:scale-105 transition-transform duration-500" 
+                                  data-ai-hint="minecraft skin"
+                                  unoptimized 
+                                />
+                              </div>
 
-                            {/* Compact Info Section */}
-                            <div className="flex flex-col gap-0.5 min-w-0">
-                              <span className={cn("text-lg font-black tracking-tight truncate transition-colors", group.color)}>
-                                {member.name}
-                              </span>
-                              <span className="text-[9px] uppercase font-black tracking-[0.2em] text-white/20 group-hover:text-white/40 transition-colors">
-                                {member.role}
-                              </span>
-                            </div>
-                          </motion.div>
-                        ))}
+                              {/* Compact Info Section */}
+                              <div className="flex flex-col gap-0.5 min-w-0">
+                                <span className={cn("text-lg font-black tracking-tight truncate transition-colors", group.color)}>
+                                  {member.name}
+                                </span>
+                                <span className="text-[9px] uppercase font-black tracking-[0.2em] text-white/20 group-hover:text-white/40 transition-colors">
+                                  {member.role}
+                                </span>
+                              </div>
+                            </motion.div>
+                          );
+                        })}
                       </AnimatePresence>
                     </div>
                   </div>

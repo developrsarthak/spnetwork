@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { Button } from "@/components/ui/button";
@@ -182,7 +182,7 @@ export default function AdminPage() {
             </TabsList>
 
             <AnimatePresence mode="wait">
-              <TabsContent value="staff" key="staff-content">
+              <TabsContent value="staff" key="staff-content-panel">
                 <motion.div initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }}>
                   <Card className="bg-white/5 border-white/10 text-white rounded-[2.5rem] overflow-hidden">
                     <CardHeader className="flex flex-row items-center justify-between p-8 border-b border-white/5">
@@ -221,7 +221,7 @@ export default function AdminPage() {
                 </motion.div>
               </TabsContent>
 
-              <TabsContent value="news" key="news-content">
+              <TabsContent value="news" key="news-content-panel">
                 <motion.div initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }}>
                   <Card className="bg-white/5 border-white/10 text-white rounded-[2.5rem] overflow-hidden">
                     <CardHeader className="flex flex-row items-center justify-between p-8 border-b border-white/5">
@@ -249,7 +249,7 @@ export default function AdminPage() {
                 </motion.div>
               </TabsContent>
 
-              <TabsContent value="coupons" key="coupons-content">
+              <TabsContent value="coupons" key="coupons-content-panel">
                 <motion.div initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }}>
                   <Card className="bg-white/5 border-white/10 text-white rounded-[2.5rem] overflow-hidden">
                     <CardHeader className="flex flex-row items-center justify-between p-8 border-b border-white/5">
@@ -276,7 +276,7 @@ export default function AdminPage() {
                 </motion.div>
               </TabsContent>
 
-              <TabsContent value="votes" key="votes-content">
+              <TabsContent value="votes" key="votes-content-panel">
                 <motion.div initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }}>
                   <Card className="bg-white/5 border-white/10 text-white rounded-[2.5rem] overflow-hidden">
                     <CardHeader className="flex flex-row items-center justify-between p-8 border-b border-white/5">
@@ -303,7 +303,7 @@ export default function AdminPage() {
                 </motion.div>
               </TabsContent>
 
-              <TabsContent value="store" key="store-content">
+              <TabsContent value="store" key="store-content-panel">
                 <motion.div initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }}>
                   <div className="grid grid-cols-1 gap-8">
                     <Card className="bg-white/5 border-white/10 text-white rounded-[2.5rem] overflow-hidden">
@@ -355,6 +355,16 @@ function AdminItemRow({ item, collectionName, fields }: any) {
   const [isUploading, setIsUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
+
+  // Keep internal data state in sync with external updates if not currently editing
+  useEffect(() => {
+    if (!isEditing) {
+      setData({
+        ...item,
+        features: Array.isArray(item.features) ? item.features.join(', ') : item.features || ''
+      });
+    }
+  }, [item, isEditing]);
 
   const handleSave = () => {
     const finalData = { ...data };
@@ -427,6 +437,7 @@ function AdminItemRow({ item, collectionName, fields }: any) {
             width={80} 
             height={80} 
             className="object-contain"
+            unoptimized={collectionName === 'staff_members'}
           />
         </div>
       )}
