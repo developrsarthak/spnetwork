@@ -1,0 +1,41 @@
+
+{
+  "placeholderImages": [
+    {
+      "id": "hero-bg",
+      "description": "Epic Minecraft landscape at sunset",
+      "imageUrl": "https://picsum.photos/seed/minecraft1/1920/1080",
+      "imageHint": "minecraft landscape"
+    },
+    {
+      "id": "announcement-1",
+      "description": "New survival update banner",
+      "imageUrl": "https://picsum.photos/seed/gaming1/800/450",
+      "imageHint": "gaming update"
+    },
+    {
+      "id": "announcement-2",
+      "description": "Staff applications open",
+      "imageUrl": "https://picsum.photos/seed/gaming2/800/450",
+      "imageHint": "staff team"
+    },
+    {
+      "id": "announcement-3",
+      "description": "Summer sale event",
+      "imageUrl": "https://picsum.photos/seed/gaming3/800/450",
+      "imageHint": "game store"
+    },
+    {
+      "id": "staff-admin",
+      "description": "Admin avatar",
+      "imageUrl": "https://picsum.photos/seed/avatar1/200/200",
+      "imageHint": "avatar"
+    },
+    {
+      "id": "staff-mod",
+      "description": "Moderator avatar",
+      "imageUrl": "https://picsum.photos/seed/avatar2/200/200",
+      "imageHint": "avatar"
+    }
+  ]
+}
