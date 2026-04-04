@@ -73,7 +73,7 @@ export function Hero() {
     <section 
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      className="relative min-h-[60vh] flex flex-col items-center justify-center pt-24 pb-4 overflow-hidden"
+      className="relative min-h-[50vh] flex flex-col items-center justify-center pt-16 pb-2 overflow-hidden"
     >
       {/* Background with parallax optimized image */}
       <motion.div style={{ y: y1 }} className="absolute inset-0 z-0">
@@ -81,14 +81,14 @@ export function Hero() {
           src={heroBg}
           alt="Hero Background"
           fill
-          className="object-cover opacity-40 scale-110"
+          className="object-cover opacity-30 scale-110"
           priority
         />
         <div className="absolute inset-0 bg-gradient-to-b from-black/95 via-transparent to-black" />
       </motion.div>
 
       <div className="container relative z-10 mx-auto px-4 flex flex-col items-center max-w-7xl">
-        <div className="w-full flex flex-col lg:flex-row items-center justify-center gap-6 lg:gap-16 mb-8">
+        <div className="w-full flex flex-col lg:flex-row items-center justify-center gap-4 lg:gap-12 mb-4">
           
           {/* Left Side: Player Count */}
           <motion.div 
@@ -121,13 +121,13 @@ export function Hero() {
               onClick={copyIp}
               whileHover={{ scale: 1.15, rotate: 5 }}
               whileTap={{ scale: 0.9, rotate: -5 }}
-              animate={{ boxShadow: ["0 0 20px rgba(127,255,0,0.2)", "0 0 50px rgba(127,255,0,0.6)", "0 0 20px rgba(127,255,0,0.2)"] }}
+              animate={{ boxShadow: ["0 0 20px rgba(127,255,0,0.1)", "0 0 40px rgba(127,255,0,0.3)", "0 0 20px rgba(127,255,0,0.1)"] }}
               transition={{ duration: 2, repeat: Infinity }}
-              className="size-12 md:size-14 rounded-full bg-primary flex items-center justify-center shadow-[0_0_20px_rgba(127,255,0,0.4)] group relative overflow-hidden"
+              className="size-12 md:size-14 rounded-full bg-black/40 backdrop-blur-xl border border-primary/50 flex items-center justify-center shadow-2xl group relative overflow-hidden"
             >
-              <Play className="size-6 text-black fill-black ml-1 relative z-10" />
+              <Play className="size-6 text-primary fill-primary ml-1 relative z-10" />
               <motion.div 
-                className="absolute inset-0 bg-white/20"
+                className="absolute inset-0 bg-primary/10"
                 initial={{ x: "-100%" }}
                 whileHover={{ x: "100%" }}
                 transition={{ duration: 0.5 }}
@@ -146,7 +146,7 @@ export function Hero() {
             <motion.div 
               animate={{ y: [0, -10, 0] }}
               transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
-              className="relative w-[200px] md:w-[380px] aspect-[3/2] cursor-pointer"
+              className="relative w-[180px] md:w-[320px] aspect-[3/2] cursor-pointer"
             >
               <div className="absolute inset-0 bg-primary/20 blur-[80px] rounded-full scale-75 animate-pulse" />
               <Image 
@@ -170,13 +170,13 @@ export function Hero() {
               <motion.button 
                 whileHover={{ scale: 1.15, rotate: -5 }}
                 whileTap={{ scale: 0.9, rotate: 5 }}
-                animate={{ boxShadow: ["0 0 20px rgba(127,255,0,0.2)", "0 0 50px rgba(127,255,0,0.6)", "0 0 20px rgba(127,255,0,0.2)"] }}
+                animate={{ boxShadow: ["0 0 20px rgba(127,255,0,0.1)", "0 0 40px rgba(127,255,0,0.3)", "0 0 20px rgba(127,255,0,0.1)"] }}
                 transition={{ duration: 2, repeat: Infinity }}
-                className="size-12 md:size-14 rounded-full bg-primary flex items-center justify-center shadow-[0_0_20px_rgba(127,255,0,0.4)] group relative overflow-hidden"
+                className="size-12 md:size-14 rounded-full bg-black/40 backdrop-blur-xl border border-primary/50 flex items-center justify-center shadow-2xl group relative overflow-hidden"
               >
-                <DiscordIcon className="size-7 text-black relative z-10" />
+                <DiscordIcon className="size-7 text-primary relative z-10" />
                 <motion.div 
-                  className="absolute inset-0 bg-white/20"
+                  className="absolute inset-0 bg-primary/10"
                   initial={{ x: "-100%" }}
                   whileHover={{ x: "100%" }}
                   transition={{ duration: 0.5 }}
