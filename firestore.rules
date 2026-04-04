@@ -29,7 +29,9 @@ service cloud.firestore {
     }
 
     match /posts/{postId} {
-      allow read: if true;
+      // Allow any authenticated user to read/list announcements
+      allow read, get, list: if isSignedIn();
+      // Only admins can manage posts
       allow write: if isAdmin();
     }
 
