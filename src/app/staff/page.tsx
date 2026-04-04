@@ -1,3 +1,4 @@
+
 'use client';
 
 import { Navbar } from "@/components/layout/Navbar";
@@ -74,7 +75,7 @@ export default function StaffPage() {
     <div className="flex flex-col min-h-screen bg-black">
       <Navbar />
       <main className="flex-grow py-24">
-        <div className="container mx-auto px-4 lg:px-8 max-w-6xl">
+        <div className="container mx-auto px-4 lg:px-8 max-w-5xl">
           <motion.div 
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
@@ -94,26 +95,26 @@ export default function StaffPage() {
               <span className="text-xs font-black uppercase tracking-widest">Loading Roster...</span>
             </div>
           ) : (
-            <div className="space-y-20">
+            <div className="space-y-16">
               {groups.map((group, idx) => {
                 const members = staff?.filter(m => isMemberInGroup(m.role, group.role)) || [];
                 if (members.length === 0) return null;
 
                 return (
-                  <div key={idx} className="space-y-8">
+                  <div key={idx} className="space-y-6">
                     <motion.div 
                       initial={{ opacity: 0, x: -20 }}
                       whileInView={{ opacity: 1, x: 0 }}
                       viewport={{ once: true }}
                       className="flex items-center gap-4"
                     >
-                      <h2 className={cn("text-2xl font-black uppercase tracking-tight", group.color)}>
+                      <h2 className={cn("text-xl font-black uppercase tracking-tight", group.color)}>
                         {group.label}
                       </h2>
                       <div className={cn("h-px flex-1", group.bg)} />
                     </motion.div>
                     
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                       <AnimatePresence>
                         {members.map((member, mIdx) => (
                           <motion.div 
@@ -122,28 +123,28 @@ export default function StaffPage() {
                             whileInView={{ opacity: 1, scale: 1 }}
                             viewport={{ once: true }}
                             transition={{ delay: mIdx * 0.05 }}
-                            whileHover={{ y: -5, scale: 1.02 }}
-                            className="flex items-center gap-6 p-4 rounded-2xl bg-white/5 border border-white/5 hover:border-white/10 transition-all group overflow-hidden relative shadow-2xl"
+                            whileHover={{ y: -4, scale: 1.01 }}
+                            className="flex items-center gap-5 p-4 rounded-xl bg-white/5 border border-white/5 hover:border-white/10 transition-all group overflow-hidden relative shadow-xl"
                           >
-                            <div className="absolute inset-0 bg-gradient-to-r from-transparent to-white/[0.02] opacity-0 group-hover:opacity-100 transition-opacity" />
+                            <div className="absolute inset-0 bg-gradient-to-r from-transparent to-white/[0.01] opacity-0 group-hover:opacity-100 transition-opacity" />
                             
-                            {/* Avatar Section */}
-                            <div className="relative size-20 md:size-24 shrink-0 rounded-xl overflow-hidden bg-black/40 border border-white/5">
+                            {/* Compact Avatar Section */}
+                            <div className="relative size-16 md:size-20 shrink-0 rounded-lg overflow-hidden bg-black/40 border border-white/5">
                               <Image 
                                 src={getAvatarUrl(member)} 
                                 alt={member.name} 
                                 fill 
-                                className="object-contain p-2 group-hover:scale-110 transition-transform duration-500" 
+                                className="object-contain p-1.5 group-hover:scale-105 transition-transform duration-500" 
                                 data-ai-hint="minecraft skin" 
                               />
                             </div>
 
-                            {/* Info Section */}
-                            <div className="flex flex-col gap-1 min-w-0">
-                              <span className={cn("text-xl font-black tracking-tight truncate transition-colors", group.color)}>
+                            {/* Compact Info Section */}
+                            <div className="flex flex-col gap-0.5 min-w-0">
+                              <span className={cn("text-lg font-black tracking-tight truncate transition-colors", group.color)}>
                                 {member.name}
                               </span>
-                              <span className="text-[10px] uppercase font-black tracking-[0.2em] text-white/30 group-hover:text-white/50 transition-colors">
+                              <span className="text-[9px] uppercase font-black tracking-[0.2em] text-white/20 group-hover:text-white/40 transition-colors">
                                 {member.role}
                               </span>
                             </div>
@@ -154,52 +155,6 @@ export default function StaffPage() {
                   </div>
                 );
               })}
-
-              {/* Show un-grouped members at the bottom */}
-              {(() => {
-                const groupedIds = new Set(groups.flatMap(g => staff?.filter(m => isMemberInGroup(m.role, g.role)).map(m => m.id) || []));
-                const unGrouped = staff?.filter(m => !groupedIds.has(m.id)) || [];
-                
-                if (unGrouped.length === 0) return null;
-
-                return (
-                  <div className="space-y-8">
-                    <motion.div 
-                      initial={{ opacity: 0, x: -20 }}
-                      whileInView={{ opacity: 1, x: 0 }}
-                      viewport={{ once: true }}
-                      className="flex items-center gap-4"
-                    >
-                      <h2 className="text-2xl font-black uppercase tracking-tight text-white/40">
-                        Other Staff
-                      </h2>
-                      <div className="h-px flex-1 bg-white/5" />
-                    </motion.div>
-                    
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                      {unGrouped.map((member, mIdx) => (
-                        <motion.div 
-                          key={member.id} 
-                          initial={{ opacity: 0, scale: 0.95 }}
-                          whileInView={{ opacity: 1, scale: 1 }}
-                          viewport={{ once: true }}
-                          transition={{ delay: mIdx * 0.05 }}
-                          whileHover={{ y: -5 }}
-                          className="flex items-center gap-6 p-4 rounded-2xl bg-white/5 border border-white/5 hover:border-white/10 transition-all group"
-                        >
-                          <div className="relative size-20 md:size-24 shrink-0 rounded-xl overflow-hidden bg-black/40 border border-white/5">
-                            <Image src={getAvatarUrl(member)} alt={member.name} fill className="object-contain p-2" />
-                          </div>
-                          <div className="flex flex-col gap-1">
-                            <span className="text-xl font-black tracking-tight truncate">{member.name}</span>
-                            <span className="text-[10px] uppercase font-black tracking-[0.2em] text-white/30">{member.role}</span>
-                          </div>
-                        </motion.div>
-                      ))}
-                    </div>
-                  </div>
-                );
-              })()}
             </div>
           )}
         </div>

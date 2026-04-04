@@ -203,7 +203,7 @@ export default function AdminPage() {
                             { 
                               name: 'viewType', 
                               type: 'select', 
-                              label: 'Skin View',
+                              label: 'Skin Dimension',
                               options: [
                                 { label: 'Face (Avatar)', value: 'avatar' },
                                 { label: '3D Head', value: 'head' },
