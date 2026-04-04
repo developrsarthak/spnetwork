@@ -26,7 +26,7 @@ export function Hero() {
 
   const [textIndex, setTextIndex] = useState(0)
   const playerTexts = ["986 PLAYERS ONLINE", "JOIN THE ADVENTURE", "VERSION 1.20.x"]
-  const discordTexts = ["3,535 USERS ONLINE", "JOIN OUR COMMUNITY", "DISCORD.GG/29k8YpmRuY"]
+  const discordTexts = ["3,535 USERS ONLINE", "JOIN OUR COMMUNITY", "DISCORD.GG/SPNETWORK"]
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -190,7 +190,7 @@ export function Hero() {
                 </AnimatePresence>
               </div>
               <div className="text-sm md:text-lg font-black text-white tracking-widest uppercase mt-1">
-                DISCORD.GG/29k8YpmRuY
+                DISCORD.GG/SPNETWORK
               </div>
             </div>
           </motion.div>
