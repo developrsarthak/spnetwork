@@ -66,8 +66,8 @@ export default function StaffPage() {
   };
 
   const isMemberInGroup = (memberRole: string, groupRole: string) => {
-    const m = memberRole.toLowerCase().trim();
-    const g = groupRole.toLowerCase().trim();
+    const m = (memberRole || "").toLowerCase().trim();
+    const g = (groupRole || "").toLowerCase().trim();
     // Handle both singular (Helper) and plural (Helpers) rank naming
     return m === g || m === g.replace(/s$/, '') || (g.replace(/s$/, '') === m) || (g === 'managers' && m === 'management');
   };
