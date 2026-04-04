@@ -1,0 +1,456 @@
+{
+  "entities": {
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a registered user of the SPNETWORK website, primarily for role-based access control and content authorship. User authentication is handled by an external provider.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the User entity. This typically corresponds to the user ID from the external authentication provider (e.g., Firebase UID)."
+        },
+        "username": {
+          "type": "string",
+          "description": "The chosen display name for the user."
+        },
+        "email": {
+          "type": "string",
+          "description": "The email address associated with the user account, used for login with external providers.",
+          "format": "email"
+        },
+        "role": {
+          "type": "string",
+          "description": "The role of the user within the application (e.g., 'user', 'admin', 'owner'), determining access permissions."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the user account was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the user account information was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "username",
+        "email",
+        "role",
+        "createdAt"
+      ]
+    },
+    "Post": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Post",
+      "type": "object",
+      "description": "Represents an announcement or news article published on the website, managed via the admin dashboard.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Post entity."
+        },
+        "title": {
+          "type": "string",
+          "description": "The title of the post or announcement."
+        },
+        "content": {
+          "type": "string",
+          "description": "The full body content of the post, supporting rich text."
+        },
+        "imageUrl": {
+          "type": "string",
+          "description": "URL to an image associated with the post, used for banners or thumbnails.",
+          "format": "uri"
+        },
+        "authorId": {
+          "type": "string",
+          "description": "Reference to the User who created this post. (Relationship: User 1:N Post)"
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the post was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the post was last updated.",
+          "format": "date-time"
+        },
+        "isPublished": {
+          "type": "boolean",
+          "description": "Indicates whether the post is publicly visible (true) or a draft (false)."
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "content",
+        "authorId",
+        "createdAt",
+        "isPublished"
+      ]
+    },
+    "StaffMember": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "StaffMember",
+      "type": "object",
+      "description": "Represents a staff member of the SPNETWORK, displayed on the Staff page.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the StaffMember entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "The display name of the staff member."
+        },
+        "role": {
+          "type": "string",
+          "description": "The role of the staff member within the server/community (e.g., 'Owner', 'Admin', 'Moderator', 'Helper')."
+        },
+        "avatarUrl": {
+          "type": "string",
+          "description": "URL to the staff member's avatar or profile picture.",
+          "format": "uri"
+        },
+        "discordId": {
+          "type": "string",
+          "description": "Optional Discord user ID for linking to their Discord profile."
+        },
+        "order": {
+          "type": "number",
+          "description": "A numerical value used to determine the display order of staff members, especially within roles."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "role",
+        "avatarUrl",
+        "order"
+      ]
+    },
+    "VoteLink": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "VoteLink",
+      "type": "object",
+      "description": "Represents an external link where users can vote for the server, displayed on the Vote page.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the VoteLink entity."
+        },
+        "title": {
+          "type": "string",
+          "description": "The display name of the voting site (e.g., 'TopG.org')."
+        },
+        "url": {
+          "type": "string",
+          "description": "The full URL to the external voting website.",
+          "format": "uri"
+        },
+        "imageUrl": {
+          "type": "string",
+          "description": "Optional URL to an icon or logo for the voting site.",
+          "format": "uri"
+        },
+        "order": {
+          "type": "number",
+          "description": "A numerical value used to determine the display order of voting links."
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "url",
+        "order"
+      ]
+    },
+    "Rule": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Rule",
+      "type": "object",
+      "description": "Represents a server rule or policy, categorized and displayed on the Rules page.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Rule entity."
+        },
+        "title": {
+          "type": "string",
+          "description": "The title or heading of the specific rule or rule section."
+        },
+        "content": {
+          "type": "string",
+          "description": "The detailed text content of the rule."
+        },
+        "category": {
+          "type": "string",
+          "description": "A category to group related rules (e.g., 'General Conduct', 'Gameplay', 'Chat Rules')."
+        },
+        "order": {
+          "type": "number",
+          "description": "A numerical value used to determine the display order of rules within a category or globally."
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "content",
+        "category",
+        "order"
+      ]
+    },
+    "Configuration": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Configuration",
+      "type": "object",
+      "description": "Stores global application settings and frequently accessed static data.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Configuration entity. Expected to be a single, fixed ID (e.g., 'app-settings')."
+        },
+        "serverIp": {
+          "type": "string",
+          "description": "The IP address of the game server, displayed on the homepage."
+        },
+        "registrationEnabled": {
+          "type": "boolean",
+          "description": "Flag to enable or disable new user registrations on the website."
+        },
+        "discordInviteUrl": {
+          "type": "string",
+          "description": "The invitation URL for the official Discord server.",
+          "format": "uri"
+        },
+        "storeUrl": {
+          "type": "string",
+          "description": "The base URL for the external e-commerce store (e.g., Tebex).",
+          "format": "uri"
+        },
+        "lastUpdatedAt": {
+          "type": "string",
+          "description": "Timestamp when the configuration settings were last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "serverIp",
+        "registrationEnabled",
+        "discordInviteUrl",
+        "storeUrl"
+      ]
+    },
+    "Promotion": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Promotion",
+      "type": "object",
+      "description": "Represents an ongoing special offer or promotion, typically linking to the external store.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Promotion entity."
+        },
+        "title": {
+          "type": "string",
+          "description": "The title of the promotion (e.g., 'Summer Sale!')."
+        },
+        "description": {
+          "type": "string",
+          "description": "A brief description of the promotion or offer."
+        },
+        "imageUrl": {
+          "type": "string",
+          "description": "URL to a promotional banner or image.",
+          "format": "uri"
+        },
+        "linkUrl": {
+          "type": "string",
+          "description": "The direct URL to the specific offer page on the external store.",
+          "format": "uri"
+        },
+        "startDate": {
+          "type": "string",
+          "description": "The date and time when the promotion starts.",
+          "format": "date-time"
+        },
+        "endDate": {
+          "type": "string",
+          "description": "The date and time when the promotion ends.",
+          "format": "date-time"
+        },
+        "isActive": {
+          "type": "boolean",
+          "description": "Indicates if the promotion is currently active and should be displayed."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the promotion record was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the promotion record was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "description",
+        "linkUrl",
+        "startDate",
+        "endDate",
+        "isActive"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores individual user profiles and their associated roles. Access is restricted to the user themselves (read/update their own profile) and administrators (read all, update roles). Documents require `request.auth.uid` to match `{userId}` for user-specific access."
+        }
+      },
+      {
+        "path": "/admin_roles/{adminId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "A dedicated collection to identify administrators. Each document in this collection represents an administrator, where `{adminId}` is the user's UID. Existence of a document here grants admin privileges. Used for Authorization Independence and DBAC. Only administrators can create or delete documents here.",
+          "params": [
+            {
+              "name": "adminId",
+              "description": "The unique ID (UID) of the user designated as an administrator."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/posts/{postId}",
+        "definition": {
+          "entityName": "Post",
+          "schema": {
+            "$ref": "#/backend/entities/Post"
+          },
+          "description": "Contains publicly available announcements and news articles (`isPublished: true`). All documents in this collection are readable by any user. Only administrators can create, update, or delete these posts.",
+          "params": [
+            {
+              "name": "postId",
+              "description": "The unique identifier for a published post."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/posts_drafts/{postId}",
+        "definition": {
+          "entityName": "Post",
+          "schema": {
+            "$ref": "#/backend/entities/Post"
+          },
+          "description": "Contains draft versions of announcements and news articles (`isPublished: false`). Access to this collection is restricted solely to administrators (read, create, update, delete). This segregation ensures QAPs are met and prevents drafts from being accidentally exposed.",
+          "params": [
+            {
+              "name": "postId",
+              "description": "The unique identifier for a draft post."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/staff_members/{staffMemberId}",
+        "definition": {
+          "entityName": "StaffMember",
+          "schema": {
+            "$ref": "#/backend/entities/StaffMember"
+          },
+          "description": "Stores information about SPNETWORK staff members, displayed on the Staff page. All documents are publicly readable. Only administrators can create, update, or delete staff member entries.",
+          "params": [
+            {
+              "name": "staffMemberId",
+              "description": "The unique identifier for a staff member."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/vote_links/{voteLinkId}",
+        "definition": {
+          "entityName": "VoteLink",
+          "schema": {
+            "$ref": "#/backend/entities/VoteLink"
+          },
+          "description": "Lists external links where users can vote for the server. All documents are publicly readable. Only administrators can create, update, or delete voting links.",
+          "params": [
+            {
+              "name": "voteLinkId",
+              "description": "The unique identifier for a voting link."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/rules/{ruleId}",
+        "definition": {
+          "entityName": "Rule",
+          "schema": {
+            "$ref": "#/backend/entities/Rule"
+          },
+          "description": "Contains server rules and policies, categorized for display on the Rules page. All documents are publicly readable. Only administrators can create, update, or delete rules.",
+          "params": [
+            {
+              "name": "ruleId",
+              "description": "The unique identifier for a server rule."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/configuration/app-settings",
+        "definition": {
+          "entityName": "Configuration",
+          "schema": {
+            "$ref": "#/backend/entities/Configuration"
+          },
+          "description": "A single document (`id: 'app-settings'`) storing global application settings (e.g., server IP, Discord invite URL). This document is publicly readable. Only administrators can update its content."
+        }
+      },
+      {
+        "path": "/promotions/{promotionId}",
+        "definition": {
+          "entityName": "Promotion",
+          "schema": {
+            "$ref": "#/backend/entities/Promotion"
+          },
+          "description": "Stores details about ongoing special offers and promotions. All documents are publicly readable. Only administrators can create, update, or delete promotions.",
+          "params": [
+            {
+              "name": "promotionId",
+              "description": "The unique identifier for a promotion."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure is designed to be secure, scalable, and highly debuggable, strictly adhering to the core design principles and strategy mandates. Authorization Independence is a critical focus, achieved primarily through denormalization of authorization context and strategic segregation of data.\n\n**Authorization Independence:**\n1.  **Admin Roles:** Administrator status is determined by the explicit existence of a document in the `/admin_roles/{adminId}` collection, where `adminId` corresponds to the user's `request.auth.uid`. This design completely eliminates the need for `get()` calls in security rules to ascertain a user's role, as rules can simply check `exists(/databases/$(database)/documents/admin_roles/$(request.auth.uid))`. This ensures atomic operations (transactions/batches) are not broken by authorization lookups and makes rules easier to debug.\n2.  **User Ownership:** For private user data, the `/users/{userId}` path intrinsically links the document to `request.auth.uid`, making ownership checks direct and independent of other document reads.\n3.  **Public/Admin-Managed Data:** Most entities (StaffMember, VoteLink, Rule, Promotion, Configuration, Published Posts) are globally accessible for reads and strictly managed by administrators for writes. Their security rules do not depend on attributes of parent documents or external lookups, further enforcing independence.\n\n**QAPs (Rules are not Filters) and Structural Segregation:**\nThis principle is met by ensuring that all documents within a collection share a homogeneous security posture. Any document visible in a `list` operation must be legitimately accessible by the requesting user, preventing the need for client-side filtering of server results. This is primarily achieved by:\n1.  **Post Segregation:** `Post` entities are separated into two distinct top-level collections: `/posts` for publicly published articles and `/posts_drafts` for administrative drafts. Documents in `/posts` are universally readable by all users, while documents in `/posts_drafts` are exclusively accessible by administrators. This clear structural segregation means that a `list` operation on `/posts` will only ever return publicly authorized data, and a `list` on `/posts_drafts` will only return admin-authorized data, thereby satisfying the QAP and simplifying security rules.\n2.  **Dedicated Public Collections:** Collections such as `/staff_members`, `/vote_links`, `/rules`, `/promotions`, and `/configuration` are designed to contain data that is entirely public for reads. Write operations for these collections are restricted to administrators. This consistent access model across all documents within these collections inherently supports QAPs, as any `list` operation will only yield documents that are fully authorized for public viewing.\n\n**DBAC (Database-Based Access Control):** User roles are stored in the database. General user profiles and their roles are managed in `/users/{userId}`. Explicit admin access is granted and verified via the `/admin_roles/{adminId}` collection, centralizing role management within Firestore itself without relying on custom claims, making `request.auth.uid` the sole identifier for authorization.\n\n**Consistency and Predictability:** Semantic naming (`{userId}`, `{postId}`) is used for all wildcards. A single document (`app-settings`) for `Configuration` ensures predictable access. The `isPublished` field on `Post` explicitly models its state, supporting the segregation into published and draft collections."
+  }
+}

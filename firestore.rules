@@ -1,0 +1,188 @@
+/**
+ * SPNETWORK SECURITY RULES
+ *
+ * Core Philosophy:
+ * This ruleset implements a Database-Based Access Control (DBAC) model for a Minecraft community website. 
+ * Authorization is primarily driven by administrative status and user ownership. Administrative 
+ * status is decoupled from user profile data and stored in a dedicated 'admin_roles' collection 
+ * to ensure high performance and Authorization Independence.
+ *
+ * Data Structure:
+ * - /users/{userId}: User profiles, readable and updatable by the owner or administrators.
+ * - /admin_roles/{adminId}: A lookup collection where the presence of a UID grants full administrative rights.
+ * - /posts, /staff_members, /vote_links, /rules, /promotions, /configuration: Publicly readable data 
+ *   managed exclusively by administrators.
+ * - /posts_drafts: Administrative workspace for unpublished content, hidden from the public.
+ *
+ * Key Security Decisions:
+ * - Structural Segregation: Published content (/posts) and drafts (/posts_drafts) are stored in separate 
+ *   collections to prevent accidental exposure and simplify list operations (QAP compliance).
+ * - Lookup-Based Auth: Admin checks use the 'exists()' function against the '/admin_roles' path, 
+ *   avoiding complex field-based filtering.
+ * - Path-to-Data Consistency: For user-owned documents, rules enforce that internal identity fields 
+ *   match the Firestore path to maintain relational integrity.
+ */
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // --- GLOBAL HELPER FUNCTIONS ---
+
+    /** 
+     * @description Basic check for authenticated users.
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /** 
+     * @description Checks if the current user's UID exists in the admin_roles collection.
+     * This is a performant lookup-based authorization check.
+     */
+    function isAdmin() {
+      return isSignedIn() && exists(/databases/$(database)/documents/admin_roles/$(request.auth.uid));
+    }
+
+    /** 
+     * @description Checks if the user's UID matches a provided path variable.
+     */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    // The 'isExistingOwner' function was removed because it was unused and its logic 
+    // did not cleanly simplify existing authorization patterns involving `isAdmin()` 
+    // and explicit `resource != null` checks. The existing rules maintain correct 
+    // behavior for state changes.
+
+    // --- COLLECTION RULES ---
+
+    /**
+     * @description User profiles. Users can manage their own data; admins have full override.
+     * @path /users/{userId}
+     * @allow (get) Authenticated user 'abc' requests /users/abc.
+     * @deny (list) Anonymous user attempts to list all users.
+     * @principle Restricts access to a user's own data tree and enforces identity consistency.
+     */
+    match /users/{userId} {
+      allow get: if isOwner(userId) || isAdmin();
+      allow list: if isAdmin() || isOwner(userId);
+      allow create: if isOwner(userId) && request.resource.data.id == userId;
+      allow update: if (isOwner(userId) || isAdmin()) && resource != null && request.resource.data.id == resource.data.id;
+      allow delete: if isAdmin() && resource != null;
+    }
+
+    /**
+     * @description Administrative role lookup. Only admins can manage this collection.
+     * @path /admin_roles/{adminId}
+     * @allow (get) Admin 'admin_1' checks status of 'admin_2'.
+     * @deny (create) Regular user attempts to add themselves to admin_roles.
+     * @principle DBAC: Existence in this collection determines global write privileges.
+     */
+    match /admin_roles/{adminId} {
+      allow get, list: if isAdmin();
+      allow create: if isAdmin();
+      allow update: if isAdmin() && resource != null;
+      allow delete: if isAdmin() && resource != null;
+    }
+
+    /**
+     * @description Publicly readable announcements and news articles.
+     * @path /posts/{postId}
+     * @allow (list) Any user views the news feed.
+     * @deny (update) Regular user attempts to edit a news post.
+     * @principle Public read access with administrator-only management.
+     */
+    match /posts/{postId} {
+      allow get, list: if true;
+      allow create: if isAdmin();
+      allow update: if isAdmin() && resource != null;
+      allow delete: if isAdmin() && resource != null;
+    }
+
+    /**
+     * @description Private draft posts accessible only to the administration.
+     * @path /posts_drafts/{postId}
+     * @allow (get) Admin views an unreleased draft.
+     * @deny (get) Regular user attempts to access a draft post ID.
+     * @principle Segregation of private and public collections to avoid data leakage.
+     */
+    match /posts_drafts/{postId} {
+      allow get, list: if isAdmin();
+      allow create: if isAdmin();
+      allow update: if isAdmin() && resource != null;
+      allow delete: if isAdmin() && resource != null;
+    }
+
+    /**
+     * @description Information about server staff members.
+     * @path /staff_members/{staffMemberId}
+     * @allow (get) Any user views the staff page.
+     * @deny (create) Anonymous user attempts to add a fake staff member.
+     * @principle Content-based public data managed by admins.
+     */
+    match /staff_members/{staffMemberId} {
+      allow get, list: if true;
+      allow create: if isAdmin();
+      allow update: if isAdmin() && resource != null;
+      allow delete: if isAdmin() && resource != null;
+    }
+
+    /**
+     * @description External links for server voting.
+     * @path /vote_links/{voteLinkId}
+     * @allow (list) A player views the voting links.
+     * @deny (delete) A non-admin attempts to remove a voting link.
+     * @principle Administrator-controlled external site links.
+     */
+    match /vote_links/{voteLinkId} {
+      allow get, list: if true;
+      allow create: if isAdmin();
+      allow update: if isAdmin() && resource != null;
+      allow delete: if isAdmin() && resource != null;
+    }
+
+    /**
+     * @description Server rules and policies.
+     * @path /rules/{ruleId}
+     * @allow (get) A player reads the community rules.
+     * @deny (update) A player tries to change server policies.
+     * @principle Public informational content with strict administrative control.
+     */
+    match /rules/{ruleId} {
+      allow get, list: if true;
+      allow create: if isAdmin();
+      allow update: if isAdmin() && resource != null;
+      allow delete: if isAdmin() && resource != null;
+    }
+
+    /**
+     * @description Global application configuration (e.g., server IP).
+     * @path /configuration/{configId}
+     * @allow (get) App fetches the server IP from /configuration/app-settings.
+     * @deny (update) Regular user tries to change the Discord invite link.
+     * @principle Singleton-style configuration management for site-wide settings.
+     */
+    match /configuration/{configId} {
+      allow get, list: if true;
+      allow create: if isAdmin();
+      allow update: if isAdmin() && resource != null;
+      allow delete: if isAdmin() && resource != null;
+    }
+
+    /**
+     * @description Special offers and promotional links to the store.
+     * @path /promotions/{promotionId}
+     * @allow (get) A user views current store sales.
+     * @deny (create) A non-admin attempts to create a new promotion.
+     * @principle Secure management of e-commerce related metadata.
+     */
+    match /promotions/{promotionId} {
+      allow get, list: if true;
+      allow create: if isAdmin();
+      allow update: if isAdmin() && resource != null;
+      allow delete: if isAdmin() && resource != null;
+    }
+  }
+}
