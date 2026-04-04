@@ -452,8 +452,10 @@ function AdminItemRow({ item, collectionName, fields }: any) {
             width={80} 
             height={120} 
             className={cn(
-              "object-contain",
-              collectionName === 'staff_members' && (data.viewType === 'body' || data.viewType === 'player') ? "p-2" : "p-1"
+              "transition-transform duration-500",
+              collectionName === 'staff_members' && (data.viewType === 'body' || data.viewType === 'player') 
+                ? "object-cover object-top" 
+                : "object-contain p-1"
             )}
             unoptimized={collectionName === 'staff_members'}
           />
