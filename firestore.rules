@@ -29,7 +29,7 @@ service cloud.firestore {
     }
 
     match /posts/{postId} {
-      // Explicitly allow list (queries) and get (single docs)
+      // EXPLICIT list permission to resolve 'Missing or insufficient permissions' for queries
       allow list: if isSignedIn();
       allow get: if isSignedIn();
       
