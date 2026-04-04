@@ -3,10 +3,10 @@
 
 import { Play, MessageCircle, ChevronDown } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import Image from "next/image"
 import { PlaceHolderImages } from "@/lib/placeholder-images"
-import { motion, useScroll, useTransform } from "framer-motion"
+import { motion, useScroll, useTransform, AnimatePresence } from "framer-motion"
 
 export function Hero() {
   const { toast } = useToast()
@@ -14,6 +14,17 @@ export function Hero() {
   const { scrollY } = useScroll()
   const y1 = useTransform(scrollY, [0, 500], [0, 150])
   const opacity = useTransform(scrollY, [0, 300], [1, 0])
+
+  const [textIndex, setTextIndex] = useState(0)
+  const playerTexts = ["986 PLAYERS ONLINE", "JOIN THE ADVENTURE", "VERSION 1.20.x"]
+  const discordTexts = ["3,535 USERS ONLINE", "JOIN OUR COMMUNITY", "DISCORD.GG/SPNETWORK"]
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setTextIndex((prev) => (prev + 1) % playerTexts.length)
+    }, 4000)
+    return () => clearInterval(timer)
+  }, [])
 
   const heroBg = PlaceHolderImages.find(img => img.id === "hero-bg")?.imageUrl || "https://picsum.photos/seed/mc-dark-bg/1920/1080"
   const logoImg = PlaceHolderImages.find(img => img.id === "network-logo")?.imageUrl || "https://i.ibb.co/Q7gsbjWp/logo.png"
@@ -50,11 +61,22 @@ export function Hero() {
             transition={{ duration: 0.8, delay: 0.2 }}
             className="flex items-center gap-4"
           >
-            <div className="flex flex-col text-right">
-              <div className="text-[10px] md:text-xs font-black uppercase tracking-widest text-primary">
-                986 PLAYERS ONLINE
+            <div className="flex flex-col text-right h-12 justify-center">
+              <div className="overflow-hidden h-4">
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={textIndex}
+                    initial={{ y: 20, opacity: 0 }}
+                    animate={{ y: 0, opacity: 1 }}
+                    exit={{ y: -20, opacity: 0 }}
+                    transition={{ duration: 0.5 }}
+                    className="text-[10px] md:text-xs font-black uppercase tracking-widest text-primary"
+                  >
+                    {playerTexts[textIndex]}
+                  </motion.div>
+                </AnimatePresence>
               </div>
-              <div className="text-sm md:text-lg font-black text-white tracking-widest uppercase">
+              <div className="text-sm md:text-lg font-black text-white tracking-widest uppercase mt-1">
                 {ip}
               </div>
             </div>
@@ -63,6 +85,8 @@ export function Hero() {
               onClick={copyIp}
               whileHover={{ scale: 1.1 }}
               whileTap={{ scale: 0.9 }}
+              animate={{ boxShadow: ["0 0 20px rgba(127,255,0,0.2)", "0 0 40px rgba(127,255,0,0.6)", "0 0 20px rgba(127,255,0,0.2)"] }}
+              transition={{ duration: 2, repeat: Infinity }}
               className="size-12 md:size-14 rounded-full bg-primary flex items-center justify-center shadow-[0_0_20px_rgba(127,255,0,0.4)] group"
             >
               <Play className="size-6 text-black fill-black ml-1" />
@@ -102,16 +126,29 @@ export function Hero() {
             <motion.button 
               whileHover={{ scale: 1.1 }}
               whileTap={{ scale: 0.9 }}
+              animate={{ boxShadow: ["0 0 20px rgba(127,255,0,0.2)", "0 0 40px rgba(127,255,0,0.6)", "0 0 20px rgba(127,255,0,0.2)"] }}
+              transition={{ duration: 2, repeat: Infinity }}
               className="size-12 md:size-14 rounded-full bg-primary flex items-center justify-center shadow-[0_0_20px_rgba(127,255,0,0.4)] group"
             >
               <MessageCircle className="size-6 text-black fill-black" />
             </motion.button>
 
-            <div className="flex flex-col text-left">
-              <div className="text-[10px] md:text-xs font-black uppercase tracking-widest text-primary">
-                3,535 USERS ONLINE
+            <div className="flex flex-col text-left h-12 justify-center">
+              <div className="overflow-hidden h-4">
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={textIndex}
+                    initial={{ y: 20, opacity: 0 }}
+                    animate={{ y: 0, opacity: 1 }}
+                    exit={{ y: -20, opacity: 0 }}
+                    transition={{ duration: 0.5 }}
+                    className="text-[10px] md:text-xs font-black uppercase tracking-widest text-primary"
+                  >
+                    {discordTexts[textIndex]}
+                  </motion.div>
+                </AnimatePresence>
               </div>
-              <div className="text-sm md:text-lg font-black text-white tracking-widest uppercase">
+              <div className="text-sm md:text-lg font-black text-white tracking-widest uppercase mt-1">
                 DISCORD.GG/SPNETWORK
               </div>
             </div>
