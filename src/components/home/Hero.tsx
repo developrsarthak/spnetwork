@@ -120,18 +120,28 @@ export function Hero() {
             <div className="flex flex-col items-center gap-2">
               <motion.button 
                 onClick={copyIp}
-                whileHover={{ scale: 1.15, rotate: 5 }}
+                whileHover={{ 
+                  scale: 1.15, 
+                  rotate: 5,
+                  backgroundColor: "rgba(127, 255, 0, 0.05)"
+                }}
                 whileTap={{ scale: 0.9, rotate: -5 }}
                 animate={{ boxShadow: ["0 0 20px rgba(127,255,0,0.1)", "0 0 40px rgba(127,255,0,0.3)", "0 0 20px rgba(127,255,0,0.1)"] }}
                 transition={{ duration: 2, repeat: Infinity }}
-                className="size-12 md:size-14 rounded-full bg-transparent border border-primary flex items-center justify-center shadow-2xl group relative overflow-hidden"
+                className="size-12 md:size-14 rounded-full bg-transparent border border-primary flex items-center justify-center shadow-2xl group relative overflow-hidden transition-colors"
               >
-                <Play className="size-6 text-primary fill-primary ml-1 relative z-10 transition-transform group-hover:scale-110" />
+                <motion.div
+                  whileHover={{ scale: 1.2 }}
+                  transition={{ type: "spring", stiffness: 300 }}
+                  className="relative z-10 flex items-center justify-center"
+                >
+                  <Play className="size-6 text-primary fill-primary ml-1" />
+                </motion.div>
                 <motion.div 
-                  className="absolute inset-0 bg-primary/10"
-                  initial={{ x: "-100%" }}
-                  whileHover={{ x: "100%" }}
-                  transition={{ duration: 0.5 }}
+                  className="absolute inset-0 bg-primary/20"
+                  initial={{ x: "-100%", opacity: 0 }}
+                  whileHover={{ x: "0%", opacity: 1 }}
+                  transition={{ duration: 0.3 }}
                 />
               </motion.button>
               <motion.div 
@@ -176,18 +186,28 @@ export function Hero() {
             <div className="flex flex-col items-center gap-2">
               <a href={discordUrl} target="_blank" rel="noopener noreferrer">
                 <motion.button 
-                  whileHover={{ scale: 1.15, rotate: -5 }}
+                  whileHover={{ 
+                    scale: 1.15, 
+                    rotate: -5,
+                    backgroundColor: "rgba(127, 255, 0, 0.05)"
+                  }}
                   whileTap={{ scale: 0.9, rotate: 5 }}
                   animate={{ boxShadow: ["0 0 20px rgba(127,255,0,0.1)", "0 0 40px rgba(127,255,0,0.3)", "0 0 20px rgba(127,255,0,0.1)"] }}
                   transition={{ duration: 2, repeat: Infinity }}
-                  className="size-12 md:size-14 rounded-full bg-transparent border border-primary flex items-center justify-center shadow-2xl group relative overflow-hidden"
+                  className="size-12 md:size-14 rounded-full bg-transparent border border-primary flex items-center justify-center shadow-2xl group relative overflow-hidden transition-colors"
                 >
-                  <DiscordIcon className="size-7 text-primary relative z-10 transition-transform group-hover:scale-110" />
+                  <motion.div
+                    whileHover={{ scale: 1.2 }}
+                    transition={{ type: "spring", stiffness: 300 }}
+                    className="relative z-10 flex items-center justify-center"
+                  >
+                    <DiscordIcon className="size-7 text-primary" />
+                  </motion.div>
                   <motion.div 
-                    className="absolute inset-0 bg-primary/10"
-                    initial={{ x: "-100%" }}
-                    whileHover={{ x: "100%" }}
-                    transition={{ duration: 0.5 }}
+                    className="absolute inset-0 bg-primary/20"
+                    initial={{ x: "100%", opacity: 0 }}
+                    whileHover={{ x: "0%", opacity: 1 }}
+                    transition={{ duration: 0.3 }}
                   />
                 </motion.button>
               </a>
