@@ -436,6 +436,8 @@ function AdminItemRow({ item, collectionName, fields }: any) {
     return null;
   };
 
+  const isFullSkin = collectionName === 'staff_members' && (data.viewType === 'body' || data.viewType === 'player');
+
   return (
     <motion.div 
       layout
@@ -444,16 +446,16 @@ function AdminItemRow({ item, collectionName, fields }: any) {
       {(collectionName === 'staff_members' || collectionName === 'posts') && (
         <div className={cn(
           "shrink-0 rounded-2xl bg-black/40 border border-white/5 overflow-hidden flex items-center justify-center",
-          collectionName === 'staff_members' && (data.viewType === 'body' || data.viewType === 'player') ? "w-14 aspect-[2/3]" : "size-20"
+          isFullSkin ? "w-20 aspect-[3/4]" : "size-20"
         )}>
           <Image 
             src={getPreview() || "https://picsum.photos/seed/placeholder/200/200"} 
             alt="Preview" 
-            width={80} 
-            height={120} 
+            width={isFullSkin ? 160 : 80} 
+            height={isFullSkin ? 200 : 80} 
             className={cn(
               "transition-transform duration-500",
-              collectionName === 'staff_members' && (data.viewType === 'body' || data.viewType === 'player') 
+              isFullSkin 
                 ? "object-cover object-top" 
                 : "object-contain p-1"
             )}

@@ -148,7 +148,7 @@ export default function StaffPage() {
                               
                               <div className={cn(
                                 "relative shrink-0 rounded-lg overflow-hidden bg-black/40 border border-white/5 transition-all duration-300",
-                                isFullSkin ? "w-14 aspect-[2/3]" : "size-20"
+                                isFullSkin ? "w-20 aspect-[3/4]" : "size-20"
                               )}>
                                 <Image 
                                   src={getAvatarUrl(member)} 
@@ -211,7 +211,7 @@ export default function StaffPage() {
                         >
                           <div className={cn(
                             "relative shrink-0 rounded-lg overflow-hidden bg-black/40 border border-white/5 transition-all duration-300",
-                            isFullSkin ? "w-14 aspect-[2/3]" : "size-20"
+                            isFullSkin ? "w-20 aspect-[3/4]" : "size-20"
                           )}>
                             <Image 
                               src={getAvatarUrl(member)} 
