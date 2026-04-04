@@ -5,7 +5,7 @@ import { useToast } from "@/hooks/use-toast"
 import { useState, useEffect } from "react"
 import Image from "next/image"
 import { PlaceHolderImages } from "@/lib/placeholder-images"
-import { motion, useScroll, useTransform, AnimatePresence, useMotionValue, useSpring } from "framer-motion"
+import { motion, AnimatePresence, useScroll, useTransform, useMotionValue, useSpring } from "framer-motion"
 
 // Official Discord Logo SVG
 const DiscordIcon = ({ className }: { className?: string }) => (
@@ -95,7 +95,7 @@ export function Hero() {
             initial={{ opacity: 0, x: -30 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.8, delay: 0.2 }}
-            className="flex items-center gap-4"
+            className="flex items-center gap-6"
           >
             <div className="flex flex-col text-right h-12 justify-center">
               <div className="overflow-hidden h-4">
@@ -117,22 +117,29 @@ export function Hero() {
               </div>
             </div>
             
-            <motion.button 
-              onClick={copyIp}
-              whileHover={{ scale: 1.15, rotate: 5 }}
-              whileTap={{ scale: 0.9, rotate: -5 }}
-              animate={{ boxShadow: ["0 0 20px rgba(127,255,0,0.1)", "0 0 40px rgba(127,255,0,0.3)", "0 0 20px rgba(127,255,0,0.1)"] }}
-              transition={{ duration: 2, repeat: Infinity }}
-              className="size-12 md:size-14 rounded-full bg-transparent border border-primary/50 flex items-center justify-center shadow-2xl group relative overflow-hidden"
-            >
-              <Play className="size-6 text-primary fill-primary ml-1 relative z-10" />
+            <div className="flex flex-col items-center gap-2">
+              <motion.button 
+                onClick={copyIp}
+                whileHover={{ scale: 1.15, rotate: 5 }}
+                whileTap={{ scale: 0.9, rotate: -5 }}
+                animate={{ boxShadow: ["0 0 20px rgba(127,255,0,0.1)", "0 0 40px rgba(127,255,0,0.3)", "0 0 20px rgba(127,255,0,0.1)"] }}
+                transition={{ duration: 2, repeat: Infinity }}
+                className="size-12 md:size-14 rounded-full bg-transparent border border-primary flex items-center justify-center shadow-2xl group relative overflow-hidden"
+              >
+                <Play className="size-6 text-primary fill-primary ml-1 relative z-10 transition-transform group-hover:scale-110" />
+                <motion.div 
+                  className="absolute inset-0 bg-primary/10"
+                  initial={{ x: "-100%" }}
+                  whileHover={{ x: "100%" }}
+                  transition={{ duration: 0.5 }}
+                />
+              </motion.button>
               <motion.div 
-                className="absolute inset-0 bg-primary/10"
-                initial={{ x: "-100%" }}
-                whileHover={{ x: "100%" }}
-                transition={{ duration: 0.5 }}
+                animate={{ opacity: [0.3, 1, 0.3] }}
+                transition={{ duration: 2, repeat: Infinity }}
+                className="w-6 h-1 bg-primary rounded-full shadow-[0_0_10px_rgba(127,255,0,0.5)]" 
               />
-            </motion.button>
+            </div>
           </motion.div>
 
           {/* Center: Branding (Logo) with Tilt Interaction */}
@@ -164,25 +171,32 @@ export function Hero() {
             initial={{ opacity: 0, x: 30 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.8, delay: 0.2 }}
-            className="flex items-center gap-4"
+            className="flex items-center gap-6"
           >
-            <a href={discordUrl} target="_blank" rel="noopener noreferrer">
-              <motion.button 
-                whileHover={{ scale: 1.15, rotate: -5 }}
-                whileTap={{ scale: 0.9, rotate: 5 }}
-                animate={{ boxShadow: ["0 0 20px rgba(127,255,0,0.1)", "0 0 40px rgba(127,255,0,0.3)", "0 0 20px rgba(127,255,0,0.1)"] }}
+            <div className="flex flex-col items-center gap-2">
+              <a href={discordUrl} target="_blank" rel="noopener noreferrer">
+                <motion.button 
+                  whileHover={{ scale: 1.15, rotate: -5 }}
+                  whileTap={{ scale: 0.9, rotate: 5 }}
+                  animate={{ boxShadow: ["0 0 20px rgba(127,255,0,0.1)", "0 0 40px rgba(127,255,0,0.3)", "0 0 20px rgba(127,255,0,0.1)"] }}
+                  transition={{ duration: 2, repeat: Infinity }}
+                  className="size-12 md:size-14 rounded-full bg-transparent border border-primary flex items-center justify-center shadow-2xl group relative overflow-hidden"
+                >
+                  <DiscordIcon className="size-7 text-primary relative z-10 transition-transform group-hover:scale-110" />
+                  <motion.div 
+                    className="absolute inset-0 bg-primary/10"
+                    initial={{ x: "-100%" }}
+                    whileHover={{ x: "100%" }}
+                    transition={{ duration: 0.5 }}
+                  />
+                </motion.button>
+              </a>
+              <motion.div 
+                animate={{ opacity: [0.3, 1, 0.3] }}
                 transition={{ duration: 2, repeat: Infinity }}
-                className="size-12 md:size-14 rounded-full bg-transparent border border-primary/50 flex items-center justify-center shadow-2xl group relative overflow-hidden"
-              >
-                <DiscordIcon className="size-7 text-primary relative z-10" />
-                <motion.div 
-                  className="absolute inset-0 bg-primary/10"
-                  initial={{ x: "-100%" }}
-                  whileHover={{ x: "100%" }}
-                  transition={{ duration: 0.5 }}
-                />
-              </motion.button>
-            </a>
+                className="w-6 h-1 bg-primary rounded-full shadow-[0_0_10px_rgba(127,255,0,0.5)]" 
+              />
+            </div>
 
             <div className="flex flex-col text-left h-12 justify-center cursor-pointer" onClick={() => window.open(discordUrl, '_blank')}>
               <div className="overflow-hidden h-4">
