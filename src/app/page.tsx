@@ -26,7 +26,13 @@ export default function Home() {
           <Announcements />
           
           <div className="container mx-auto px-4 pb-20 flex justify-center">
-            <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
+            <motion.div 
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              whileHover={{ scale: 1.05 }} 
+              whileTap={{ scale: 0.95 }}
+            >
               <Button className="bg-primary hover:bg-primary/90 text-white font-bold uppercase tracking-tighter rounded-md px-10 py-6 text-xs transition-all shadow-[0_0_20px_rgba(127,255,0,0.1)]">
                 View older news posts
               </Button>

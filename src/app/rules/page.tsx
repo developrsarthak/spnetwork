@@ -1,8 +1,11 @@
 
+'use client';
+
 import { Navbar } from "@/components/layout/Navbar"
 import { Footer } from "@/components/layout/Footer"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
 import { ShieldAlert, Users, MessageSquare, Gamepad } from "lucide-react"
+import { motion } from "framer-motion"
 
 const RULE_CATEGORIES = [
   {
@@ -53,46 +56,73 @@ export default function RulesPage() {
       <Navbar />
       <main className="flex-grow py-24">
         <div className="container mx-auto px-4 lg:px-8 max-w-4xl">
-          <div className="text-center mb-16">
+          <motion.div 
+            initial={{ opacity: 0, y: -20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="text-center mb-16"
+          >
             <h1 className="text-4xl md:text-6xl font-black uppercase font-headline mb-4 tracking-tighter">
               Server <span className="text-primary">Rules</span>
             </h1>
             <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
               By playing on SPNETWORK, you agree to abide by the following rules. Failure to comply will result in disciplinary actions.
             </p>
-          </div>
+          </motion.div>
 
-          <div className="glass-card rounded-3xl p-6 md:p-10">
-            <Accordion type="single" collapsible className="w-full">
+          <motion.div 
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ delay: 0.2 }}
+            className="glass-card rounded-[2.5rem] p-6 md:p-12 border border-white/5 bg-white/5 shadow-2xl"
+          >
+            <Accordion type="single" collapsible className="w-full space-y-4">
               {RULE_CATEGORIES.map((category, idx) => (
-                <AccordionItem key={idx} value={`item-${idx}`} className="border-white/5 py-4">
-                  <AccordionTrigger className="hover:no-underline py-2">
-                    <div className="flex items-center gap-4 text-left">
-                      <div className="size-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary">
-                        {category.icon}
+                <motion.div
+                  key={idx}
+                  initial={{ opacity: 0, x: -20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: 0.1 * idx }}
+                >
+                  <AccordionItem value={`item-${idx}`} className="border-white/5 py-2 px-6 rounded-2xl hover:bg-white/5 transition-colors">
+                    <AccordionTrigger className="hover:no-underline py-4">
+                      <div className="flex items-center gap-6 text-left">
+                        <div className="size-12 rounded-2xl bg-primary/10 flex items-center justify-center text-primary group-data-[state=open]:bg-primary group-data-[state=open]:text-black transition-colors">
+                          {category.icon}
+                        </div>
+                        <span className="text-xl font-black uppercase tracking-tight">{category.title}</span>
                       </div>
-                      <span className="text-xl font-bold uppercase tracking-tight">{category.title}</span>
-                    </div>
-                  </AccordionTrigger>
-                  <AccordionContent className="pt-4 pb-2">
-                    <ul className="space-y-4 pl-14">
-                      {category.rules.map((rule, rIdx) => (
-                        <li key={rIdx} className="flex gap-3 text-muted-foreground leading-relaxed">
-                          <span className="text-primary font-bold">#0{rIdx + 1}</span>
-                          {rule}
-                        </li>
-                      ))}
-                    </ul>
-                  </AccordionContent>
-                </AccordionItem>
+                    </AccordionTrigger>
+                    <AccordionContent className="pt-4 pb-6">
+                      <ul className="space-y-4 pl-4 md:pl-16">
+                        {category.rules.map((rule, rIdx) => (
+                          <motion.li 
+                            key={rIdx} 
+                            initial={{ opacity: 0, y: 10 }}
+                            whileInView={{ opacity: 1, y: 0 }}
+                            transition={{ delay: 0.05 * rIdx }}
+                            className="flex gap-4 text-white/60 leading-relaxed font-medium"
+                          >
+                            <span className="text-primary font-black">#0{rIdx + 1}</span>
+                            {rule}
+                          </motion.li>
+                        ))}
+                      </ul>
+                    </AccordionContent>
+                  </AccordionItem>
+                </motion.div>
               ))}
             </Accordion>
-          </div>
+          </motion.div>
           
-          <div className="mt-12 p-8 rounded-3xl bg-primary/10 border border-primary/20 text-center">
-            <p className="font-bold text-primary mb-2 italic">Note to players:</p>
-            <p className="text-sm text-muted-foreground">Staff discretion applies to all situations. Rules are subject to change without notice.</p>
-          </div>
+          <motion.div 
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="mt-12 p-10 rounded-[2.5rem] bg-primary/5 border border-primary/20 text-center backdrop-blur-sm"
+          >
+            <p className="font-black text-primary mb-3 italic uppercase tracking-widest text-sm">Note to players</p>
+            <p className="text-white/50 font-medium">Staff discretion applies to all situations. Rules are subject to change without notice to maintain a fair environment.</p>
+          </motion.div>
         </div>
       </main>
       <Footer />

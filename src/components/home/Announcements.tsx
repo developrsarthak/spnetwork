@@ -29,73 +29,88 @@ export function Announcements() {
     <section className="pt-24 pb-12">
       <div className="container mx-auto px-4 lg:px-8 max-w-5xl">
         <motion.div 
-          initial={{ opacity: 0, scale: 0.95 }}
-          whileInView={{ opacity: 1, scale: 1 }}
-          viewport={{ once: true }}
-          className="glass-card rounded-xl overflow-hidden border-none bg-transparent"
+          initial={{ opacity: 0, y: 40 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-100px" }}
+          transition={{ duration: 0.8, ease: "easeOut" }}
+          className="glass-card rounded-3xl p-8 md:p-12 overflow-hidden border border-white/5 bg-white/5 backdrop-blur-sm"
         >
           {/* Post Header */}
-          <div className="flex items-start justify-between mb-8">
-            <h2 className="text-xl md:text-2xl font-black text-primary uppercase tracking-tighter">
+          <div className="flex flex-col md:flex-row md:items-start justify-between gap-6 mb-10">
+            <h2 className="text-2xl md:text-4xl font-black text-primary uppercase tracking-tighter max-w-2xl leading-tight">
               {featuredPost.title}
             </h2>
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-4 shrink-0">
               <div className="text-right">
                 <div className="text-primary font-bold text-sm">{featuredPost.author}</div>
                 <div className="text-white/40 text-[10px] uppercase font-bold">{featuredPost.date}</div>
               </div>
-              <div className="size-10 rounded-lg overflow-hidden border border-white/10">
+              <motion.div 
+                whileHover={{ scale: 1.1 }}
+                className="size-12 rounded-xl overflow-hidden border border-white/10 ring-2 ring-primary/20 shadow-xl"
+              >
                 <Image 
                   src={featuredPost.avatar} 
                   alt={featuredPost.author} 
-                  width={40} 
-                  height={40} 
+                  width={48} 
+                  height={48} 
                   className="object-cover"
                 />
-              </div>
+              </motion.div>
             </div>
           </div>
 
           {/* Featured Image */}
           <motion.div 
             whileHover={{ scale: 1.02 }}
-            className="relative aspect-video rounded-lg overflow-hidden mb-12 shadow-2xl"
+            transition={{ type: "spring", stiffness: 300, damping: 20 }}
+            className="relative aspect-video rounded-2xl overflow-hidden mb-12 shadow-[0_20px_50px_rgba(0,0,0,0.5)] group cursor-pointer"
           >
+            <div className="absolute inset-0 bg-primary/10 opacity-0 group-hover:opacity-100 transition-opacity z-10" />
             <Image 
               src={featuredPost.image} 
               alt={featuredPost.title} 
               fill 
-              className="object-cover" 
+              className="object-cover group-hover:scale-105 transition-transform duration-700" 
               data-ai-hint="minecraft update"
             />
           </motion.div>
 
           {/* Post Content */}
-          <div className="space-y-6 text-white/70 text-sm leading-relaxed mb-12">
-            <p className="flex items-center gap-2">
-              <span className="opacity-50">📄</span> {featuredPost.excerpt[0]}
+          <div className="space-y-6 text-white/70 text-base leading-relaxed mb-12">
+            <p className="flex items-center gap-2 font-bold text-primary italic">
+              <span className="opacity-50 text-xl">📄</span> {featuredPost.excerpt[0]}
             </p>
             {featuredPost.excerpt.slice(1).map((para, i) => (
-              <p key={i}>{para}</p>
+              <p key={i} className="text-white/60">{para}</p>
             ))}
           </div>
 
           {/* Post Footer */}
-          <div className="flex items-center justify-between py-4 border-t border-white/5">
-            <div className="flex items-center gap-6">
-              <div className="flex items-center gap-2 text-white/40 font-bold text-xs uppercase tracking-tighter">
+          <div className="flex items-center justify-between py-6 border-t border-white/5">
+            <div className="flex items-center gap-8">
+              <motion.div 
+                whileHover={{ scale: 1.1, color: "#7fff00" }}
+                className="flex items-center gap-2 text-white/40 font-bold text-xs uppercase tracking-tighter cursor-default"
+              >
                 <Eye className="size-4" />
-                {featuredPost.stats.views}
-              </div>
-              <div className="flex items-center gap-2 text-white/40 font-bold text-xs uppercase tracking-tighter">
+                {featuredPost.stats.views.toLocaleString()}
+              </motion.div>
+              <motion.div 
+                whileHover={{ scale: 1.1, color: "#7fff00" }}
+                className="flex items-center gap-2 text-white/40 font-bold text-xs uppercase tracking-tighter cursor-default"
+              >
                 <MessageSquare className="size-4" />
                 {featuredPost.stats.comments}
-              </div>
+              </motion.div>
             </div>
-            <button className="flex items-center gap-2 text-white/40 font-bold text-xs uppercase tracking-tighter hover:text-white transition-colors">
+            <motion.button 
+              whileHover={{ x: 5, color: "#fff" }}
+              className="flex items-center gap-2 text-white/40 font-bold text-xs uppercase tracking-tighter hover:text-white transition-colors group"
+            >
               Read full post
-              <Share2 className="size-3 -rotate-90" />
-            </button>
+              <Share2 className="size-3 -rotate-90 group-hover:text-primary" />
+            </motion.button>
           </div>
         </motion.div>
       </div>
