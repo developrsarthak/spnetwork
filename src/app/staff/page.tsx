@@ -72,8 +72,19 @@ export default function StaffPage() {
   const isMemberInGroup = (memberRole: string, groupRole: string) => {
     const m = (memberRole || "").toLowerCase().trim();
     const g = (groupRole || "").toLowerCase().trim();
-    return m === g || m === g.replace(/s$/, '') || (g.replace(/s$/, '') === m) || (g === 'managers' && m === 'management');
+    
+    // Robust matching for singular/plural and common variations
+    return (
+      m === g || 
+      m === g.replace(/s$/, '') || 
+      g === m.replace(/s$/, '') ||
+      (g === 'management' && (m === 'manager' || m === 'managers' || m === 'mgmt')) ||
+      (g === 'administrator' && (m === 'admin' || m === 'admins'))
+    );
   };
+
+  // Keep track of members already displayed to show "Other" members at the end
+  const displayedMemberIds = new Set();
 
   return (
     <div className="flex flex-col min-h-screen bg-black">
@@ -101,7 +112,12 @@ export default function StaffPage() {
           ) : (
             <div className="space-y-16">
               {groups.map((group, idx) => {
-                const members = staff?.filter(m => isMemberInGroup(m.role, group.role)) || [];
+                const members = staff?.filter(m => {
+                  const match = isMemberInGroup(m.role, group.role);
+                  if (match) displayedMemberIds.add(m.id);
+                  return match;
+                }) || [];
+                
                 if (members.length === 0) return null;
 
                 return (
@@ -165,6 +181,58 @@ export default function StaffPage() {
                   </div>
                 );
               })}
+
+              {/* Fallback for anyone else not displayed (e.g. unique roles like "Support", "Builder", etc) */}
+              {staff?.some(m => !displayedMemberIds.has(m.id)) && (
+                <div className="space-y-6">
+                  <motion.div 
+                    initial={{ opacity: 0, x: -20 }}
+                    whileInView={{ opacity: 1, x: 0 }}
+                    viewport={{ once: true }}
+                    className="flex items-center gap-4"
+                  >
+                    <h2 className="text-xl font-black uppercase tracking-tight text-white/40">
+                      Team Members
+                    </h2>
+                    <div className="h-px flex-1 bg-white/5" />
+                  </motion.div>
+                  
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    {staff.filter(m => !displayedMemberIds.has(m.id)).map((member, mIdx) => (
+                      <motion.div 
+                        key={member.id} 
+                        initial={{ opacity: 0, scale: 0.95 }}
+                        whileInView={{ opacity: 1, scale: 1 }}
+                        viewport={{ once: true }}
+                        transition={{ delay: mIdx * 0.05 }}
+                        whileHover={{ y: -4, scale: 1.01 }}
+                        className="flex items-center gap-5 p-4 rounded-xl bg-white/5 border border-white/5 hover:border-white/10 transition-all group overflow-hidden relative shadow-xl"
+                      >
+                        <div className={cn(
+                          "relative shrink-0 rounded-lg overflow-hidden bg-black/40 border border-white/5 transition-all duration-300",
+                          (member.viewType === 'body' || member.viewType === 'player') ? "w-16 md:w-20 aspect-[1/2]" : "size-16 md:size-20"
+                        )}>
+                          <Image 
+                            src={getAvatarUrl(member)} 
+                            alt={member.name} 
+                            fill 
+                            className="object-contain p-1.5" 
+                            unoptimized 
+                          />
+                        </div>
+                        <div className="flex flex-col gap-0.5 min-w-0">
+                          <span className="text-lg font-black tracking-tight truncate text-white/80">
+                            {member.name}
+                          </span>
+                          <span className="text-[9px] uppercase font-black tracking-[0.2em] text-white/20">
+                            {member.role}
+                          </span>
+                        </div>
+                      </motion.div>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
           )}
         </div>
