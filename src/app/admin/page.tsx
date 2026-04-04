@@ -422,11 +422,9 @@ function AdminItemRow({ item, collectionName, fields }: any) {
 
   const getPreview = () => {
     if (collectionName === 'staff_members') {
-      // Priority 1: Custom source selected and URL exists
       if (data.skinSource === 'custom' && data.avatarUrl && data.avatarUrl.trim().length > 5) {
         return data.avatarUrl.trim();
       }
-      // Priority 2: Minecraft Source or Fallback
       const ign = (data.name || 'Steve').trim();
       const type = data.viewType || 'head';
       return `https://mc-heads.net/${type}/${ign}/200`;
@@ -443,13 +441,19 @@ function AdminItemRow({ item, collectionName, fields }: any) {
       className="flex flex-wrap items-end gap-6 p-6 rounded-3xl bg-white/5 border border-white/5 hover:border-white/10 transition-all group"
     >
       {(collectionName === 'staff_members' || collectionName === 'posts') && (
-        <div className="size-20 rounded-2xl bg-black/40 border border-white/5 overflow-hidden flex items-center justify-center shrink-0">
+        <div className={cn(
+          "shrink-0 rounded-2xl bg-black/40 border border-white/5 overflow-hidden flex items-center justify-center",
+          collectionName === 'staff_members' && (data.viewType === 'body' || data.viewType === 'player') ? "w-14 aspect-[2/3]" : "size-20"
+        )}>
           <Image 
             src={getPreview() || "https://picsum.photos/seed/placeholder/200/200"} 
             alt="Preview" 
             width={80} 
-            height={80} 
-            className="object-contain"
+            height={120} 
+            className={cn(
+              "object-contain",
+              collectionName === 'staff_members' && (data.viewType === 'body' || data.viewType === 'player') ? "p-2" : "p-1"
+            )}
             unoptimized={collectionName === 'staff_members'}
           />
         </div>

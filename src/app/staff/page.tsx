@@ -59,11 +59,9 @@ export default function StaffPage() {
   ];
 
   const getAvatarUrl = (member: any) => {
-    // Priority 1: Use custom source if explicitly selected and valid URL exists
     if (member.skinSource === 'custom' && member.avatarUrl && member.avatarUrl.trim().length > 5) {
       return member.avatarUrl.trim();
     }
-    // Priority 2: Use Minecraft Source (or fallback if minecraft source is selected)
     const ign = (member.name || 'Steve').trim();
     const type = member.viewType || 'head';
     return `https://mc-heads.net/${type}/${ign}/400`;
@@ -72,8 +70,6 @@ export default function StaffPage() {
   const isMemberInGroup = (memberRole: string, groupRole: string) => {
     const m = (memberRole || "").toLowerCase().trim();
     const g = (groupRole || "").toLowerCase().trim();
-    
-    // Robust matching for singular/plural and common variations
     return (
       m === g || 
       m === g.replace(/s$/, '') || 
@@ -83,7 +79,6 @@ export default function StaffPage() {
     );
   };
 
-  // Keep track of members already displayed to show "Other" members at the end
   const displayedMemberIds = new Set();
 
   return (
@@ -147,29 +142,32 @@ export default function StaffPage() {
                               viewport={{ once: true }}
                               transition={{ delay: mIdx * 0.05 }}
                               whileHover={{ y: -4, scale: 1.01 }}
-                              className="flex items-center gap-5 p-4 rounded-xl bg-white/5 border border-white/5 hover:border-white/10 transition-all group overflow-hidden relative shadow-xl"
+                              className="flex items-center gap-5 p-4 rounded-xl bg-white/5 border border-white/5 hover:border-white/10 transition-all group overflow-hidden relative shadow-xl h-28"
                             >
                               <div className="absolute inset-0 bg-gradient-to-r from-transparent to-white/[0.01] opacity-0 group-hover:opacity-100 transition-opacity" />
                               
                               <div className={cn(
                                 "relative shrink-0 rounded-lg overflow-hidden bg-black/40 border border-white/5 transition-all duration-300",
-                                isFullSkin ? "w-16 md:w-20 aspect-[1/2]" : "size-16 md:size-20"
+                                isFullSkin ? "w-14 aspect-[2/3]" : "size-20"
                               )}>
                                 <Image 
                                   src={getAvatarUrl(member)} 
                                   alt={member.name} 
                                   fill 
-                                  className="object-contain p-1.5 group-hover:scale-105 transition-transform duration-500" 
+                                  className={cn(
+                                    "object-contain group-hover:scale-105 transition-transform duration-500",
+                                    isFullSkin ? "p-3" : "p-1.5"
+                                  )} 
                                   data-ai-hint="minecraft skin"
                                   unoptimized 
                                 />
                               </div>
 
                               <div className="flex flex-col gap-0.5 min-w-0">
-                                <span className={cn("text-lg font-black tracking-tight truncate transition-colors", group.color)}>
+                                <span className={cn("text-xl font-black tracking-tight truncate transition-colors", group.color)}>
                                   {member.name}
                                 </span>
-                                <span className="text-[9px] uppercase font-black tracking-[0.2em] text-white/20 group-hover:text-white/40 transition-colors">
+                                <span className="text-[10px] uppercase font-black tracking-[0.2em] text-white/20 group-hover:text-white/40 transition-colors">
                                   {member.role}
                                 </span>
                               </div>
@@ -182,7 +180,6 @@ export default function StaffPage() {
                 );
               })}
 
-              {/* Fallback for anyone else not displayed (e.g. unique roles like "Support", "Builder", etc) */}
               {staff?.some(m => !displayedMemberIds.has(m.id)) && (
                 <div className="space-y-6">
                   <motion.div 
@@ -198,38 +195,44 @@ export default function StaffPage() {
                   </motion.div>
                   
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                    {staff.filter(m => !displayedMemberIds.has(m.id)).map((member, mIdx) => (
-                      <motion.div 
-                        key={member.id} 
-                        initial={{ opacity: 0, scale: 0.95 }}
-                        whileInView={{ opacity: 1, scale: 1 }}
-                        viewport={{ once: true }}
-                        transition={{ delay: mIdx * 0.05 }}
-                        whileHover={{ y: -4, scale: 1.01 }}
-                        className="flex items-center gap-5 p-4 rounded-xl bg-white/5 border border-white/5 hover:border-white/10 transition-all group overflow-hidden relative shadow-xl"
-                      >
-                        <div className={cn(
-                          "relative shrink-0 rounded-lg overflow-hidden bg-black/40 border border-white/5 transition-all duration-300",
-                          (member.viewType === 'body' || member.viewType === 'player') ? "w-16 md:w-20 aspect-[1/2]" : "size-16 md:size-20"
-                        )}>
-                          <Image 
-                            src={getAvatarUrl(member)} 
-                            alt={member.name} 
-                            fill 
-                            className="object-contain p-1.5" 
-                            unoptimized 
-                          />
-                        </div>
-                        <div className="flex flex-col gap-0.5 min-w-0">
-                          <span className="text-lg font-black tracking-tight truncate text-white/80">
-                            {member.name}
-                          </span>
-                          <span className="text-[9px] uppercase font-black tracking-[0.2em] text-white/20">
-                            {member.role}
-                          </span>
-                        </div>
-                      </motion.div>
-                    ))}
+                    {staff.filter(m => !displayedMemberIds.has(m.id)).map((member, mIdx) => {
+                      const isFullSkin = member.viewType === 'body' || member.viewType === 'player';
+                      return (
+                        <motion.div 
+                          key={member.id} 
+                          initial={{ opacity: 0, scale: 0.95 }}
+                          whileInView={{ opacity: 1, scale: 1 }}
+                          viewport={{ once: true }}
+                          transition={{ delay: mIdx * 0.05 }}
+                          whileHover={{ y: -4, scale: 1.01 }}
+                          className="flex items-center gap-5 p-4 rounded-xl bg-white/5 border border-white/5 hover:border-white/10 transition-all group overflow-hidden relative shadow-xl h-28"
+                        >
+                          <div className={cn(
+                            "relative shrink-0 rounded-lg overflow-hidden bg-black/40 border border-white/5 transition-all duration-300",
+                            isFullSkin ? "w-14 aspect-[2/3]" : "size-20"
+                          )}>
+                            <Image 
+                              src={getAvatarUrl(member)} 
+                              alt={member.name} 
+                              fill 
+                              className={cn(
+                                "object-contain",
+                                isFullSkin ? "p-3" : "p-1.5"
+                              )} 
+                              unoptimized 
+                            />
+                          </div>
+                          <div className="flex flex-col gap-0.5 min-w-0">
+                            <span className="text-xl font-black tracking-tight truncate text-white/80">
+                              {member.name}
+                            </span>
+                            <span className="text-[10px] uppercase font-black tracking-[0.2em] text-white/20">
+                              {member.role}
+                            </span>
+                          </div>
+                        </motion.div>
+                      );
+                    })}
                   </div>
                 </div>
               )}
