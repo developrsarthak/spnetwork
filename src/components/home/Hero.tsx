@@ -98,6 +98,7 @@ export function Hero() {
           <motion.div 
             drag
             dragMomentum={false}
+            dragConstraints={{ left: -300, right: 300, top: -100, bottom: 400 }}
             whileDrag={{ scale: 1.1, zIndex: 50 }}
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}

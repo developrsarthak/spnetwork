@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useRef } from 'react';
@@ -156,22 +155,22 @@ export default function AdminPage() {
 
           <Tabs defaultValue="staff" className="w-full">
             <TabsList className="bg-white/5 border border-white/10 p-1 mb-12 h-14 rounded-2xl overflow-x-auto justify-start no-scrollbar">
-              <TabsTrigger value="staff" className="rounded-xl font-black uppercase tracking-widest text-xs px-6 data-[state=active]:bg-primary data-[state=active]:text-black gap-2">
+              <TabsTrigger value="staff" key="staff-trigger" className="rounded-xl font-black uppercase tracking-widest text-xs px-6 data-[state=active]:bg-primary data-[state=active]:text-black gap-2">
                 <Users className="size-4" /> Staff
               </TabsTrigger>
-              <TabsTrigger value="coupons" className="rounded-xl font-black uppercase tracking-widest text-xs px-6 data-[state=active]:bg-primary data-[state=active]:text-black gap-2">
+              <TabsTrigger value="coupons" key="coupons-trigger" className="rounded-xl font-black uppercase tracking-widest text-xs px-6 data-[state=active]:bg-primary data-[state=active]:text-black gap-2">
                 <Ticket className="size-4" /> Coupons
               </TabsTrigger>
-              <TabsTrigger value="votes" className="rounded-xl font-black uppercase tracking-widest text-xs px-6 data-[state=active]:bg-primary data-[state=active]:text-black gap-2">
+              <TabsTrigger value="votes" key="votes-trigger" className="rounded-xl font-black uppercase tracking-widest text-xs px-6 data-[state=active]:bg-primary data-[state=active]:text-black gap-2">
                 <ExternalLink className="size-4" /> Votes
               </TabsTrigger>
-              <TabsTrigger value="store" className="rounded-xl font-black uppercase tracking-widest text-xs px-6 data-[state=active]:bg-primary data-[state=active]:text-black gap-2">
+              <TabsTrigger value="store" key="store-trigger" className="rounded-xl font-black uppercase tracking-widest text-xs px-6 data-[state=active]:bg-primary data-[state=active]:text-black gap-2">
                 <Store className="size-4" /> Store
               </TabsTrigger>
             </TabsList>
 
             <AnimatePresence mode="wait">
-              <TabsContent value="staff" key="tab-staff">
+              <TabsContent value="staff" key="staff-content">
                 <motion.div initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }}>
                   <Card className="bg-white/5 border-white/10 text-white rounded-[2.5rem] overflow-hidden">
                     <CardHeader className="flex flex-row items-center justify-between p-8 border-b border-white/5">
@@ -199,7 +198,7 @@ export default function AdminPage() {
                 </motion.div>
               </TabsContent>
 
-              <TabsContent value="coupons" key="tab-coupons">
+              <TabsContent value="coupons" key="coupons-content">
                 <motion.div initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }}>
                   <Card className="bg-white/5 border-white/10 text-white rounded-[2.5rem] overflow-hidden">
                     <CardHeader className="flex flex-row items-center justify-between p-8 border-b border-white/5">
@@ -226,7 +225,7 @@ export default function AdminPage() {
                 </motion.div>
               </TabsContent>
 
-              <TabsContent value="votes" key="tab-votes">
+              <TabsContent value="votes" key="votes-content">
                 <motion.div initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }}>
                   <Card className="bg-white/5 border-white/10 text-white rounded-[2.5rem] overflow-hidden">
                     <CardHeader className="flex flex-row items-center justify-between p-8 border-b border-white/5">
@@ -253,7 +252,7 @@ export default function AdminPage() {
                 </motion.div>
               </TabsContent>
 
-              <TabsContent value="store" key="tab-store">
+              <TabsContent value="store" key="store-content">
                 <motion.div initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }}>
                   <div className="grid grid-cols-1 gap-8">
                     <Card className="bg-white/5 border-white/10 text-white rounded-[2.5rem] overflow-hidden">
