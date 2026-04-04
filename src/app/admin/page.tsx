@@ -10,12 +10,13 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
-import { useFirestore, useCollection, useUser, useMemoFirebase } from "@/firebase";
+import { useFirestore, useCollection, useUser, useDoc, useMemoFirebase } from "@/firebase";
 import { collection, doc, query, orderBy } from "firebase/firestore";
-import { ShieldCheck, Plus, Trash2, Edit, Save, Ticket } from "lucide-react";
+import { ShieldCheck, Plus, Trash2, Edit, Save, Ticket, Users, Store, ExternalLink } from "lucide-react";
 import { setDocumentNonBlocking, deleteDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { useToast } from "@/hooks/use-toast";
 import Link from 'next/link';
+import { motion, AnimatePresence } from "framer-motion";
 
 const ADMIN_EMAIL = "rg6636016@gmail.com";
 
@@ -23,6 +24,13 @@ export default function AdminPage() {
   const { user, isUserLoading } = useUser();
   const firestore = useFirestore();
   const { toast } = useToast();
+
+  const adminRoleRef = useMemoFirebase(() => {
+    if (!user || !firestore) return null;
+    return doc(firestore, 'admin_roles', user.uid);
+  }, [user, firestore]);
+  
+  const { data: adminRole, isLoading: isAdminRoleLoading } = useDoc(adminRoleRef);
 
   const staffQuery = useMemoFirebase(() => query(collection(firestore, 'staff_members'), orderBy('order', 'asc')), [firestore]);
   const voteQuery = useMemoFirebase(() => query(collection(firestore, 'vote_links'), orderBy('order', 'asc')), [firestore]);
@@ -34,27 +42,35 @@ export default function AdminPage() {
   const { data: storeItems } = useCollection(storeQuery);
   const { data: coupons } = useCollection(couponsQuery);
 
-  if (isUserLoading) return <div className="min-h-screen bg-black flex items-center justify-center text-primary font-bold uppercase tracking-widest">Verifying Identity...</div>;
+  if (isUserLoading || isAdminRoleLoading) return <div className="min-h-screen bg-black flex items-center justify-center text-primary font-bold uppercase tracking-widest animate-pulse">Verifying Identity...</div>;
   
+  const hasAccess = user?.email === ADMIN_EMAIL || !!adminRole;
+
   if (!user) {
     return (
       <div className="min-h-screen bg-black flex flex-col items-center justify-center p-4">
-        <h2 className="text-2xl font-black uppercase mb-6">Restricted Access</h2>
-        <Button asChild className="bg-primary text-black font-bold">
+        <h2 className="text-2xl font-black uppercase mb-6 text-white/40">Restricted Access</h2>
+        <Button asChild className="bg-primary text-black font-black uppercase tracking-widest rounded-xl px-12 h-14 hover:scale-105 transition-transform">
           <Link href="/auth/login">Please Log In</Link>
         </Button>
       </div>
     );
   }
 
-  if (user.email !== ADMIN_EMAIL) {
+  if (!hasAccess) {
     return (
       <div className="min-h-screen bg-black flex flex-col items-center justify-center p-4 text-center">
-        <h2 className="text-2xl font-black uppercase text-red-500 mb-4">Access Denied</h2>
-        <p className="text-white/60 mb-8 max-w-md">You do not have permission to access the management console. This area is reserved for the network owner.</p>
-        <Button asChild variant="outline">
-          <Link href="/">Return Home</Link>
-        </Button>
+        <motion.div 
+          initial={{ scale: 0.9, opacity: 0 }}
+          animate={{ scale: 1, opacity: 1 }}
+          className="glass-card p-12 rounded-[2.5rem] max-w-lg border-red-500/20"
+        >
+          <h2 className="text-4xl font-black uppercase text-red-500 mb-4 tracking-tighter">Access Denied</h2>
+          <p className="text-white/60 mb-8 font-medium leading-relaxed">You do not have permission to access the management console. This area is reserved for the network owner and authorized staff.</p>
+          <Button asChild variant="outline" className="rounded-xl px-8 h-12 border-white/10 hover:bg-white/5 transition-colors">
+            <Link href="/">Return Home</Link>
+          </Button>
+        </motion.div>
       </div>
     );
   }
@@ -68,6 +84,7 @@ export default function AdminPage() {
       avatarUrl: 'https://picsum.photos/seed/new/200/200',
       order: (staff?.length || 0) + 1
     }, { merge: true });
+    toast({ title: "Staff member added!" });
   };
 
   const handleAddCoupon = () => {
@@ -78,6 +95,7 @@ export default function AdminPage() {
       discountPercent: 10,
       isActive: true
     }, { merge: true });
+    toast({ title: "Coupon created!" });
   };
 
   const handleAddVoteLink = () => {
@@ -88,6 +106,7 @@ export default function AdminPage() {
       url: 'https://example.com',
       order: (votes?.length || 0) + 1
     }, { merge: true });
+    toast({ title: "Vote link added!" });
   };
 
   const handleAddStoreItem = (type: 'rank' | 'coins' | 'bundle') => {
@@ -103,6 +122,7 @@ export default function AdminPage() {
       order: (storeItems?.length || 0) + 1,
       isPopular: false
     }, { merge: true });
+    toast({ title: `New ${type} added!` });
   };
 
   return (
@@ -110,127 +130,161 @@ export default function AdminPage() {
       <Navbar />
       <main className="flex-grow pt-32 pb-24">
         <div className="container mx-auto px-4 lg:px-8">
-          <div className="flex items-center gap-4 mb-12">
-            <ShieldCheck className="size-10 text-primary" />
-            <h1 className="text-4xl md:text-6xl font-black uppercase font-headline tracking-tighter">
-              Admin <span className="text-primary">Dashboard</span>
-            </h1>
-          </div>
+          <motion.div 
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-16"
+          >
+            <div className="flex items-center gap-6">
+              <div className="size-16 rounded-3xl bg-primary/10 flex items-center justify-center text-primary shadow-2xl border border-primary/20">
+                <ShieldCheck className="size-8" />
+              </div>
+              <div>
+                <h1 className="text-4xl md:text-6xl font-black uppercase font-headline tracking-tighter">
+                  Management <span className="text-primary">Panel</span>
+                </h1>
+                <p className="text-white/40 font-bold uppercase tracking-widest text-[10px] mt-2">Network Control Interface v2.0</p>
+              </div>
+            </div>
+            <div className="flex gap-4">
+              <Button asChild variant="outline" className="rounded-xl border-white/10 hover:bg-white/5">
+                <Link href="/" className="gap-2"><ExternalLink className="size-4" /> View Live Site</Link>
+              </Button>
+            </div>
+          </motion.div>
 
           <Tabs defaultValue="staff" className="w-full">
-            <TabsList className="bg-white/5 border border-white/10 p-1 mb-8 overflow-x-auto justify-start">
-              <TabsTrigger value="staff">Staff Roles & Skins</TabsTrigger>
-              <TabsTrigger value="coupons">Coupon Codes</TabsTrigger>
-              <TabsTrigger value="votes">Vote Links</TabsTrigger>
-              <TabsTrigger value="store">Store Management</TabsTrigger>
+            <TabsList className="bg-white/5 border border-white/10 p-1 mb-12 h-14 rounded-2xl overflow-x-auto justify-start no-scrollbar">
+              <TabsTrigger value="staff" className="rounded-xl font-black uppercase tracking-widest text-xs px-6 data-[state=active]:bg-primary data-[state=active]:text-black gap-2">
+                <Users className="size-4" /> Staff
+              </TabsTrigger>
+              <TabsTrigger value="coupons" className="rounded-xl font-black uppercase tracking-widest text-xs px-6 data-[state=active]:bg-primary data-[state=active]:text-black gap-2">
+                <Ticket className="size-4" /> Coupons
+              </TabsTrigger>
+              <TabsTrigger value="votes" className="rounded-xl font-black uppercase tracking-widest text-xs px-6 data-[state=active]:bg-primary data-[state=active]:text-black gap-2">
+                <ExternalLink className="size-4" /> Votes
+              </TabsTrigger>
+              <TabsTrigger value="store" className="rounded-xl font-black uppercase tracking-widest text-xs px-6 data-[state=active]:bg-primary data-[state=active]:text-black gap-2">
+                <Store className="size-4" /> Store
+              </TabsTrigger>
             </TabsList>
 
-            <TabsContent value="staff">
-              <Card className="bg-white/5 border-white/10 text-white">
-                <CardHeader className="flex flex-row items-center justify-between">
-                  <CardTitle>Manage Staff Team</CardTitle>
-                  <Button onClick={handleAddStaff} size="sm" className="bg-primary text-black font-bold">
-                    <Plus className="size-4 mr-2" /> Add Staff
-                  </Button>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  {staff?.map((s) => (
-                    <AdminItemRow 
-                      key={s.id} 
-                      item={s} 
-                      collectionName="staff_members" 
-                      fields={[
-                        { name: 'name', type: 'text', label: 'Minecraft Name' },
-                        { name: 'role', type: 'text', label: 'Role' },
-                        { name: 'avatarUrl', type: 'text', label: 'Skin URL' },
-                        { name: 'order', type: 'number', label: 'Display Order' }
-                      ]} 
-                    />
-                  ))}
-                </CardContent>
-              </Card>
-            </TabsContent>
+            <AnimatePresence mode="wait">
+              <TabsContent value="staff">
+                <motion.div initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }}>
+                  <Card className="bg-white/5 border-white/10 text-white rounded-[2.5rem] overflow-hidden">
+                    <CardHeader className="flex flex-row items-center justify-between p-8 border-b border-white/5">
+                      <CardTitle className="font-black uppercase tracking-tighter">Team Roster</CardTitle>
+                      <Button onClick={handleAddStaff} size="sm" className="bg-primary text-black font-black uppercase tracking-widest rounded-xl hover:scale-105 transition-transform">
+                        <Plus className="size-4 mr-2" /> Add Staff
+                      </Button>
+                    </CardHeader>
+                    <CardContent className="p-8 space-y-4">
+                      {staff?.map((s) => (
+                        <AdminItemRow 
+                          key={s.id} 
+                          item={s} 
+                          collectionName="staff_members" 
+                          fields={[
+                            { name: 'name', type: 'text', label: 'IGN' },
+                            { name: 'role', type: 'text', label: 'Role' },
+                            { name: 'avatarUrl', type: 'text', label: 'Avatar URL' },
+                            { name: 'order', type: 'number', label: 'Priority' }
+                          ]} 
+                        />
+                      ))}
+                    </CardContent>
+                  </Card>
+                </motion.div>
+              </TabsContent>
 
-            <TabsContent value="coupons">
-              <Card className="bg-white/5 border-white/10 text-white">
-                <CardHeader className="flex flex-row items-center justify-between">
-                  <CardTitle>Manage Coupons</CardTitle>
-                  <Button onClick={handleAddCoupon} size="sm" className="bg-primary text-black font-bold">
-                    <Ticket className="size-4 mr-2" /> Create Coupon
-                  </Button>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  {coupons?.map((c) => (
-                    <AdminItemRow 
-                      key={c.id} 
-                      item={c} 
-                      collectionName="coupons" 
-                      fields={[
-                        { name: 'code', type: 'text', label: 'Coupon Code' },
-                        { name: 'discountPercent', type: 'number', label: 'Off %' },
-                        { name: 'isActive', type: 'boolean', label: 'Active' }
-                      ]} 
-                    />
-                  ))}
-                </CardContent>
-              </Card>
-            </TabsContent>
+              <TabsContent value="coupons">
+                <motion.div initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }}>
+                  <Card className="bg-white/5 border-white/10 text-white rounded-[2.5rem] overflow-hidden">
+                    <CardHeader className="flex flex-row items-center justify-between p-8 border-b border-white/5">
+                      <CardTitle className="font-black uppercase tracking-tighter">Promotional Codes</CardTitle>
+                      <Button onClick={handleAddCoupon} size="sm" className="bg-primary text-black font-black uppercase tracking-widest rounded-xl hover:scale-105 transition-transform">
+                        <Plus className="size-4 mr-2" /> Create Code
+                      </Button>
+                    </CardHeader>
+                    <CardContent className="p-8 space-y-4">
+                      {coupons?.map((c) => (
+                        <AdminItemRow 
+                          key={c.id} 
+                          item={c} 
+                          collectionName="coupons" 
+                          fields={[
+                            { name: 'code', type: 'text', label: 'Code' },
+                            { name: 'discountPercent', type: 'number', label: '% OFF' },
+                            { name: 'isActive', type: 'boolean', label: 'Live' }
+                          ]} 
+                        />
+                      ))}
+                    </CardContent>
+                  </Card>
+                </motion.div>
+              </TabsContent>
 
-            <TabsContent value="votes">
-              <Card className="bg-white/5 border-white/10 text-white">
-                <CardHeader className="flex flex-row items-center justify-between">
-                  <CardTitle>Manage Vote Links</CardTitle>
-                  <Button onClick={handleAddVoteLink} size="sm" className="bg-primary text-black font-bold">
-                    <Plus className="size-4 mr-2" /> Add Link
-                  </Button>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  {votes?.map((v) => (
-                    <AdminItemRow 
-                      key={v.id} 
-                      item={v} 
-                      collectionName="vote_links" 
-                      fields={[
-                        { name: 'title', type: 'text', label: 'Site Title' },
-                        { name: 'url', type: 'text', label: 'Site URL' },
-                        { name: 'order', type: 'number', label: 'Order' }
-                      ]} 
-                    />
-                  ))}
-                </CardContent>
-              </Card>
-            </TabsContent>
+              <TabsContent value="votes">
+                <motion.div initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }}>
+                  <Card className="bg-white/5 border-white/10 text-white rounded-[2.5rem] overflow-hidden">
+                    <CardHeader className="flex flex-row items-center justify-between p-8 border-b border-white/5">
+                      <CardTitle className="font-black uppercase tracking-tighter">Voter Destinations</CardTitle>
+                      <Button onClick={handleAddVoteLink} size="sm" className="bg-primary text-black font-black uppercase tracking-widest rounded-xl hover:scale-105 transition-transform">
+                        <Plus className="size-4 mr-2" /> Add Link
+                      </Button>
+                    </CardHeader>
+                    <CardContent className="p-8 space-y-4">
+                      {votes?.map((v) => (
+                        <AdminItemRow 
+                          key={v.id} 
+                          item={v} 
+                          collectionName="vote_links" 
+                          fields={[
+                            { name: 'title', type: 'text', label: 'Site Name' },
+                            { name: 'url', type: 'text', label: 'Redirect URL' },
+                            { name: 'order', type: 'number', label: 'Order' }
+                          ]} 
+                        />
+                      ))}
+                    </CardContent>
+                  </Card>
+                </motion.div>
+              </TabsContent>
 
-            <TabsContent value="store">
-              <div className="grid grid-cols-1 gap-8">
-                <Card className="bg-white/5 border-white/10 text-white">
-                  <CardHeader className="flex flex-row items-center justify-between">
-                    <CardTitle>Store Items</CardTitle>
-                    <div className="flex gap-2">
-                      <Button onClick={() => handleAddStoreItem('rank')} size="sm" variant="outline">Add Rank</Button>
-                      <Button onClick={() => handleAddStoreItem('coins')} size="sm" variant="outline">Add Coins</Button>
-                      <Button onClick={() => handleAddStoreItem('bundle')} size="sm" variant="outline">Add Bundle</Button>
-                    </div>
-                  </CardHeader>
-                  <CardContent className="space-y-4">
-                    {storeItems?.map((item) => (
-                      <AdminItemRow 
-                        key={item.id} 
-                        item={item} 
-                        collectionName="store_items" 
-                        fields={[
-                          { name: 'name', type: 'text', label: 'Name' },
-                          { name: 'price', type: 'text', label: 'Price (e.g. 69₹)' },
-                          { name: 'category', type: 'text', label: 'Category' },
-                          { name: 'type', type: 'text', label: 'Type' },
-                          { name: 'order', type: 'number', label: 'Order' }
-                        ]} 
-                      />
-                    ))}
-                  </CardContent>
-                </Card>
-              </div>
-            </TabsContent>
+              <TabsContent value="store">
+                <motion.div initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }}>
+                  <div className="grid grid-cols-1 gap-8">
+                    <Card className="bg-white/5 border-white/10 text-white rounded-[2.5rem] overflow-hidden">
+                      <CardHeader className="flex flex-col md:flex-row items-center justify-between p-8 border-b border-white/5 gap-4">
+                        <CardTitle className="font-black uppercase tracking-tighter">Shop Inventory</CardTitle>
+                        <div className="flex flex-wrap gap-2">
+                          <Button onClick={() => handleAddStoreItem('rank')} size="sm" variant="outline" className="rounded-xl border-white/10 font-bold text-[10px] uppercase">Add Rank</Button>
+                          <Button onClick={() => handleAddStoreItem('coins')} size="sm" variant="outline" className="rounded-xl border-white/10 font-bold text-[10px] uppercase">Add Coins</Button>
+                          <Button onClick={() => handleAddStoreItem('bundle')} size="sm" variant="outline" className="rounded-xl border-white/10 font-bold text-[10px] uppercase">Add Bundle</Button>
+                        </div>
+                      </CardHeader>
+                      <CardContent className="p-8 space-y-4">
+                        {storeItems?.map((item) => (
+                          <AdminItemRow 
+                            key={item.id} 
+                            item={item} 
+                            collectionName="store_items" 
+                            fields={[
+                              { name: 'name', type: 'text', label: 'Item Name' },
+                              { name: 'price', type: 'text', label: 'Price (e.g. 99₹)' },
+                              { name: 'category', type: 'text', label: 'Mode' },
+                              { name: 'type', type: 'text', label: 'Type' },
+                              { name: 'order', type: 'number', label: 'Priority' }
+                            ]} 
+                          />
+                        ))}
+                      </CardContent>
+                    </Card>
+                  </div>
+                </motion.div>
+              </TabsContent>
+            </AnimatePresence>
           </Tabs>
         </div>
       </main>
@@ -243,25 +297,31 @@ function AdminItemRow({ item, collectionName, fields }: any) {
   const firestore = useFirestore();
   const [isEditing, setIsEditing] = useState(false);
   const [data, setData] = useState(item);
+  const { toast } = useToast();
 
   const handleSave = () => {
     setDocumentNonBlocking(doc(firestore, collectionName, item.id), data, { merge: true });
     setIsEditing(false);
+    toast({ title: "Changes saved!" });
   };
 
   const handleDelete = () => {
-    if (confirm('Are you sure you want to delete this?')) {
+    if (confirm('Permanently remove this entry?')) {
       deleteDocumentNonBlocking(doc(firestore, collectionName, item.id));
+      toast({ variant: "destructive", title: "Deleted successfully" });
     }
   };
 
   return (
-    <div className="flex flex-wrap items-end gap-4 p-4 rounded-xl bg-white/5 border border-white/10">
+    <motion.div 
+      layout
+      className="flex flex-wrap items-end gap-6 p-6 rounded-3xl bg-white/5 border border-white/5 hover:border-white/10 transition-all group"
+    >
       {fields.map((field: any) => (
-        <div key={field.name} className="flex-1 min-w-[120px] space-y-1">
-          <Label className="text-[10px] uppercase font-bold text-white/40">{field.label}</Label>
+        <div key={field.name} className="flex-1 min-w-[140px] space-y-2">
+          <Label className="text-[9px] uppercase font-black tracking-widest text-white/30">{field.label}</Label>
           {field.type === 'boolean' ? (
-            <div className="h-10 flex items-center">
+            <div className="h-12 flex items-center">
               <Switch 
                 checked={data[field.name]} 
                 onCheckedChange={(checked) => setData({ ...data, [field.name]: checked })}
@@ -273,7 +333,7 @@ function AdminItemRow({ item, collectionName, fields }: any) {
               type={field.type}
               value={data[field.name]} 
               onChange={(e) => setData({ ...data, [field.name]: field.type === 'number' ? Number(e.target.value) : e.target.value })}
-              className="bg-black/40 border-white/10 text-xs h-10"
+              className="bg-black/40 border-white/5 text-sm h-12 rounded-xl focus:ring-primary/20"
               disabled={!isEditing}
             />
           )}
@@ -281,18 +341,18 @@ function AdminItemRow({ item, collectionName, fields }: any) {
       ))}
       <div className="flex gap-2">
         {isEditing ? (
-          <Button size="icon" variant="ghost" className="text-green-400" onClick={handleSave}>
-            <Save className="size-4" />
+          <Button size="icon" variant="ghost" className="size-12 rounded-xl text-green-400 hover:bg-green-400/10" onClick={handleSave}>
+            <Save className="size-5" />
           </Button>
         ) : (
-          <Button size="icon" variant="ghost" className="text-blue-400" onClick={() => setIsEditing(true)}>
-            <Edit className="size-4" />
+          <Button size="icon" variant="ghost" className="size-12 rounded-xl text-blue-400 hover:bg-blue-400/10" onClick={() => setIsEditing(true)}>
+            <Edit className="size-5" />
           </Button>
         )}
-        <Button size="icon" variant="ghost" className="text-red-400" onClick={handleDelete}>
-          <Trash2 className="size-4" />
+        <Button size="icon" variant="ghost" className="size-12 rounded-xl text-red-400 hover:bg-red-400/10" onClick={handleDelete}>
+          <Trash2 className="size-5" />
         </Button>
       </div>
-    </div>
+    </motion.div>
   );
 }
