@@ -4,10 +4,12 @@ import { Play, MessageCircle } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
 import { useState } from "react"
 import Image from "next/image"
+import { PlaceHolderImages } from "@/lib/placeholder-images"
 
 export function Hero() {
   const { toast } = useToast()
   const [ip] = useState("APPLEMC.FUN")
+  const heroBg = PlaceHolderImages.find(img => img.id === "hero-bg")?.imageUrl || "https://picsum.photos/seed/mc-dark-bg/1920/1080"
 
   const copyIp = () => {
     navigator.clipboard.writeText(ip)
@@ -19,16 +21,17 @@ export function Hero() {
 
   return (
     <section className="relative min-h-[50vh] flex items-center justify-center pt-32 pb-24 overflow-hidden">
-      {/* Background with darker overlay to match screenshot */}
+      {/* Background with darker overlay and vignette */}
       <div className="absolute inset-0 z-0">
         <Image 
-          src="https://picsum.photos/seed/minecraft1/1920/1080"
+          src={heroBg}
           alt="Hero Background"
           fill
-          className="object-cover opacity-60"
+          className="object-cover opacity-70"
           priority
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-black/80 via-black/40 to-black" />
+        <div className="absolute inset-0 bg-gradient-to-b from-black/80 via-transparent to-black" />
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_0%,rgba(0,0,0,0.8)_100%)]" />
       </div>
 
       <div className="container relative z-10 mx-auto px-4">
@@ -50,18 +53,18 @@ export function Hero() {
           </div>
 
           {/* Central Logo */}
-          <div className="relative">
-            <div className="absolute inset-0 bg-primary/20 blur-[60px] rounded-full scale-150 animate-pulse" />
+          <div className="relative group cursor-pointer transform hover:scale-105 transition-transform duration-500">
+            <div className="absolute inset-0 bg-primary/20 blur-[80px] rounded-full scale-150 animate-pulse" />
             <div className="relative flex flex-col items-center">
-              {/* Custom Logo approximation from screenshot */}
-              <div className="relative group">
-                <div className="text-[120px] font-black leading-none text-red-600 drop-shadow-[0_8px_0_rgb(153,0,0)] tracking-tighter">
+              <div className="relative">
+                <div className="text-[100px] md:text-[140px] font-black leading-none text-primary drop-shadow-[0_12px_0_rgb(153,0,0)] tracking-tighter select-none">
                   MC
                 </div>
-                {/* The "Apple" part */}
-                <div className="absolute -top-10 left-1/2 -translate-x-1/2">
-                   <div className="size-12 bg-red-600 rounded-2xl border-4 border-black/20 flex items-center justify-center shadow-lg transform rotate-12">
-                      <div className="size-3 bg-green-500 rounded-full absolute -top-1" />
+                {/* The "Apple" icon above the text */}
+                <div className="absolute -top-12 md:-top-16 left-1/2 -translate-x-1/2">
+                   <div className="size-14 md:size-18 bg-primary rounded-[1.5rem] border-4 border-black/20 flex items-center justify-center shadow-2xl transform rotate-12 group-hover:rotate-0 transition-transform duration-300">
+                      <div className="size-3 md:size-4 bg-green-500 rounded-full absolute -top-1" />
+                      <div className="size-2 bg-white/20 rounded-full absolute top-2 right-2" />
                    </div>
                 </div>
               </div>

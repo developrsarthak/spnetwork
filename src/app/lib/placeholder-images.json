@@ -1,11 +1,10 @@
-
 {
   "placeholderImages": [
     {
       "id": "hero-bg",
-      "description": "Epic Minecraft landscape at sunset",
-      "imageUrl": "https://picsum.photos/seed/minecraft1/1920/1080",
-      "imageHint": "minecraft landscape"
+      "description": "Dark epic Minecraft landscape with dramatic lighting",
+      "imageUrl": "https://picsum.photos/seed/mc-dark-bg/1920/1080",
+      "imageHint": "minecraft dark landscape"
     },
     {
       "id": "announcement-1",
