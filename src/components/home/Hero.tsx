@@ -123,7 +123,7 @@ export function Hero() {
               whileTap={{ scale: 0.9, rotate: -5 }}
               animate={{ boxShadow: ["0 0 20px rgba(127,255,0,0.1)", "0 0 40px rgba(127,255,0,0.3)", "0 0 20px rgba(127,255,0,0.1)"] }}
               transition={{ duration: 2, repeat: Infinity }}
-              className="size-12 md:size-14 rounded-full bg-black/40 backdrop-blur-xl border border-primary/50 flex items-center justify-center shadow-2xl group relative overflow-hidden"
+              className="size-12 md:size-14 rounded-full bg-transparent border border-primary/50 flex items-center justify-center shadow-2xl group relative overflow-hidden"
             >
               <Play className="size-6 text-primary fill-primary ml-1 relative z-10" />
               <motion.div 
@@ -172,7 +172,7 @@ export function Hero() {
                 whileTap={{ scale: 0.9, rotate: 5 }}
                 animate={{ boxShadow: ["0 0 20px rgba(127,255,0,0.1)", "0 0 40px rgba(127,255,0,0.3)", "0 0 20px rgba(127,255,0,0.1)"] }}
                 transition={{ duration: 2, repeat: Infinity }}
-                className="size-12 md:size-14 rounded-full bg-black/40 backdrop-blur-xl border border-primary/50 flex items-center justify-center shadow-2xl group relative overflow-hidden"
+                className="size-12 md:size-14 rounded-full bg-transparent border border-primary/50 flex items-center justify-center shadow-2xl group relative overflow-hidden"
               >
                 <DiscordIcon className="size-7 text-primary relative z-10" />
                 <motion.div 
