@@ -13,7 +13,7 @@ import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useFirestore, useCollection, useUser, useDoc, useMemoFirebase } from "@/firebase";
 import { collection, doc, query, orderBy } from "firebase/firestore";
-import { ShieldCheck, Plus, Trash2, Edit, Save, Ticket, Users, Store, ExternalLink, Upload, Loader2, User as UserIcon } from "lucide-react";
+import { ShieldCheck, Plus, Trash2, Edit, Save, Ticket, Users, Store, ExternalLink, Upload, Loader2, Newspaper, Image as ImageIcon } from "lucide-react";
 import { setDocumentNonBlocking, deleteDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { useToast } from "@/hooks/use-toast";
 import Link from 'next/link';
@@ -38,29 +38,20 @@ export default function AdminPage() {
   const staffQuery = useMemoFirebase(() => query(collection(firestore, 'staff_members'), orderBy('order', 'asc')), [firestore]);
   const voteQuery = useMemoFirebase(() => query(collection(firestore, 'vote_links'), orderBy('order', 'asc')), [firestore]);
   const storeQuery = useMemoFirebase(() => query(collection(firestore, 'store_items'), orderBy('order', 'asc')), [firestore]);
+  const postsQuery = useMemoFirebase(() => query(collection(firestore, 'posts'), orderBy('createdAt', 'desc')), [firestore]);
   const couponsQuery = useMemoFirebase(() => collection(firestore, 'coupons'), [firestore]);
 
   const { data: staff } = useCollection(staffQuery);
   const { data: votes } = useCollection(voteQuery);
   const { data: storeItems } = useCollection(storeQuery);
+  const { data: posts } = useCollection(postsQuery);
   const { data: coupons } = useCollection(couponsQuery);
 
   if (isUserLoading || isAdminRoleLoading) return <div className="min-h-screen bg-black flex items-center justify-center text-primary font-bold uppercase tracking-widest animate-pulse">Verifying Identity...</div>;
   
   const hasAccess = user?.email === ADMIN_EMAIL || !!adminRole;
 
-  if (!user) {
-    return (
-      <div className="min-h-screen bg-black flex flex-col items-center justify-center p-4">
-        <h2 className="text-2xl font-black uppercase mb-6 text-white/40">Restricted Access</h2>
-        <Button asChild className="bg-primary text-black font-black uppercase tracking-widest rounded-xl px-12 h-14 hover:scale-105 transition-transform">
-          <Link href="/auth/login">Please Log In</Link>
-        </Button>
-      </div>
-    );
-  }
-
-  if (!hasAccess) {
+  if (!user || !hasAccess) {
     return (
       <div className="min-h-screen bg-black flex flex-col items-center justify-center p-4 text-center">
         <motion.div 
@@ -89,6 +80,20 @@ export default function AdminPage() {
       order: (staff?.length || 0) + 1
     }, { merge: true });
     toast({ title: "Staff member added!" });
+  };
+
+  const handleAddPost = () => {
+    const id = doc(collection(firestore, 'posts')).id;
+    setDocumentNonBlocking(doc(firestore, 'posts', id), {
+      id,
+      title: 'New Announcement',
+      content: 'Enter post content here...',
+      imageUrl: '',
+      authorId: user.uid,
+      createdAt: new Date().toISOString(),
+      isPublished: true
+    }, { merge: true });
+    toast({ title: "News post draft created!" });
   };
 
   const handleAddCoupon = () => {
@@ -162,6 +167,9 @@ export default function AdminPage() {
               <TabsTrigger value="staff" key="staff-trigger" className="rounded-xl font-black uppercase tracking-widest text-xs px-6 data-[state=active]:bg-primary data-[state=active]:text-black gap-2">
                 <Users className="size-4" /> Staff
               </TabsTrigger>
+              <TabsTrigger value="news" key="news-trigger" className="rounded-xl font-black uppercase tracking-widest text-xs px-6 data-[state=active]:bg-primary data-[state=active]:text-black gap-2">
+                <Newspaper className="size-4" /> News
+              </TabsTrigger>
               <TabsTrigger value="coupons" key="coupons-trigger" className="rounded-xl font-black uppercase tracking-widest text-xs px-6 data-[state=active]:bg-primary data-[state=active]:text-black gap-2">
                 <Ticket className="size-4" /> Coupons
               </TabsTrigger>
@@ -205,6 +213,34 @@ export default function AdminPage() {
                             },
                             { name: 'avatarUrl', type: 'image', label: 'Custom URL (Optional)' },
                             { name: 'order', type: 'number', label: 'Priority' }
+                          ]} 
+                        />
+                      ))}
+                    </CardContent>
+                  </Card>
+                </motion.div>
+              </TabsContent>
+
+              <TabsContent value="news" key="news-content">
+                <motion.div initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }}>
+                  <Card className="bg-white/5 border-white/10 text-white rounded-[2.5rem] overflow-hidden">
+                    <CardHeader className="flex flex-row items-center justify-between p-8 border-b border-white/5">
+                      <CardTitle className="font-black uppercase tracking-tighter">Announcements</CardTitle>
+                      <Button onClick={handleAddPost} size="sm" className="bg-primary text-black font-black uppercase tracking-widest rounded-xl hover:scale-105 transition-transform">
+                        <Plus className="size-4 mr-2" /> Create News
+                      </Button>
+                    </CardHeader>
+                    <CardContent className="p-8 space-y-4">
+                      {posts?.map((p, idx) => (
+                        <AdminItemRow 
+                          key={p.id || `post-${idx}`} 
+                          item={p} 
+                          collectionName="posts" 
+                          fields={[
+                            { name: 'title', type: 'text', label: 'Title' },
+                            { name: 'content', type: 'text', label: 'Content' },
+                            { name: 'imageUrl', type: 'image', label: 'Banner Image' },
+                            { name: 'isPublished', type: 'boolean', label: 'Published' }
                           ]} 
                         />
                       ))}
@@ -365,13 +401,17 @@ function AdminItemRow({ item, collectionName, fields }: any) {
     }
   };
 
-  // Helper to get skin preview URL
-  const getSkinPreview = () => {
-    if (collectionName !== 'staff_members') return null;
-    if (data.avatarUrl && data.avatarUrl.length > 5) return data.avatarUrl;
-    const ign = data.name || 'Steve';
-    const type = data.viewType || 'head';
-    return `https://mc-heads.net/${type}/${ign}/200`;
+  const getPreview = () => {
+    if (collectionName === 'staff_members') {
+      if (data.avatarUrl && data.avatarUrl.length > 5) return data.avatarUrl;
+      const ign = data.name || 'Steve';
+      const type = data.viewType || 'head';
+      return `https://mc-heads.net/${type}/${ign}/200`;
+    }
+    if (collectionName === 'posts') {
+      return data.imageUrl || "https://picsum.photos/seed/news/200/200";
+    }
+    return null;
   };
 
   return (
@@ -379,10 +419,10 @@ function AdminItemRow({ item, collectionName, fields }: any) {
       layout
       className="flex flex-wrap items-end gap-6 p-6 rounded-3xl bg-white/5 border border-white/5 hover:border-white/10 transition-all group"
     >
-      {collectionName === 'staff_members' && (
+      {(collectionName === 'staff_members' || collectionName === 'posts') && (
         <div className="size-20 rounded-2xl bg-black/40 border border-white/5 overflow-hidden flex items-center justify-center shrink-0">
           <Image 
-            src={getSkinPreview() || "https://picsum.photos/seed/placeholder/200/200"} 
+            src={getPreview() || "https://picsum.photos/seed/placeholder/200/200"} 
             alt="Preview" 
             width={80} 
             height={80} 
