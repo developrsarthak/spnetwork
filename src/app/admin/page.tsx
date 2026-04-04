@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useRef } from 'react';
@@ -6,16 +7,18 @@ import { Footer } from "@/components/layout/Footer";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/tabs";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useFirestore, useCollection, useUser, useDoc, useMemoFirebase } from "@/firebase";
 import { collection, doc, query, orderBy } from "firebase/firestore";
-import { ShieldCheck, Plus, Trash2, Edit, Save, Ticket, Users, Store, ExternalLink, Upload, Loader2 } from "lucide-react";
+import { ShieldCheck, Plus, Trash2, Edit, Save, Ticket, Users, Store, ExternalLink, Upload, Loader2, User as UserIcon } from "lucide-react";
 import { setDocumentNonBlocking, deleteDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { useToast } from "@/hooks/use-toast";
 import Link from 'next/link';
 import { motion, AnimatePresence } from "framer-motion";
+import Image from 'next/image';
 
 const ADMIN_EMAIL = "rg6636016@gmail.com";
 const IMGBB_API_KEY = "50743b396927b48d764ee35ba09d22a9";
@@ -79,9 +82,10 @@ export default function AdminPage() {
     const id = doc(collection(firestore, 'staff_members')).id;
     setDocumentNonBlocking(doc(firestore, 'staff_members', id), {
       id,
-      name: 'New Staff',
+      name: 'NewPlayer',
       role: 'Helper',
-      avatarUrl: 'https://picsum.photos/seed/new/200/200',
+      avatarUrl: '',
+      viewType: 'head',
       order: (staff?.length || 0) + 1
     }, { merge: true });
     toast({ title: "Staff member added!" });
@@ -186,9 +190,20 @@ export default function AdminPage() {
                           item={s} 
                           collectionName="staff_members" 
                           fields={[
-                            { name: 'name', type: 'text', label: 'IGN' },
+                            { name: 'name', type: 'text', label: 'Minecraft IGN' },
                             { name: 'role', type: 'text', label: 'Role' },
-                            { name: 'avatarUrl', type: 'image', label: 'Avatar URL' },
+                            { 
+                              name: 'viewType', 
+                              type: 'select', 
+                              label: 'Skin View',
+                              options: [
+                                { label: 'Face (Avatar)', value: 'avatar' },
+                                { label: '3D Head', value: 'head' },
+                                { label: '3D Body', value: 'body' },
+                                { label: 'Full Front', value: 'player' }
+                              ]
+                            },
+                            { name: 'avatarUrl', type: 'image', label: 'Custom URL (Optional)' },
                             { name: 'order', type: 'number', label: 'Priority' }
                           ]} 
                         />
@@ -342,11 +357,32 @@ function AdminItemRow({ item, collectionName, fields }: any) {
     }
   };
 
+  // Helper to get skin preview URL
+  const getSkinPreview = () => {
+    if (collectionName !== 'staff_members') return null;
+    if (data.avatarUrl && data.avatarUrl.length > 5) return data.avatarUrl;
+    const ign = data.name || 'Steve';
+    const type = data.viewType || 'head';
+    return `https://mc-heads.net/${type}/${ign}/200`;
+  };
+
   return (
     <motion.div 
       layout
       className="flex flex-wrap items-end gap-6 p-6 rounded-3xl bg-white/5 border border-white/5 hover:border-white/10 transition-all group"
     >
+      {collectionName === 'staff_members' && (
+        <div className="size-20 rounded-2xl bg-black/40 border border-white/5 overflow-hidden flex items-center justify-center shrink-0">
+          <Image 
+            src={getSkinPreview() || "https://picsum.photos/seed/placeholder/200/200"} 
+            alt="Preview" 
+            width={80} 
+            height={80} 
+            className="object-contain"
+          />
+        </div>
+      )}
+
       {fields.map((field: any) => (
         <div key={field.name} className="flex-1 min-w-[140px] space-y-2">
           <Label className="text-[9px] uppercase font-black tracking-widest text-white/30">{field.label}</Label>
@@ -358,6 +394,23 @@ function AdminItemRow({ item, collectionName, fields }: any) {
                 disabled={!isEditing}
               />
             </div>
+          ) : field.type === 'select' ? (
+            <Select 
+              value={data[field.name]} 
+              onValueChange={(val) => setData({ ...data, [field.name]: val })}
+              disabled={!isEditing}
+            >
+              <SelectTrigger className="bg-black/40 border-white/5 text-sm h-12 rounded-xl focus:ring-primary/20">
+                <SelectValue placeholder="Select..." />
+              </SelectTrigger>
+              <SelectContent className="bg-zinc-900 border-white/10 text-white">
+                {field.options.map((opt: any) => (
+                  <SelectItem key={opt.value} value={opt.value} className="focus:bg-primary focus:text-black">
+                    {opt.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           ) : field.type === 'image' ? (
             <div className="relative group/upload">
               <Input 

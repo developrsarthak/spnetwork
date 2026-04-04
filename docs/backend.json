@@ -42,6 +42,7 @@
         "name": { "type": "string" },
         "role": { "type": "string" },
         "avatarUrl": { "type": "string", "format": "uri" },
+        "viewType": { "type": "string", "enum": ["avatar", "head", "body", "player"] },
         "order": { "type": "number" }
       },
       "required": ["id", "name", "role", "avatarUrl", "order"]

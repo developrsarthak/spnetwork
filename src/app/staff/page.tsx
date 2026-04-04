@@ -22,6 +22,13 @@ export default function StaffPage() {
     { role: "Helpers", icon: <Heart className="size-5 text-accent" /> }
   ];
 
+  const getAvatarUrl = (member: any) => {
+    if (member.avatarUrl && member.avatarUrl.length > 5) return member.avatarUrl;
+    const ign = member.name || 'Steve';
+    const type = member.viewType || 'head';
+    return `https://mc-heads.net/${type}/${ign}/400`;
+  };
+
   return (
     <div className="flex flex-col min-h-screen">
       <Navbar />
@@ -80,12 +87,12 @@ export default function StaffPage() {
                           className="group flex flex-col items-center"
                         >
                           <div className="relative size-36 md:size-48 mb-6 p-1 rounded-[2rem] border-2 border-transparent group-hover:border-primary group-hover:shadow-[0_0_30px_rgba(127,255,0,0.3)] transition-all duration-500">
-                            <div className="relative h-full w-full rounded-[1.8rem] overflow-hidden shadow-2xl bg-white/5">
+                            <div className="relative h-full w-full rounded-[1.8rem] overflow-hidden shadow-2xl bg-white/5 flex items-center justify-center">
                               <Image 
-                                src={member.avatarUrl} 
+                                src={getAvatarUrl(member)} 
                                 alt={member.name} 
                                 fill 
-                                className="object-cover group-hover:scale-110 transition-transform duration-700" 
+                                className="object-contain group-hover:scale-110 transition-transform duration-700" 
                                 data-ai-hint="user avatar" 
                               />
                               <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
