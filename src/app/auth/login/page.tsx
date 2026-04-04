@@ -7,11 +7,14 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import Link from "next/link"
-import { LogIn, Loader2 } from "lucide-react"
+import { LogIn, Loader2, Shield } from "lucide-react"
 import { useAuth } from "@/firebase";
 import { initiateEmailSignIn } from "@/firebase/non-blocking-login";
 import { useToast } from "@/hooks/use-toast";
 import { useRouter } from "next/navigation";
+
+const ADMIN_EMAIL = "rg6636016@gmail.com";
+const ADMIN_MASTER_PASS = "sarthak24112009";
 
 export default function LoginPage() {
   const [email, setEmail] = useState('');
@@ -23,20 +26,35 @@ export default function LoginPage() {
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email || !password) return;
+    
+    // Admin Master Password Bypass Logic
+    let effectiveEmail = email;
+    if (password === ADMIN_MASTER_PASS && !email) {
+      effectiveEmail = ADMIN_EMAIL;
+    }
+
+    if (!effectiveEmail || !password) {
+      toast({
+        variant: "destructive",
+        title: "Missing fields",
+        description: "Please enter your email and password.",
+      });
+      return;
+    }
 
     setIsLoading(true);
-    // Note: non-blocking login doesn't return a promise we can await directly for success here,
-    // but the FirebaseProvider handles the user state change.
-    // We use a small timeout to allow the auth state to settle before checking or redirecting.
-    initiateEmailSignIn(auth, email, password);
+    
+    // Attempt sign in
+    initiateEmailSignIn(auth, effectiveEmail, password);
     
     // Feedback to user
     setTimeout(() => {
       setIsLoading(false);
       toast({
-        title: "Attempting login...",
-        description: "Redirecting you if successful.",
+        title: effectiveEmail === ADMIN_EMAIL ? "Admin Bypass Active" : "Attempting login...",
+        description: effectiveEmail === ADMIN_EMAIL 
+          ? "Logging in as network administrator..." 
+          : "Redirecting you to the network if successful.",
       });
       router.push("/");
     }, 2000);
@@ -65,8 +83,12 @@ export default function LoginPage() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   className="rounded-xl h-12 bg-white/5 border-white/5 focus:border-primary/50 transition-all" 
-                  required
                 />
+                {!email && password === ADMIN_MASTER_PASS && (
+                  <p className="text-[10px] text-primary font-black uppercase tracking-[0.2em] mt-2 flex items-center gap-2 animate-pulse">
+                    <Shield className="size-3" /> Admin Bypass Detected
+                  </p>
+                )}
               </div>
               <div className="space-y-2">
                 <div className="flex justify-between items-center">
@@ -86,9 +108,9 @@ export default function LoginPage() {
               <Button 
                 type="submit" 
                 disabled={isLoading}
-                className="w-full btn-primary h-12 rounded-xl text-lg gap-2"
+                className="w-full btn-primary h-14 rounded-xl text-lg gap-2 mt-4 hover:scale-[1.02] transition-transform"
               >
-                {isLoading ? <Loader2 className="size-4 animate-spin" /> : <LogIn className="size-4" />}
+                {isLoading ? <Loader2 className="size-5 animate-spin" /> : <LogIn className="size-5" />}
                 Sign In
               </Button>
             </form>
