@@ -27,12 +27,10 @@ service cloud.firestore {
     }
 
     match /admin_roles/{adminId} {
-      // Allow users to check their own admin status to prevent "Missing or insufficient permissions" errors
-      allow get: if isSignedIn() && request.auth.uid == adminId;
-      allow list: if isAdmin();
-      allow create: if isAdmin();
-      allow update: if isAdmin() && resource != null;
-      allow delete: if isAdmin() && resource != null;
+      // Allow users to read their own admin document to verify permissions
+      // Using 'read' to cover both 'get' and 'list' operations for this document
+      allow read: if isSignedIn() && (request.auth.uid == adminId || isAdmin());
+      allow write: if isAdmin();
     }
 
     match /posts/{postId} {
