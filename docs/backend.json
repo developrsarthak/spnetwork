@@ -42,10 +42,11 @@
         "name": { "type": "string" },
         "role": { "type": "string" },
         "avatarUrl": { "type": "string", "format": "uri" },
+        "skinSource": { "type": "string", "enum": ["minecraft", "custom"] },
         "viewType": { "type": "string", "enum": ["avatar", "head", "body", "player"] },
         "order": { "type": "number" }
       },
-      "required": ["id", "name", "role", "avatarUrl", "order"]
+      "required": ["id", "name", "role", "avatarUrl", "order", "skinSource"]
     },
     "VoteLink": {
       "$schema": "http://json-schema.org/draft-07/schema#",

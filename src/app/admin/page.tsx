@@ -76,6 +76,7 @@ export default function AdminPage() {
       name: 'NewPlayer',
       role: 'Helper',
       avatarUrl: '',
+      skinSource: 'minecraft',
       viewType: 'head',
       order: (staff?.length || 0) + 1
     }, { merge: true });
@@ -201,9 +202,18 @@ export default function AdminPage() {
                             { name: 'name', type: 'text', label: 'Minecraft IGN' },
                             { name: 'role', type: 'text', label: 'Role' },
                             { 
+                              name: 'skinSource', 
+                              type: 'select', 
+                              label: 'Skin Source',
+                              options: [
+                                { label: 'Minecraft (MCFA)', value: 'minecraft' },
+                                { label: 'Custom Upload', value: 'custom' }
+                              ]
+                            },
+                            { 
                               name: 'viewType', 
                               type: 'select', 
-                              label: 'Skin Dimension',
+                              label: 'Skin View',
                               options: [
                                 { label: 'Face (Avatar)', value: 'avatar' },
                                 { label: '3D Head', value: 'head' },
@@ -211,7 +221,7 @@ export default function AdminPage() {
                                 { label: 'Full Front', value: 'player' }
                               ]
                             },
-                            { name: 'avatarUrl', type: 'image', label: 'Custom Upload (Optional)' },
+                            { name: 'avatarUrl', type: 'image', label: 'Custom Image URL' },
                             { name: 'order', type: 'number', label: 'Priority' }
                           ]} 
                         />
@@ -412,9 +422,11 @@ function AdminItemRow({ item, collectionName, fields }: any) {
 
   const getPreview = () => {
     if (collectionName === 'staff_members') {
-      // Use custom upload if available
-      if (data.avatarUrl && data.avatarUrl.trim().length > 5) return data.avatarUrl.trim();
-      // Otherwise render Minecraft Skin
+      // Priority 1: Custom source selected and URL exists
+      if (data.skinSource === 'custom' && data.avatarUrl && data.avatarUrl.trim().length > 5) {
+        return data.avatarUrl.trim();
+      }
+      // Priority 2: Minecraft Source or Fallback
       const ign = (data.name || 'Steve').trim();
       const type = data.viewType || 'head';
       return `https://mc-heads.net/${type}/${ign}/200`;

@@ -59,11 +59,11 @@ export default function StaffPage() {
   ];
 
   const getAvatarUrl = (member: any) => {
-    // Priority 1: Admin uploaded a custom avatar URL
-    if (member.avatarUrl && member.avatarUrl.trim().length > 5) {
+    // Priority 1: Use custom source if explicitly selected and valid URL exists
+    if (member.skinSource === 'custom' && member.avatarUrl && member.avatarUrl.trim().length > 5) {
       return member.avatarUrl.trim();
     }
-    // Priority 2: Fallback to Minecraft Skin Rendering
+    // Priority 2: Use Minecraft Source (or fallback if minecraft source is selected)
     const ign = (member.name || 'Steve').trim();
     const type = member.viewType || 'head';
     return `https://mc-heads.net/${type}/${ign}/400`;
