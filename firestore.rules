@@ -32,32 +32,32 @@ service cloud.firestore {
     }
 
     match /posts/{postId} {
-      allow read: if true;
+      allow read, get, list: if true;
       allow write: if isAdmin();
     }
 
     match /staff_members/{staffMemberId} {
-      allow read: if true;
+      allow read, get, list: if true;
       allow write: if isAdmin();
     }
 
     match /vote_links/{voteLinkId} {
-      allow read: if true;
+      allow read, get, list: if true;
       allow write: if isAdmin();
     }
 
     match /store_items/{itemId} {
-      allow read: if true;
+      allow read, get, list: if true;
       allow write: if isAdmin();
     }
 
     match /promotions/{promotionId} {
-      allow read: if true;
+      allow read, get, list: if true;
       allow write: if isAdmin();
     }
 
     match /coupons/{couponId} {
-      allow read: if true;
+      allow read, get, list: if true;
       allow write: if isAdmin();
     }
   }

@@ -142,7 +142,7 @@ export default function StaffPage() {
                               viewport={{ once: true }}
                               transition={{ delay: mIdx * 0.05 }}
                               whileHover={{ y: -4, scale: 1.01 }}
-                              className="flex items-center gap-5 p-4 rounded-xl bg-white/5 border border-white/5 hover:border-white/10 transition-all group overflow-hidden relative shadow-xl h-24"
+                              className="flex items-center gap-5 p-3 rounded-xl bg-white/5 border border-white/5 hover:border-white/10 transition-all group overflow-hidden relative shadow-xl h-24"
                             >
                               <div className="absolute inset-0 bg-gradient-to-r from-transparent to-white/[0.01] opacity-0 group-hover:opacity-100 transition-opacity" />
                               
@@ -166,10 +166,10 @@ export default function StaffPage() {
                               </div>
 
                               <div className="flex flex-col gap-0.5 min-w-0">
-                                <span className={cn("text-xl font-black tracking-tight truncate transition-colors", group.color)}>
+                                <span className={cn("text-lg font-black tracking-tight truncate transition-colors", group.color)}>
                                   {member.name}
                                 </span>
-                                <span className="text-[10px] uppercase font-black tracking-[0.2em] text-white/20 group-hover:text-white/40 transition-colors">
+                                <span className="text-[9px] uppercase font-black tracking-[0.2em] text-white/20 group-hover:text-white/40 transition-colors">
                                   {member.role}
                                 </span>
                               </div>
@@ -207,7 +207,7 @@ export default function StaffPage() {
                           viewport={{ once: true }}
                           transition={{ delay: mIdx * 0.05 }}
                           whileHover={{ y: -4, scale: 1.01 }}
-                          className="flex items-center gap-5 p-4 rounded-xl bg-white/5 border border-white/5 hover:border-white/10 transition-all group overflow-hidden relative shadow-xl h-24"
+                          className="flex items-center gap-5 p-3 rounded-xl bg-white/5 border border-white/5 hover:border-white/10 transition-all group overflow-hidden relative shadow-xl h-24"
                         >
                           <div className={cn(
                             "relative shrink-0 rounded-lg overflow-hidden bg-black/40 border border-white/5 transition-all duration-300",
@@ -227,10 +227,10 @@ export default function StaffPage() {
                             />
                           </div>
                           <div className="flex flex-col gap-0.5 min-w-0">
-                            <span className="text-xl font-black tracking-tight truncate text-white/80">
+                            <span className="text-lg font-black tracking-tight truncate text-white/80">
                               {member.name}
                             </span>
-                            <span className="text-[10px] uppercase font-black tracking-[0.2em] text-white/20">
+                            <span className="text-[9px] uppercase font-black tracking-[0.2em] text-white/20">
                               {member.role}
                             </span>
                           </div>
