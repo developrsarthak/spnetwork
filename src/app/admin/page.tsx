@@ -19,6 +19,7 @@ import { useToast } from "@/hooks/use-toast";
 import Link from 'next/link';
 import { motion, AnimatePresence } from "framer-motion";
 import Image from 'next/image';
+import { cn } from "@/lib/utils";
 
 const ADMIN_EMAIL = "rg6636016@gmail.com";
 const IMGBB_API_KEY = "50743b396927b48d764ee35ba09d22a9";
