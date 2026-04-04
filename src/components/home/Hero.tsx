@@ -11,6 +11,7 @@ import { motion, useScroll, useTransform, AnimatePresence, useMotionValue, useSp
 export function Hero() {
   const { toast } = useToast()
   const [ip] = useState("SPNETWORK.FUN")
+  const discordUrl = "https://discord.gg/29k8YpmRuY"
   const { scrollY } = useScroll()
   const y1 = useTransform(scrollY, [0, 500], [0, 150])
   const opacity = useTransform(scrollY, [0, 300], [1, 0])
@@ -25,7 +26,7 @@ export function Hero() {
 
   const [textIndex, setTextIndex] = useState(0)
   const playerTexts = ["986 PLAYERS ONLINE", "JOIN THE ADVENTURE", "VERSION 1.20.x"]
-  const discordTexts = ["3,535 USERS ONLINE", "JOIN OUR COMMUNITY", "DISCORD.GG/SPNETWORK"]
+  const discordTexts = ["3,535 USERS ONLINE", "JOIN OUR COMMUNITY", "DISCORD.GG/29k8YpmRuY"]
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -155,23 +156,25 @@ export function Hero() {
             transition={{ duration: 0.8, delay: 0.2 }}
             className="flex items-center gap-4"
           >
-            <motion.button 
-              whileHover={{ scale: 1.15, rotate: -5 }}
-              whileTap={{ scale: 0.9, rotate: 5 }}
-              animate={{ boxShadow: ["0 0 20px rgba(127,255,0,0.2)", "0 0 50px rgba(127,255,0,0.6)", "0 0 20px rgba(127,255,0,0.2)"] }}
-              transition={{ duration: 2, repeat: Infinity }}
-              className="size-12 md:size-14 rounded-full bg-primary flex items-center justify-center shadow-[0_0_20px_rgba(127,255,0,0.4)] group relative overflow-hidden"
-            >
-              <MessageCircle className="size-6 text-black fill-black relative z-10" />
-              <motion.div 
-                className="absolute inset-0 bg-white/20"
-                initial={{ x: "-100%" }}
-                whileHover={{ x: "100%" }}
-                transition={{ duration: 0.5 }}
-              />
-            </motion.button>
+            <a href={discordUrl} target="_blank" rel="noopener noreferrer">
+              <motion.button 
+                whileHover={{ scale: 1.15, rotate: -5 }}
+                whileTap={{ scale: 0.9, rotate: 5 }}
+                animate={{ boxShadow: ["0 0 20px rgba(127,255,0,0.2)", "0 0 50px rgba(127,255,0,0.6)", "0 0 20px rgba(127,255,0,0.2)"] }}
+                transition={{ duration: 2, repeat: Infinity }}
+                className="size-12 md:size-14 rounded-full bg-primary flex items-center justify-center shadow-[0_0_20px_rgba(127,255,0,0.4)] group relative overflow-hidden"
+              >
+                <MessageCircle className="size-6 text-black fill-black relative z-10" />
+                <motion.div 
+                  className="absolute inset-0 bg-white/20"
+                  initial={{ x: "-100%" }}
+                  whileHover={{ x: "100%" }}
+                  transition={{ duration: 0.5 }}
+                />
+              </motion.button>
+            </a>
 
-            <div className="flex flex-col text-left h-12 justify-center">
+            <div className="flex flex-col text-left h-12 justify-center cursor-pointer" onClick={() => window.open(discordUrl, '_blank')}>
               <div className="overflow-hidden h-4">
                 <AnimatePresence mode="wait">
                   <motion.div
@@ -187,7 +190,7 @@ export function Hero() {
                 </AnimatePresence>
               </div>
               <div className="text-sm md:text-lg font-black text-white tracking-widest uppercase mt-1">
-                DISCORD.GG/SPNETWORK
+                DISCORD.GG/29k8YpmRuY
               </div>
             </div>
           </motion.div>
