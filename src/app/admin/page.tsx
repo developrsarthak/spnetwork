@@ -218,8 +218,8 @@ export default function AdminPage() {
                               options: [
                                 { label: 'Face (Avatar)', value: 'avatar' },
                                 { label: '3D Head', value: 'head' },
-                                { label: '3D Body', value: 'body' },
-                                { label: 'Full Front', value: 'player' }
+                                { label: '3D Body (Bust)', value: 'body' },
+                                { label: 'Full Front (Bust)', value: 'player' }
                               ]
                             },
                             { name: 'avatarUrl', type: 'image', label: 'Custom Image URL' },
