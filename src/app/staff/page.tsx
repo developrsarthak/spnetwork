@@ -1,9 +1,16 @@
 import { Navbar } from "@/components/layout/Navbar"
 import { Footer } from "@/components/layout/Footer"
 import Image from "next/image"
-import { ShieldCheck, Star, Heart, Sword } from "lucide-react"
+import { ShieldCheck, Star, Heart, Sword, Crown } from "lucide-react"
 
 const STAFF_GROUPS = [
+  {
+    role: "Founders",
+    icon: <Crown className="size-5 text-accent" />,
+    members: [
+      { name: "RishavTheOG", avatar: "https://picsum.photos/seed/founder1/200/200" }
+    ]
+  },
   {
     role: "Management",
     icon: <ShieldCheck className="size-5 text-primary" />,
@@ -68,7 +75,7 @@ export default function StaffPage() {
                   <div className="h-px flex-1 bg-white/5" />
                 </div>
                 
-                <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-8">
+                <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-8 justify-center">
                   {group.members.map((member, mIdx) => (
                     <div key={mIdx} className="group flex flex-col items-center">
                       <div className="relative size-32 md:size-40 mb-4 p-1 rounded-2xl border-2 border-transparent group-hover:border-primary transition-all duration-300">
