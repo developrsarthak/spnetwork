@@ -1,3 +1,4 @@
+
 "use client"
 
 import Link from "next/link"
@@ -6,6 +7,7 @@ import { cn } from "@/lib/utils"
 import { Home, Scale, CheckSquare, Map, ShoppingBag, ShieldCheck, FileText, LogIn, UserPlus, LogOut, ShieldAlert } from "lucide-react"
 import { useUser, useAuth } from "@/firebase"
 import { signOut } from "firebase/auth"
+import { motion } from "framer-motion"
 
 const NAV_LINKS = [
   { name: "Home", href: "/", icon: <Home className="size-4" /> },
@@ -25,65 +27,80 @@ export function Navbar() {
   const auth = useAuth();
 
   return (
-    <>
-      {/* Top Navigation */}
-      <nav className="fixed top-0 z-50 w-full bg-black/40 backdrop-blur-sm border-b border-white/5">
-        <div className="container mx-auto px-4 h-14 flex items-center justify-center">
-          <div className="flex items-center gap-6 overflow-x-auto no-scrollbar">
-            {NAV_LINKS.map((link) => (
-              <Link
-                key={link.name}
-                href={link.href}
-                className={cn(
-                  "flex items-center gap-2 px-1 py-4 text-[10px] md:text-xs font-bold uppercase tracking-widest transition-colors border-b-2 border-transparent hover:text-primary whitespace-nowrap",
-                  pathname === link.href ? "text-white border-primary" : "text-white/60"
-                )}
-              >
-                {link.icon}
-                {link.name}
-              </Link>
-            ))}
-            
-            {/* Conditional Admin Link */}
-            {user?.email === ADMIN_EMAIL && (
-              <Link
-                href="/admin"
-                className={cn(
-                  "flex items-center gap-2 px-1 py-4 text-[10px] md:text-xs font-bold uppercase tracking-widest transition-colors border-b-2 border-transparent hover:text-red-500 whitespace-nowrap",
-                  pathname === "/admin" ? "text-red-500 border-red-500" : "text-red-500/60"
-                )}
-              >
-                <ShieldAlert className="size-4" />
-                Manage
-              </Link>
-            )}
-          </div>
+    <nav className="fixed top-0 z-50 w-full bg-black/60 backdrop-blur-md border-b border-white/5">
+      <div className="container mx-auto px-4 h-16 flex items-center justify-between">
+        {/* Left/Center Navigation Links */}
+        <div className="flex items-center gap-6 overflow-x-auto no-scrollbar">
+          {NAV_LINKS.map((link) => (
+            <Link
+              key={link.name}
+              href={link.href}
+              className={cn(
+                "flex items-center gap-2 px-1 py-5 text-[10px] md:text-xs font-bold uppercase tracking-widest transition-all border-b-2 border-transparent hover:text-primary whitespace-nowrap",
+                pathname === link.href ? "text-white border-primary" : "text-white/60"
+              )}
+            >
+              {link.icon}
+              {link.name}
+            </Link>
+          ))}
+          
+          {/* Conditional Admin Link */}
+          {user?.email === ADMIN_EMAIL && (
+            <Link
+              href="/admin"
+              className={cn(
+                "flex items-center gap-2 px-1 py-5 text-[10px] md:text-xs font-bold uppercase tracking-widest transition-all border-b-2 border-transparent hover:text-red-500 whitespace-nowrap",
+                pathname === "/admin" ? "text-red-500 border-red-500" : "text-red-500/60"
+              )}
+            >
+              <ShieldAlert className="size-4" />
+              Manage
+            </Link>
+          )}
         </div>
-      </nav>
 
-      {/* Auth Sidebar */}
-      <div className="fixed left-4 top-1/2 -translate-y-1/2 z-50 flex flex-col gap-2">
-        {!user ? (
-          <>
-            <Link href="/auth/login">
-              <div title="Login" className="size-10 rounded-lg bg-black/60 border border-white/10 flex items-center justify-center hover:bg-primary/20 hover:border-primary/50 transition-all text-white/80 hover:text-white shadow-xl">
-                <LogIn className="size-5" />
-              </div>
-            </Link>
-            <Link href="/auth/register">
-              <div title="Register" className="size-10 rounded-lg bg-black/60 border border-white/10 flex items-center justify-center hover:bg-primary/20 hover:border-primary/50 transition-all text-white/80 hover:text-white shadow-xl">
-                <UserPlus className="size-5" />
-              </div>
-            </Link>
-          </>
-        ) : (
-          <button onClick={() => signOut(auth)} title="Sign Out">
-            <div className="size-10 rounded-lg bg-black/60 border border-white/10 flex items-center justify-center hover:bg-red-500/20 hover:border-red-500/50 transition-all text-white/80 hover:text-white shadow-xl">
-              <LogOut className="size-5" />
+        {/* Right Auth Section */}
+        <div className="flex items-center gap-3 ml-4">
+          {!user ? (
+            <>
+              <Link href="/auth/login">
+                <motion.div 
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                  className="flex items-center gap-2 px-4 py-2 rounded-xl bg-white/5 border border-white/10 text-[10px] md:text-xs font-bold uppercase tracking-widest hover:bg-primary hover:text-black transition-all"
+                >
+                  <LogIn className="size-4" />
+                  Login
+                </motion.div>
+              </Link>
+              <Link href="/auth/register">
+                <motion.div 
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                  className="flex items-center gap-2 px-4 py-2 rounded-xl bg-primary text-black text-[10px] md:text-xs font-bold uppercase tracking-widest transition-all"
+                >
+                  <UserPlus className="size-4" />
+                  Join
+                </motion.div>
+              </Link>
+            </>
+          ) : (
+            <div className="flex items-center gap-4">
+              <span className="hidden md:block text-[10px] font-bold text-white/40 uppercase tracking-widest">{user.email}</span>
+              <motion.button 
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
+                onClick={() => signOut(auth)} 
+                className="flex items-center gap-2 px-4 py-2 rounded-xl bg-red-500/10 border border-red-500/30 text-red-500 text-[10px] md:text-xs font-bold uppercase tracking-widest hover:bg-red-500 hover:text-white transition-all"
+              >
+                <LogOut className="size-4" />
+                Logout
+              </motion.button>
             </div>
-          </button>
-        )}
+          )}
+        </div>
       </div>
-    </>
+    </nav>
   )
 }

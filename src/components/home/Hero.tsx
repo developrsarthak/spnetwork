@@ -41,7 +41,7 @@ export function Hero() {
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_0%,rgba(0,0,0,0.9)_100%)]" />
       </motion.div>
 
-      <div className="container relative z-10 mx-auto px-4 flex flex-col items-center">
+      <div className="container relative z-10 mx-auto px-4 lg:px-12 flex flex-col items-center">
         <div className="w-full flex flex-col lg:flex-row items-center justify-between gap-16 lg:gap-8 mb-20">
           
           {/* Left Side: Player Count */}
@@ -49,30 +49,32 @@ export function Hero() {
             initial={{ opacity: 0, x: -50 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.8, delay: 0.2 }}
-            className="flex items-center gap-6 order-2 lg:order-1"
+            className="flex items-center gap-8 order-2 lg:order-1"
           >
-            <div className="text-right">
+            <div className="flex flex-col text-left">
               <motion.div 
-                animate={{ opacity: [0.7, 1, 0.7] }}
+                animate={{ opacity: [0.8, 1, 0.8] }}
                 transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
-                className="text-primary font-black text-2xl md:text-3xl leading-none tracking-tighter uppercase"
+                className="text-5xl md:text-7xl font-black leading-none tracking-tighter text-primary uppercase"
               >
-                986 ONLINE
+                986
               </motion.div>
-              <div className="text-white/40 text-[10px] md:text-xs font-black uppercase tracking-widest mt-1">MINECRAFT SERVER</div>
+              <div className="text-3xl md:text-4xl font-black leading-none tracking-tighter text-white uppercase -mt-1">
+                ONLINE
+              </div>
+              <div className="text-[10px] md:text-xs font-black uppercase tracking-[0.2em] text-white/30 mt-3">
+                MINECRAFT SERVER
+              </div>
             </div>
+            
             <motion.button 
               onClick={copyIp}
-              whileHover={{ scale: 1.1, rotate: 5 }}
-              whileTap={{ scale: 0.9 }}
-              className="relative size-16 md:size-20 rounded-2xl bg-primary/10 border-2 border-primary/30 flex items-center justify-center transition-all duration-300 shadow-[0_0_30px_rgba(127,255,0,0.2)] group"
+              whileHover={{ scale: 1.05, rotate: 2 }}
+              whileTap={{ scale: 0.95 }}
+              className="relative size-24 md:size-32 rounded-[2.5rem] bg-primary/10 border-2 border-primary/40 flex items-center justify-center transition-all duration-300 shadow-[0_0_50px_rgba(127,255,0,0.2)] group overflow-hidden"
             >
-              <motion.div 
-                animate={{ scale: [1, 1.2, 1], opacity: [0.3, 0.1, 0.3] }}
-                transition={{ duration: 1.5, repeat: Infinity }}
-                className="absolute inset-0 rounded-2xl bg-primary"
-              />
-              <Play className="relative size-7 md:size-8 text-white fill-white ml-1 group-hover:text-black group-hover:fill-black transition-colors" />
+              <div className="absolute inset-0 bg-gradient-to-br from-primary/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+              <Play className="relative size-10 md:size-14 text-white fill-white ml-2 drop-shadow-[0_0_15px_rgba(255,255,255,0.5)]" />
             </motion.button>
           </motion.div>
 
@@ -89,12 +91,12 @@ export function Hero() {
               className="relative"
             >
               <div className="absolute inset-0 bg-primary/20 blur-[100px] rounded-full scale-150 animate-pulse" />
-              <div className="relative w-[300px] h-[100px] sm:w-[400px] sm:h-[130px] md:w-[500px] md:h-[160px] lg:w-[650px] lg:h-[210px] mx-auto">
+              <div className="relative w-[280px] h-[90px] sm:w-[350px] sm:h-[110px] md:w-[450px] md:h-[140px] lg:w-[600px] lg:h-[190px] mx-auto">
                 <Image 
                   src={logoImg}
                   alt="SPNETWORK"
                   fill
-                  className="object-contain drop-shadow-[0_12px_20px_rgba(0,0,0,0.5)]"
+                  className="object-contain drop-shadow-[0_12px_30px_rgba(0,0,0,0.8)]"
                   priority
                 />
               </div>
@@ -102,7 +104,7 @@ export function Hero() {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ delay: 0.8 }}
-                className="mt-4 text-accent font-black uppercase tracking-[0.4em] text-xs md:text-sm"
+                className="mt-4 text-accent font-black uppercase tracking-[0.5em] text-[10px] md:text-sm"
               >
                 THE ULTIMATE COMPETITION
               </motion.div>
@@ -114,29 +116,31 @@ export function Hero() {
             initial={{ opacity: 0, x: 50 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.8, delay: 0.2 }}
-            className="flex items-center gap-6 flex-row-reverse lg:flex-row order-3"
+            className="flex items-center gap-8 flex-row-reverse lg:flex-row order-3"
           >
             <motion.button 
-              whileHover={{ scale: 1.1, rotate: -5 }}
-              whileTap={{ scale: 0.9 }}
-              className="relative size-16 md:size-20 rounded-2xl bg-accent/10 border-2 border-accent/30 flex items-center justify-center transition-all duration-300 shadow-[0_0_30px_rgba(255,215,0,0.2)] group"
+              whileHover={{ scale: 1.05, rotate: -2 }}
+              whileTap={{ scale: 0.95 }}
+              className="relative size-24 md:size-32 rounded-[2.5rem] bg-accent/10 border-2 border-accent/40 flex items-center justify-center transition-all duration-300 shadow-[0_0_50px_rgba(255,215,0,0.2)] group overflow-hidden"
             >
-              <motion.div 
-                animate={{ scale: [1, 1.2, 1], opacity: [0.3, 0.1, 0.3] }}
-                transition={{ duration: 1.8, repeat: Infinity }}
-                className="absolute inset-0 rounded-2xl bg-accent"
-              />
-              <MessageCircle className="relative size-7 md:size-8 text-white fill-white group-hover:text-black group-hover:fill-black transition-colors" />
+              <div className="absolute inset-0 bg-gradient-to-br from-accent/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+              <MessageCircle className="relative size-10 md:size-14 text-white fill-white drop-shadow-[0_0_15px_rgba(255,215,0,0.5)]" />
             </motion.button>
-            <div className="text-left">
+
+            <div className="flex flex-col text-right lg:text-left">
               <motion.div 
-                animate={{ opacity: [0.7, 1, 0.7] }}
+                animate={{ opacity: [0.8, 1, 0.8] }}
                 transition={{ duration: 2.2, repeat: Infinity, ease: "easeInOut" }}
-                className="text-accent font-black text-2xl md:text-3xl leading-none tracking-tighter uppercase"
+                className="text-5xl md:text-7xl font-black leading-none tracking-tighter text-accent uppercase"
               >
-                3,535 ONLINE
+                3,535
               </motion.div>
-              <div className="text-white/40 text-[10px] md:text-xs font-black uppercase tracking-widest mt-1">DISCORD COMMUNITY</div>
+              <div className="text-3xl md:text-4xl font-black leading-none tracking-tighter text-white uppercase -mt-1">
+                ONLINE
+              </div>
+              <div className="text-[10px] md:text-xs font-black uppercase tracking-[0.2em] text-white/30 mt-3">
+                DISCORD COMMUNITY
+              </div>
             </div>
           </motion.div>
 
@@ -148,12 +152,12 @@ export function Hero() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 1, duration: 0.5 }}
           onClick={copyIp}
-          className="group relative cursor-pointer px-12 py-5 rounded-2xl bg-white/5 border border-white/10 hover:border-primary/50 transition-all duration-300"
+          className="group relative cursor-pointer px-16 py-6 rounded-3xl bg-white/5 border border-white/10 hover:border-primary/50 transition-all duration-500 overflow-hidden"
         >
-          <div className="absolute inset-0 bg-primary/5 opacity-0 group-hover:opacity-100 transition-opacity rounded-2xl" />
+          <div className="absolute inset-0 bg-primary/5 opacity-0 group-hover:opacity-100 transition-opacity" />
           <div className="relative flex flex-col items-center">
-            <span className="text-white/40 text-[10px] font-black uppercase tracking-[0.3em] mb-1">Click to copy server IP</span>
-            <span className="text-2xl md:text-3xl font-black text-white group-hover:text-primary transition-colors tracking-widest">{ip}</span>
+            <span className="text-white/20 text-[10px] font-black uppercase tracking-[0.4em] mb-2 group-hover:text-primary/60 transition-colors">Click to copy server IP</span>
+            <span className="text-3xl md:text-4xl font-black text-white group-hover:text-primary transition-colors tracking-[0.15em]">{ip}</span>
           </div>
         </motion.div>
       </div>
@@ -165,7 +169,7 @@ export function Hero() {
         transition={{ duration: 2, repeat: Infinity }}
         className="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2"
       >
-        <span className="text-[10px] font-black uppercase tracking-widest text-white/20">Explore</span>
+        <span className="text-[10px] font-black uppercase tracking-widest text-white/20">Scroll to Explore</span>
         <ChevronDown className="size-5 text-white/20" />
       </motion.div>
     </section>
