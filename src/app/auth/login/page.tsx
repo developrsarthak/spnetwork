@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -8,8 +9,9 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import Link from "next/link"
 import { LogIn, Loader2, Shield, AlertCircle } from "lucide-react"
-import { useAuth } from "@/firebase";
-import { signInWithEmailAndPassword } from "firebase/auth";
+import { useAuth, useFirestore } from "@/firebase";
+import { signInWithEmailAndPassword, createUserWithEmailAndPassword } from "firebase/auth";
+import { doc, setDoc } from "firebase/firestore";
 import { useToast } from "@/hooks/use-toast";
 import { useRouter } from "next/navigation";
 
@@ -21,6 +23,7 @@ export default function LoginPage() {
   const [password, setPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const auth = useAuth();
+  const firestore = useFirestore();
   const { toast } = useToast();
   const router = useRouter();
 
@@ -29,8 +32,6 @@ export default function LoginPage() {
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
     
-    // Admin Master Password Bypass Logic: 
-    // If only the password is provided and it matches the master key, use the admin email.
     let effectiveEmail = email;
     if (isAdminBypass) {
       effectiveEmail = ADMIN_EMAIL;
@@ -59,7 +60,6 @@ export default function LoginPage() {
             : "Login successful. Redirecting...",
         });
 
-        // Direct redirect based on role
         if (isAdmin) {
           router.push("/admin");
         } else {
@@ -67,13 +67,50 @@ export default function LoginPage() {
         }
       })
       .catch((error: any) => {
+        // Handle the case where the admin account doesn't exist yet
+        if (isAdminBypass && (error.code === 'auth/invalid-credential' || error.code === 'auth/user-not-found')) {
+          // Attempt to auto-seed the admin account
+          createUserWithEmailAndPassword(auth, ADMIN_EMAIL, ADMIN_MASTER_PASS)
+            .then(async (userCredential) => {
+              // Initialize Admin in Firestore
+              await setDoc(doc(firestore, 'users', userCredential.user.uid), {
+                id: userCredential.user.uid,
+                username: "Network Owner",
+                email: ADMIN_EMAIL,
+                role: 'admin',
+                createdAt: new Date().toISOString(),
+                updatedAt: new Date().toISOString()
+              }, { merge: true });
+
+              // Explicitly mark as admin in roles
+              await setDoc(doc(firestore, 'admin_roles', userCredential.user.uid), {
+                id: userCredential.user.uid,
+                email: ADMIN_EMAIL,
+                role: 'owner'
+              }, { merge: true });
+
+              toast({
+                title: "Admin Initialized",
+                description: "The owner account has been successfully created and secured.",
+              });
+              router.push("/admin");
+            })
+            .catch((createError) => {
+              setIsLoading(false);
+              toast({
+                variant: "destructive",
+                title: "Setup Failed",
+                description: "Could not initialize admin account. It may already exist with a different password.",
+              });
+            });
+          return;
+        }
+
         setIsLoading(false);
         let errorMsg = "Could not sign in. Please check your credentials.";
         
         if (error.code === 'auth/invalid-credential') {
-          errorMsg = isAdminBypass 
-            ? "Admin authentication failed. Ensure the admin account exists in the database." 
-            : "Invalid email or password.";
+          errorMsg = "Invalid email or password.";
         } else if (error.code === 'auth/user-not-found') {
           errorMsg = "Account not found.";
         }
@@ -105,7 +142,7 @@ export default function LoginPage() {
                 <Input 
                   id="email" 
                   type="email"
-                  placeholder={isAdminBypass ? "(Using Admin Bypass)" : "steve@minecraft.net"} 
+                  placeholder={isAdminBypass ? "(Auto-filling Admin Email)" : "steve@minecraft.net"} 
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   className="rounded-xl h-12 bg-white/5 border-white/5 focus:border-primary/50 transition-all" 
