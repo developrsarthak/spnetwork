@@ -8,7 +8,7 @@ import { PlaceHolderImages } from "@/lib/placeholder-images"
 
 export function Hero() {
   const { toast } = useToast()
-  const [ip] = useState("APPLEMC.FUN")
+  const [ip] = useState("SPNETWORK.FUN")
   const heroBg = PlaceHolderImages.find(img => img.id === "hero-bg")?.imageUrl || "https://picsum.photos/seed/mc-dark-bg/1920/1080"
 
   const copyIp = () => {
@@ -57,13 +57,12 @@ export function Hero() {
             <div className="absolute inset-0 bg-primary/20 blur-[80px] rounded-full scale-150 animate-pulse" />
             <div className="relative flex flex-col items-center">
               <div className="relative">
-                <div className="text-[100px] md:text-[140px] font-black leading-none text-primary drop-shadow-[0_12px_0_rgb(153,0,0)] tracking-tighter select-none">
-                  MC
+                <div className="text-[60px] md:text-[90px] lg:text-[110px] font-black leading-none text-primary drop-shadow-[0_12px_0_rgb(153,0,0)] tracking-tighter select-none uppercase">
+                  SPNETWORK
                 </div>
-                {/* The "Apple" icon above the text */}
+                {/* The decorative icon above the text */}
                 <div className="absolute -top-12 md:-top-16 left-1/2 -translate-x-1/2">
                    <div className="size-14 md:size-18 bg-primary rounded-[1.5rem] border-4 border-black/20 flex items-center justify-center shadow-2xl transform rotate-12 group-hover:rotate-0 transition-transform duration-300">
-                      <div className="size-3 md:size-4 bg-green-500 rounded-full absolute -top-1" />
                       <div className="size-2 bg-white/20 rounded-full absolute top-2 right-2" />
                    </div>
                 </div>
@@ -81,7 +80,7 @@ export function Hero() {
             </button>
             <div className="text-left">
               <div className="text-primary font-black text-base md:text-lg leading-none tracking-tighter uppercase">3535 USERS ONLINE</div>
-              <div className="text-white/60 text-[10px] md:text-xs font-black uppercase tracking-tighter mt-1">DISCORD.GG/APPLEMC</div>
+              <div className="text-white/60 text-[10px] md:text-xs font-black uppercase tracking-tighter mt-1">DISCORD.GG/SPNETWORK</div>
             </div>
           </div>
 
