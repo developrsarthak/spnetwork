@@ -59,8 +59,12 @@ export default function StaffPage() {
   ];
 
   const getAvatarUrl = (member: any) => {
-    if (member.avatarUrl && member.avatarUrl.length > 5) return member.avatarUrl;
-    const ign = member.name || 'Steve';
+    // Priority 1: Admin uploaded a custom avatar URL
+    if (member.avatarUrl && member.avatarUrl.trim().length > 5) {
+      return member.avatarUrl.trim();
+    }
+    // Priority 2: Fallback to Minecraft Skin Rendering
+    const ign = (member.name || 'Steve').trim();
     const type = member.viewType || 'head';
     return `https://mc-heads.net/${type}/${ign}/400`;
   };
@@ -68,7 +72,6 @@ export default function StaffPage() {
   const isMemberInGroup = (memberRole: string, groupRole: string) => {
     const m = (memberRole || "").toLowerCase().trim();
     const g = (groupRole || "").toLowerCase().trim();
-    // Handle both singular (Helper) and plural (Helpers) rank naming
     return m === g || m === g.replace(/s$/, '') || (g.replace(/s$/, '') === m) || (g === 'managers' && m === 'management');
   };
 
@@ -102,7 +105,7 @@ export default function StaffPage() {
                 if (members.length === 0) return null;
 
                 return (
-                  <div key={idx} className="space-y-6">
+                  <div key={group.role} className="space-y-6">
                     <motion.div 
                       initial={{ opacity: 0, x: -20 }}
                       whileInView={{ opacity: 1, x: 0 }}
@@ -132,7 +135,6 @@ export default function StaffPage() {
                             >
                               <div className="absolute inset-0 bg-gradient-to-r from-transparent to-white/[0.01] opacity-0 group-hover:opacity-100 transition-opacity" />
                               
-                              {/* Compact Avatar Section - Dynamic aspect ratio based on skin view */}
                               <div className={cn(
                                 "relative shrink-0 rounded-lg overflow-hidden bg-black/40 border border-white/5 transition-all duration-300",
                                 isFullSkin ? "w-16 md:w-20 aspect-[1/2]" : "size-16 md:size-20"
@@ -147,7 +149,6 @@ export default function StaffPage() {
                                 />
                               </div>
 
-                              {/* Compact Info Section */}
                               <div className="flex flex-col gap-0.5 min-w-0">
                                 <span className={cn("text-lg font-black tracking-tight truncate transition-colors", group.color)}>
                                   {member.name}

@@ -211,7 +211,7 @@ export default function AdminPage() {
                                 { label: 'Full Front', value: 'player' }
                               ]
                             },
-                            { name: 'avatarUrl', type: 'image', label: 'Custom URL (Optional)' },
+                            { name: 'avatarUrl', type: 'image', label: 'Custom Upload (Optional)' },
                             { name: 'order', type: 'number', label: 'Priority' }
                           ]} 
                         />
@@ -356,7 +356,6 @@ function AdminItemRow({ item, collectionName, fields }: any) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
 
-  // Keep internal data state in sync with external updates if not currently editing
   useEffect(() => {
     if (!isEditing) {
       setData({
@@ -413,8 +412,10 @@ function AdminItemRow({ item, collectionName, fields }: any) {
 
   const getPreview = () => {
     if (collectionName === 'staff_members') {
-      if (data.avatarUrl && data.avatarUrl.length > 5) return data.avatarUrl;
-      const ign = data.name || 'Steve';
+      // Use custom upload if available
+      if (data.avatarUrl && data.avatarUrl.trim().length > 5) return data.avatarUrl.trim();
+      // Otherwise render Minecraft Skin
+      const ign = (data.name || 'Steve').trim();
       const type = data.viewType || 'head';
       return `https://mc-heads.net/${type}/${ign}/200`;
     }
