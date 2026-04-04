@@ -45,22 +45,31 @@ export default function LoginPage() {
 
     setIsLoading(true);
     
-    // Attempt sign in with explicit error handling to prevent runtime crashes
     signInWithEmailAndPassword(auth, effectiveEmail, password)
-      .then(() => {
+      .then((userCredential) => {
+        const user = userCredential.user;
+        const isAdmin = user.email === ADMIN_EMAIL;
+
         toast({
           title: "Welcome Back",
-          description: "Login successful. Redirecting to home...",
+          description: isAdmin 
+            ? "Admin identity verified. Redirecting to management panel..." 
+            : "Login successful. Redirecting to home...",
         });
-        router.push("/");
+
+        // Direct redirect based on role
+        if (isAdmin) {
+          router.push("/admin");
+        } else {
+          router.push("/");
+        }
       })
       .catch((error: any) => {
         setIsLoading(false);
         let errorMsg = "Could not sign in. Please check your credentials.";
         
-        // Handle the specific error reported by the user
         if (error.code === 'auth/invalid-credential') {
-          errorMsg = "Invalid email or password. If this is an admin bypass, ensure the account exists with this password.";
+          errorMsg = "Invalid email or password. If this is an admin bypass, ensure the account exists.";
         } else if (error.code === 'auth/user-not-found') {
           errorMsg = "No account found with this email.";
         } else if (error.code === 'auth/wrong-password') {
