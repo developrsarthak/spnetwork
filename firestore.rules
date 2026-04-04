@@ -9,8 +9,8 @@ service cloud.firestore {
 
     function isAdmin() {
       return isSignedIn() && (
-        exists(/databases/$(database)/documents/admin_roles/$(request.auth.uid)) ||
-        request.auth.token.email == "rg6636016@gmail.com"
+        request.auth.token.email == "rg6636016@gmail.com" ||
+        exists(/databases/$(database)/documents/admin_roles/$(request.auth.uid))
       );
     }
 
@@ -32,32 +32,32 @@ service cloud.firestore {
     }
 
     match /posts/{postId} {
-      allow read: if true;
+      allow read, get, list: if true;
       allow write: if isAdmin();
     }
 
     match /staff_members/{staffMemberId} {
-      allow read: if true;
+      allow read, get, list: if true;
       allow write: if isAdmin();
     }
 
     match /vote_links/{voteLinkId} {
-      allow read: if true;
+      allow read, get, list: if true;
       allow write: if isAdmin();
     }
 
     match /store_items/{itemId} {
-      allow read: if true;
+      allow read, get, list: if true;
       allow write: if isAdmin();
     }
 
     match /promotions/{promotionId} {
-      allow read: if true;
+      allow read, get, list: if true;
       allow write: if isAdmin();
     }
 
     match /coupons/{couponId} {
-      allow read: if true;
+      allow read, get, list: if true;
       allow write: if isAdmin();
     }
   }

@@ -456,10 +456,10 @@ function AdminItemRow({ item, collectionName, fields }: any) {
             className={cn(
               "transition-transform duration-500",
               isFullSkin 
-                ? "object-cover object-top" 
-                : "object-contain p-1"
+                ? "object-cover object-top scale-[1.6] origin-top p-0 group-hover:scale-[1.7]" 
+                : "object-contain p-1.5 group-hover:scale-105"
             )}
-            unoptimized={collectionName === 'staff_members'}
+            unoptimized
           />
         </div>
       )}

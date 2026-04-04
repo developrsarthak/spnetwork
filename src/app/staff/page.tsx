@@ -157,7 +157,7 @@ export default function StaffPage() {
                                   className={cn(
                                     "transition-transform duration-500",
                                     isFullSkin 
-                                      ? "object-cover object-top p-0 group-hover:scale-110" 
+                                      ? "object-cover object-top scale-[1.6] origin-top p-0 group-hover:scale-[1.7]" 
                                       : "object-contain p-1.5 group-hover:scale-105"
                                   )} 
                                   data-ai-hint="minecraft skin"
@@ -220,7 +220,7 @@ export default function StaffPage() {
                               className={cn(
                                 "transition-transform duration-500",
                                 isFullSkin 
-                                  ? "object-cover object-top p-0 group-hover:scale-110" 
+                                  ? "object-cover object-top scale-[1.6] origin-top p-0 group-hover:scale-[1.7]" 
                                   : "object-contain p-1.5 group-hover:scale-105"
                               )} 
                               unoptimized 
