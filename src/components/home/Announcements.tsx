@@ -97,7 +97,7 @@ export function Announcements() {
 
               <motion.div 
                 whileHover={{ scale: 1.01 }}
-                transition={{ type: "spring", stiffness: 300, stiffness: 300, damping: 20 }}
+                transition={{ type: "spring", stiffness: 300, damping: 20 }}
                 className="relative aspect-video rounded-xl overflow-hidden mb-6 shadow-[0_20px_50px_rgba(0,0,0,0.5)] group cursor-pointer"
               >
                 <Image 
