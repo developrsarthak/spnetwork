@@ -72,7 +72,7 @@ export function Hero() {
     mouseY.set(0)
   }
 
-  const heroBg = PlaceHolderImages.find(img => img.id === "hero-bg")?.imageUrl || "https://i.ibb.co/vxM6cdCT/bg.png"
+  const heroBg = "https://i.ibb.co/vxM6cdCT/bg.png"
   const logoImg = "https://i.ibb.co/Q7gsbjWp/logo.png"
 
   const copyIp = () => {
@@ -87,7 +87,7 @@ export function Hero() {
     <section 
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      className="relative min-h-[85vh] flex flex-col items-center justify-center pt-28 md:pt-36 pb-20 overflow-hidden"
+      className="relative min-h-[75vh] md:min-h-[85vh] flex flex-col items-center justify-center pt-28 md:pt-36 pb-10 overflow-hidden"
     >
       <AnimatePresence>
         {isAdmin && (
