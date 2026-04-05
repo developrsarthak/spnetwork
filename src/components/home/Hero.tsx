@@ -30,7 +30,7 @@ export function Hero() {
   const [ip] = useState("SPNETWORK.IN")
   const discordUrl = "https://discord.gg/29k8YpmRuY"
   const { scrollY } = useScroll()
-  const y1 = useTransform(scrollY, [0, 500], [0, 150])
+  const y1 = useTransform(scrollY, [0, 500], [0, 100])
 
   const adminRef = useMemoFirebase(() => {
     if (!user || !firestore) return null;
@@ -86,7 +86,7 @@ export function Hero() {
     <section 
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      className="relative min-h-[30vh] md:min-h-[35vh] flex flex-col items-center justify-center pt-24 md:pt-28 pb-0 overflow-hidden"
+      className="relative min-h-[25vh] md:min-h-[30vh] flex flex-col items-center justify-center pt-16 md:pt-20 pb-0 overflow-hidden"
     >
       <AnimatePresence>
         {isAdmin && (
@@ -110,11 +110,11 @@ export function Hero() {
           src={heroBg}
           alt="Hero Background"
           fill
-          className="object-cover opacity-30 scale-110"
+          className="object-cover opacity-40 scale-110"
           priority
           unoptimized
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-transparent to-black/60" />
+        <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-transparent to-black/40" />
       </motion.div>
 
       <div className="container relative z-10 mx-auto px-4 flex flex-col items-center max-w-7xl">
