@@ -29,8 +29,7 @@ export default function AdminPage() {
   const { toast } = useToast();
 
   const adminRoleRef = useMemoFirebase(() => {
-    if (isUserLoading) return null;
-    if (!user || !firestore) return null;
+    if (isUserLoading || !user || !firestore) return null;
     return doc(firestore, 'admin_roles', user.uid);
   }, [user, firestore, isUserLoading]);
   
@@ -38,38 +37,32 @@ export default function AdminPage() {
   const hasAccess = user?.email === ADMIN_EMAIL || !!adminRole;
 
   const staffQuery = useMemoFirebase(() => {
-    if (isUserLoading) return null;
-    if (!user || !hasAccess || !firestore) return null;
+    if (isUserLoading || !user || !hasAccess || !firestore) return null;
     return query(collection(firestore, 'staff_members'), orderBy('order', 'asc'));
   }, [firestore, user, hasAccess, isUserLoading]);
 
   const voteQuery = useMemoFirebase(() => {
-    if (isUserLoading) return null;
-    if (!user || !hasAccess || !firestore) return null;
+    if (isUserLoading || !user || !hasAccess || !firestore) return null;
     return query(collection(firestore, 'vote_links'), orderBy('order', 'asc'));
   }, [firestore, user, hasAccess, isUserLoading]);
 
   const storeQuery = useMemoFirebase(() => {
-    if (isUserLoading) return null;
-    if (!user || !hasAccess || !firestore) return null;
+    if (isUserLoading || !user || !hasAccess || !firestore) return null;
     return query(collection(firestore, 'store_items'), orderBy('order', 'asc'));
   }, [firestore, user, hasAccess, isUserLoading]);
 
   const postsQuery = useMemoFirebase(() => {
-    if (isUserLoading) return null;
-    if (!user || !hasAccess || !firestore) return null;
+    if (isUserLoading || !user || !hasAccess || !firestore) return null;
     return query(collection(firestore, 'posts'), orderBy('createdAt', 'desc'));
   }, [firestore, user, hasAccess, isUserLoading]);
 
   const couponsQuery = useMemoFirebase(() => {
-    if (isUserLoading) return null;
-    if (!user || !hasAccess || !firestore) return null;
+    if (isUserLoading || !user || !hasAccess || !firestore) return null;
     return collection(firestore, 'coupons');
   }, [firestore, user, hasAccess, isUserLoading]);
 
   const ordersQuery = useMemoFirebase(() => {
-    if (isUserLoading) return null;
-    if (!user || !hasAccess || !firestore) return null;
+    if (isUserLoading || !user || !hasAccess || !firestore) return null;
     return query(collection(firestore, 'orders'), orderBy('createdAt', 'desc'));
   }, [firestore, user, hasAccess, isUserLoading]);
 
@@ -489,6 +482,7 @@ function AdminItemRow({ item, collectionName, fields }: any) {
               <Label className="text-[9px] uppercase font-black text-white/30 tracking-[0.2em]">{field.label}</Label>
               {field.type === 'boolean' ? (
                 <div className="h-12 flex items-center">
+                  <span className="sr-only">{field.label}</span>
                   <Switch 
                     checked={data[field.name]} 
                     onCheckedChange={(checked) => setData({ ...data, [field.name]: checked })}
