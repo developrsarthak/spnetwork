@@ -1,18 +1,22 @@
-
 'use client';
 
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import Image from "next/image";
 import { Crown, ShieldCheck, Star, Sword, Heart, Users as UsersIcon, Loader2, Code } from "lucide-react";
-import { useFirestore, useCollection, useMemoFirebase } from "@/firebase";
+import { useFirebase, useCollection, useMemoFirebase } from "@/firebase";
 import { collection, query, orderBy } from "firebase/firestore";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 
 export default function StaffPage() {
-  const firestore = useFirestore();
-  const staffQuery = useMemoFirebase(() => query(collection(firestore, 'staff_members'), orderBy('order', 'asc')), [firestore]);
+  const { firestore, isUserLoading } = useFirebase();
+  
+  const staffQuery = useMemoFirebase(() => {
+    if (isUserLoading || !firestore) return null;
+    return query(collection(firestore, 'staff_members'), orderBy('order', 'asc'));
+  }, [firestore, isUserLoading]);
+  
   const { data: staff, isLoading } = useCollection(staffQuery);
 
   const groups = [

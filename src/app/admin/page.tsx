@@ -12,7 +12,7 @@ import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { useFirebase, useCollection, useDoc, useMemoFirebase } from "@/firebase";
+import { useFirebase, useCollection, useDoc, useMemoFirebase, useFirestore } from "@/firebase";
 import { collection, doc, query, orderBy } from "firebase/firestore";
 import { ShieldCheck, Plus, Trash2, Edit, Save, Ticket, Users, Store, ExternalLink, Newspaper, ShoppingCart, Smartphone, Monitor } from "lucide-react";
 import { setDocumentNonBlocking, deleteDocumentNonBlocking } from "@/firebase/non-blocking-updates";
@@ -37,32 +37,32 @@ export default function AdminPage() {
   const hasAccess = user?.email === ADMIN_EMAIL || !!adminRole;
 
   const staffQuery = useMemoFirebase(() => {
-    if (!user || !hasAccess || !firestore || isUserLoading) return null;
+    if (isUserLoading || !user || !hasAccess || !firestore) return null;
     return query(collection(firestore, 'staff_members'), orderBy('order', 'asc'));
   }, [firestore, user, hasAccess, isUserLoading]);
 
   const voteQuery = useMemoFirebase(() => {
-    if (!user || !hasAccess || !firestore || isUserLoading) return null;
+    if (isUserLoading || !user || !hasAccess || !firestore) return null;
     return query(collection(firestore, 'vote_links'), orderBy('order', 'asc'));
   }, [firestore, user, hasAccess, isUserLoading]);
 
   const storeQuery = useMemoFirebase(() => {
-    if (!user || !hasAccess || !firestore || isUserLoading) return null;
+    if (isUserLoading || !user || !hasAccess || !firestore) return null;
     return query(collection(firestore, 'store_items'), orderBy('order', 'asc'));
   }, [firestore, user, hasAccess, isUserLoading]);
 
   const postsQuery = useMemoFirebase(() => {
-    if (!user || !hasAccess || !firestore || isUserLoading) return null;
+    if (isUserLoading || !user || !hasAccess || !firestore) return null;
     return query(collection(firestore, 'posts'), orderBy('createdAt', 'desc'));
   }, [firestore, user, hasAccess, isUserLoading]);
 
   const couponsQuery = useMemoFirebase(() => {
-    if (!user || !hasAccess || !firestore || isUserLoading) return null;
+    if (isUserLoading || !user || !hasAccess || !firestore) return null;
     return collection(firestore, 'coupons');
   }, [firestore, user, hasAccess, isUserLoading]);
 
   const ordersQuery = useMemoFirebase(() => {
-    if (!user || !hasAccess || !firestore || isUserLoading) return null;
+    if (isUserLoading || !user || !hasAccess || !firestore) return null;
     return query(collection(firestore, 'orders'), orderBy('createdAt', 'desc'));
   }, [firestore, user, hasAccess, isUserLoading]);
 

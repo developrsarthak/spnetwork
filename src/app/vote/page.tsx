@@ -1,17 +1,21 @@
-
 'use client';
 
 import { Navbar } from "@/components/layout/Navbar"
 import { Footer } from "@/components/layout/Footer"
 import { Button } from "@/components/ui/button"
 import { ExternalLink, CheckCircle2, Trophy, Loader2 } from "lucide-react"
-import { useFirestore, useCollection, useMemoFirebase } from "@/firebase";
+import { useFirebase, useCollection, useMemoFirebase } from "@/firebase";
 import { collection, query, orderBy } from "firebase/firestore";
 import { motion } from "framer-motion";
 
 export default function VotePage() {
-  const firestore = useFirestore();
-  const voteQuery = useMemoFirebase(() => query(collection(firestore, 'vote_links'), orderBy('order', 'asc')), [firestore]);
+  const { firestore, isUserLoading } = useFirebase();
+  
+  const voteQuery = useMemoFirebase(() => {
+    if (isUserLoading || !firestore) return null;
+    return query(collection(firestore, 'vote_links'), orderBy('order', 'asc'));
+  }, [firestore, isUserLoading]);
+  
   const { data: voteSites, isLoading } = useCollection(voteQuery);
 
   return (

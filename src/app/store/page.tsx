@@ -1,4 +1,3 @@
-
 'use client';
 
 import { Navbar } from "@/components/layout/Navbar";
@@ -28,7 +27,7 @@ import {
 } from "lucide-react";
 import { useState, useMemo, useEffect } from "react";
 import { useToast } from "@/hooks/use-toast";
-import { useFirestore, useCollection, useUser, useMemoFirebase } from "@/firebase";
+import { useFirebase, useCollection, useUser, useMemoFirebase } from "@/firebase";
 import { collection, query, orderBy, where, doc } from "firebase/firestore";
 import { setDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { motion, AnimatePresence } from "framer-motion";
@@ -66,12 +65,11 @@ const COIN_DATA = [
 
 export default function StorePage() {
   const { toast } = useToast();
-  const { user } = useUser();
+  const { user, firestore, isUserLoading } = useFirebase();
   const router = useRouter();
   const [coupon, setCoupon] = useState("");
   const [appliedCoupon, setAppliedCoupon] = useState<{ code: string, percent: number } | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
-  const firestore = useFirestore();
 
   // Checkout Info
   const [ign, setIgn] = useState("");
@@ -86,8 +84,15 @@ export default function StorePage() {
   // Cart State
   const [cart, setCart] = useState<any[]>([]);
 
-  const storeQuery = useMemoFirebase(() => query(collection(firestore, 'store_items'), orderBy('order', 'asc')), [firestore]);
-  const couponsQuery = useMemoFirebase(() => query(collection(firestore, 'coupons'), where('isActive', '==', true)), [firestore]);
+  const storeQuery = useMemoFirebase(() => {
+    if (isUserLoading || !firestore) return null;
+    return query(collection(firestore, 'store_items'), orderBy('order', 'asc'));
+  }, [firestore, isUserLoading]);
+
+  const couponsQuery = useMemoFirebase(() => {
+    if (isUserLoading || !firestore) return null;
+    return query(collection(firestore, 'coupons'), where('isActive', '==', true));
+  }, [firestore, isUserLoading]);
 
   const { data: storeItems, isLoading } = useCollection(storeQuery);
   const { data: coupons } = useCollection(couponsQuery);
