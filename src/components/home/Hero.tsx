@@ -86,14 +86,14 @@ export function Hero() {
     <section 
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      className="relative min-h-[25vh] md:min-h-[30vh] flex flex-col items-center justify-center pt-16 md:pt-20 pb-0 overflow-hidden"
+      className="relative min-h-[20vh] md:min-h-[25vh] flex flex-col items-center justify-center pt-12 md:pt-16 pb-0 overflow-hidden"
     >
       <AnimatePresence>
         {isAdmin && (
           <motion.div 
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="absolute top-20 md:top-24 z-30"
+            className="absolute top-16 md:top-20 z-30"
           >
             <Button asChild variant="outline" className="h-8 rounded-full bg-red-500/10 border-red-500/20 text-red-500 hover:bg-red-500 hover:text-white transition-all text-[9px] font-black uppercase tracking-widest gap-2 backdrop-blur-md shadow-2xl">
               <Link href="/admin">
@@ -110,11 +110,11 @@ export function Hero() {
           src={heroBg}
           alt="Hero Background"
           fill
-          className="object-cover opacity-40 scale-110"
+          className="object-cover opacity-30 scale-110"
           priority
           unoptimized
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-transparent to-black/40" />
+        <div className="absolute inset-0 bg-gradient-to-b from-black/10 via-transparent to-black/20" />
       </motion.div>
 
       <div className="container relative z-10 mx-auto px-4 flex flex-col items-center max-w-7xl">
