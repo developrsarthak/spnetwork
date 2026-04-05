@@ -4,21 +4,21 @@ import Image from "next/image"
 import { Eye, MessageSquare, Share2, Newspaper } from "lucide-react"
 import { PlaceHolderImages } from "@/lib/placeholder-images"
 import { motion, AnimatePresence } from "framer-motion"
-import { useFirestore, useCollection, useMemoFirebase } from "@/firebase"
+import { useFirebase, useCollection, useMemoFirebase } from "@/firebase"
 import { collection, query, orderBy, limit, where } from "firebase/firestore"
 
 export function Announcements() {
-  const firestore = useFirestore();
+  const { firestore, isUserLoading } = useFirebase();
   
   const postsQuery = useMemoFirebase(() => {
-    if (!firestore) return null;
+    if (!firestore || isUserLoading) return null;
     return query(
       collection(firestore, 'posts'), 
       where('isPublished', '==', true),
       orderBy('createdAt', 'desc'), 
       limit(1)
     );
-  }, [firestore]);
+  }, [firestore, isUserLoading]);
 
   const { data: posts, isLoading: isPostsLoading } = useCollection(postsQuery);
   const featuredPost = posts?.[0];

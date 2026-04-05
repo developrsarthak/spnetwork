@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState } from 'react';
@@ -13,7 +12,7 @@ import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { useFirestore, useCollection, useUser, useDoc, useMemoFirebase } from "@/firebase";
+import { useFirebase, useCollection, useDoc, useMemoFirebase } from "@/firebase";
 import { collection, doc, query, orderBy } from "firebase/firestore";
 import { ShieldCheck, Plus, Trash2, Edit, Save, Ticket, Users, Store, ExternalLink, Newspaper, ShoppingCart, Smartphone, Monitor } from "lucide-react";
 import { setDocumentNonBlocking, deleteDocumentNonBlocking } from "@/firebase/non-blocking-updates";
@@ -26,47 +25,46 @@ import { cn } from "@/lib/utils";
 const ADMIN_EMAIL = "rg6636016@gmail.com";
 
 export default function AdminPage() {
-  const { user, isUserLoading } = useUser();
-  const firestore = useFirestore();
+  const { user, firestore, isUserLoading } = useFirebase();
   const { toast } = useToast();
 
   const adminRoleRef = useMemoFirebase(() => {
-    if (!user || !firestore) return null;
+    if (!user || !firestore || isUserLoading) return null;
     return doc(firestore, 'admin_roles', user.uid);
-  }, [user, firestore]);
+  }, [user, firestore, isUserLoading]);
   
   const { data: adminRole, isLoading: isAdminRoleLoading } = useDoc(adminRoleRef);
   const hasAccess = user?.email === ADMIN_EMAIL || !!adminRole;
 
   const staffQuery = useMemoFirebase(() => {
-    if (!user || !hasAccess || !firestore) return null;
+    if (!user || !hasAccess || !firestore || isUserLoading) return null;
     return query(collection(firestore, 'staff_members'), orderBy('order', 'asc'));
-  }, [firestore, user, hasAccess]);
+  }, [firestore, user, hasAccess, isUserLoading]);
 
   const voteQuery = useMemoFirebase(() => {
-    if (!user || !hasAccess || !firestore) return null;
+    if (!user || !hasAccess || !firestore || isUserLoading) return null;
     return query(collection(firestore, 'vote_links'), orderBy('order', 'asc'));
-  }, [firestore, user, hasAccess]);
+  }, [firestore, user, hasAccess, isUserLoading]);
 
   const storeQuery = useMemoFirebase(() => {
-    if (!user || !hasAccess || !firestore) return null;
+    if (!user || !hasAccess || !firestore || isUserLoading) return null;
     return query(collection(firestore, 'store_items'), orderBy('order', 'asc'));
-  }, [firestore, user, hasAccess]);
+  }, [firestore, user, hasAccess, isUserLoading]);
 
   const postsQuery = useMemoFirebase(() => {
-    if (!user || !hasAccess || !firestore) return null;
+    if (!user || !hasAccess || !firestore || isUserLoading) return null;
     return query(collection(firestore, 'posts'), orderBy('createdAt', 'desc'));
-  }, [firestore, user, hasAccess]);
+  }, [firestore, user, hasAccess, isUserLoading]);
 
   const couponsQuery = useMemoFirebase(() => {
-    if (!user || !hasAccess || !firestore) return null;
+    if (!user || !hasAccess || !firestore || isUserLoading) return null;
     return collection(firestore, 'coupons');
-  }, [firestore, user, hasAccess]);
+  }, [firestore, user, hasAccess, isUserLoading]);
 
   const ordersQuery = useMemoFirebase(() => {
-    if (!user || !hasAccess || !firestore) return null;
+    if (!user || !hasAccess || !firestore || isUserLoading) return null;
     return query(collection(firestore, 'orders'), orderBy('createdAt', 'desc'));
-  }, [firestore, user, hasAccess]);
+  }, [firestore, user, hasAccess, isUserLoading]);
 
   const { data: staff } = useCollection(staffQuery);
   const { data: votes } = useCollection(voteQuery);
@@ -395,8 +393,8 @@ export default function AdminPage() {
                       <CardTitle className="text-2xl font-black uppercase tracking-tighter">Commerce Engine</CardTitle>
                       <div className="flex flex-wrap justify-center gap-3">
                         <Button onClick={() => handleAddStoreItem('ranks')} size="sm" variant="outline" className="rounded-xl border-white/10 text-[10px] uppercase font-black tracking-widest px-5 h-10 hover:bg-white/5 transition-colors">Add Rank</Button>
+                        <Button onClick={() => handleAddStoreItem('ranks', 'survival')} size="sm" variant="outline" className="rounded-xl border-white/10 text-[10px] uppercase font-black tracking-widest px-5 h-10 hover:bg-white/5 transition-colors">Add Survival Rank</Button>
                         <Button onClick={() => handleAddStoreItem('coins')} size="sm" variant="outline" className="rounded-xl border-white/10 text-[10px] uppercase font-black tracking-widest px-5 h-10 hover:bg-white/5 transition-colors">Add Coins</Button>
-                        <Button onClick={() => handleAddStoreItem('offers')} size="sm" variant="outline" className="rounded-xl border-white/10 text-[10px] uppercase font-black tracking-widest px-5 h-10 hover:bg-white/5 transition-colors">Add Offer</Button>
                       </div>
                     </CardHeader>
                     <CardContent className="p-8 space-y-6">
