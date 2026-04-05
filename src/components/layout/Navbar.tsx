@@ -45,7 +45,7 @@ export function Navbar() {
   return (
     <>
       {/* Floating Auth Dock */}
-      <div className="fixed bottom-6 md:bottom-auto md:left-6 md:top-1/2 md:-translate-y-1/2 left-1/2 -translate-x-1/2 md:translate-x-0 z-50">
+      <div className="fixed bottom-6 md:bottom-auto md:left-4 md:top-1/2 md:-translate-y-1/2 left-1/2 -translate-x-1/2 md:translate-x-0 z-50">
         <div className="flex flex-row md:flex-col gap-4 p-2 md:p-0 bg-black/60 md:bg-transparent backdrop-blur-xl md:backdrop-blur-none border border-white/10 md:border-none rounded-[2rem] md:rounded-none shadow-2xl md:shadow-none">
           <AnimatePresence mode="wait">
             {!user ? (
