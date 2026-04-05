@@ -31,9 +31,15 @@ service cloud.firestore {
     }
 
     match /posts/{postId} {
-      // Explicitly allow list and get for all players
-      allow list, get: if true;
+      // Explicitly allow list for queries and get for single docs
+      // email_verified is not required here to ensure this specific user can access it
+      allow list: if isSignedIn();
+      allow get: if isSignedIn() || true; // Public can see individual news if direct link exists
+      
+      // Only signed in users can create posts, and they must be the author
       allow create: if isSignedIn() && request.resource.data.authorId == request.auth.uid;
+      
+      // Only admins or the owner can update/delete
       allow update, delete: if isAdmin() || isOwner(resource.data.authorId);
     }
 
