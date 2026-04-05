@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useRef } from 'react';
+import { useState } from 'react';
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { Button } from "@/components/ui/button";
@@ -15,12 +15,13 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useFirestore, useCollection, useUser, useDoc, useMemoFirebase } from "@/firebase";
 import { collection, doc, query, orderBy } from "firebase/firestore";
-import { ShieldCheck, Plus, Trash2, Edit, Save, Ticket, Users, Store, ExternalLink, Newspaper, ShoppingCart, Smartphone, Monitor, Image as ImageIcon } from "lucide-react";
+import { ShieldCheck, Plus, Trash2, Edit, Save, Ticket, Users, Store, ExternalLink, Newspaper, ShoppingCart, Smartphone, Monitor } from "lucide-react";
 import { setDocumentNonBlocking, deleteDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { useToast } from "@/hooks/use-toast";
 import Link from 'next/link';
 import { motion, AnimatePresence } from "framer-motion";
 import Image from 'next/image';
+import { cn } from "@/lib/utils";
 
 const ADMIN_EMAIL = "rg6636016@gmail.com";
 
@@ -155,6 +156,17 @@ export default function AdminPage() {
     toast({ title: `Item added to ${category} inventory.` });
   };
 
+  const handleAddVoteLink = () => {
+    const id = doc(collection(firestore, 'vote_links')).id;
+    setDocumentNonBlocking(doc(firestore, 'vote_links', id), {
+      id,
+      title: 'New Site',
+      url: 'https://',
+      order: (votes?.length || 0) + 1
+    }, { merge: true });
+    toast({ title: "Vote portal added." });
+  };
+
   return (
     <div className="flex flex-col min-h-screen bg-black">
       <Navbar />
@@ -213,7 +225,7 @@ export default function AdminPage() {
                     <CardContent className="p-8 space-y-6">
                       {staff?.map((s) => (
                         <AdminItemRow 
-                          key={s.id} 
+                          key={`staff-${s.id}`} 
                           item={s} 
                           collectionName="staff_members" 
                           fields={[
@@ -250,7 +262,7 @@ export default function AdminPage() {
                     <CardContent className="p-8 space-y-6">
                       {posts?.map((p) => (
                         <AdminItemRow 
-                          key={p.id} 
+                          key={`post-${p.id}`} 
                           item={p} 
                           collectionName="posts" 
                           fields={[
@@ -286,7 +298,7 @@ export default function AdminPage() {
                           </TableHeader>
                           <TableBody>
                             {orders?.map((order) => (
-                              <TableRow key={order.id} className="border-white/5 hover:bg-white/5 transition-colors">
+                              <TableRow key={`order-${order.id}`} className="border-white/5 hover:bg-white/5 transition-colors">
                                 <TableCell className="px-8 py-5">
                                   <div className="flex items-center gap-3">
                                     <div className="size-8 rounded-lg bg-white/5 overflow-hidden relative border border-white/10 shrink-0">
@@ -334,7 +346,7 @@ export default function AdminPage() {
                     <CardContent className="p-8 space-y-6">
                       {coupons?.map((c) => (
                         <AdminItemRow 
-                          key={c.id} 
+                          key={`coupon-${c.id}`} 
                           item={c} 
                           collectionName="coupons" 
                           fields={[
@@ -354,20 +366,14 @@ export default function AdminPage() {
                   <Card className="bg-white/5 border-white/10 text-white rounded-[2.5rem] overflow-hidden shadow-2xl">
                     <CardHeader className="flex flex-row items-center justify-between p-8 border-b border-white/5">
                       <CardTitle className="text-2xl font-black uppercase tracking-tighter">Vote Matrix</CardTitle>
-                      <Button onClick={() => {
-                        const id = doc(collection(firestore, 'vote_links')).id;
-                        setDocumentNonBlocking(doc(firestore, 'vote_links', id), {
-                          id, title: 'New Site', url: 'https://', order: (votes?.length || 0) + 1
-                        }, { merge: true });
-                        toast({ title: "Portal added." });
-                      }} size="icon" className="bg-primary text-black rounded-xl hover:scale-110 transition-transform">
+                      <Button onClick={handleAddVoteLink} size="icon" className="bg-primary text-black rounded-xl hover:scale-110 transition-transform">
                         <Plus className="size-5" />
                       </Button>
                     </CardHeader>
                     <CardContent className="p-8 space-y-6">
                       {votes?.map((v) => (
                         <AdminItemRow 
-                          key={v.id} 
+                          key={`vote-${v.id}`} 
                           item={v} 
                           collectionName="vote_links" 
                           fields={[
@@ -396,7 +402,7 @@ export default function AdminPage() {
                     <CardContent className="p-8 space-y-6">
                       {storeItems?.map((item) => (
                         <AdminItemRow 
-                          key={item.id} 
+                          key={`store-${item.id}`} 
                           item={item} 
                           collectionName="store_items" 
                           fields={[
@@ -537,4 +543,3 @@ function AdminItemRow({ item, collectionName, fields }: any) {
     </div>
   );
 }
-
