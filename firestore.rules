@@ -30,24 +30,24 @@ service cloud.firestore {
     }
 
     match /posts/{postId} {
-      // Explicitly allow list and get for public access
-      allow read, list, get: if true;
+      // Allow public access to read the news feed
+      allow get, list: if true;
       allow create: if isAdmin();
       allow update, delete: if isAdmin() || (isSignedIn() && resource.data.authorId == request.auth.uid);
     }
 
     match /staff_members/{staffMemberId} {
-      allow read, list: if true;
+      allow get, list: if true;
       allow write: if isAdmin();
     }
 
     match /vote_links/{voteLinkId} {
-      allow read, list: if true;
+      allow get, list: if true;
       allow write: if isAdmin();
     }
 
     match /store_items/{itemId} {
-      allow read, list: if true;
+      allow get, list: if true;
       allow write: if isAdmin();
     }
 
@@ -59,12 +59,12 @@ service cloud.firestore {
     }
 
     match /promotions/{promotionId} {
-      allow read, list: if true;
+      allow get, list: if true;
       allow write: if isAdmin();
     }
 
     match /coupons/{couponId} {
-      allow read, list: if true;
+      allow get, list: if true;
       allow write: if isAdmin();
     }
   }

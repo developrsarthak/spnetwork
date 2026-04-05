@@ -87,14 +87,14 @@ export function Hero() {
     <section 
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      className="relative min-h-[85vh] md:min-h-[80vh] flex flex-col items-center justify-center pt-48 md:pt-56 pb-20 overflow-hidden"
+      className="relative min-h-[80vh] flex flex-col items-center justify-center pt-32 md:pt-40 pb-20 overflow-hidden"
     >
       <AnimatePresence>
         {isAdmin && (
           <motion.div 
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="absolute top-28 md:top-36 z-30"
+            className="absolute top-24 md:top-28 z-30"
           >
             <Button asChild variant="outline" className="h-8 rounded-full bg-red-500/10 border-red-500/20 text-red-500 hover:bg-red-500 hover:text-white transition-all text-[9px] font-black uppercase tracking-widest gap-2 backdrop-blur-md shadow-2xl">
               <Link href="/admin">
@@ -120,7 +120,6 @@ export function Hero() {
       <div className="container relative z-10 mx-auto px-4 flex flex-col items-center max-w-7xl">
         <div className="w-full flex flex-col lg:flex-row items-center justify-center gap-12 lg:gap-20">
           
-          {/* Left Side: Player Count */}
           <motion.div 
             initial={{ opacity: 0, x: -30 }}
             animate={{ opacity: 1, x: 0 }}
@@ -161,7 +160,6 @@ export function Hero() {
             </div>
           </motion.div>
 
-          {/* Center: Branding */}
           <motion.div 
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
@@ -171,7 +169,7 @@ export function Hero() {
             <motion.div 
               animate={{ y: [0, -10, 0] }}
               transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
-              className="relative w-[260px] md:w-[380px] aspect-[3/2]"
+              className="relative w-[240px] md:w-[340px] aspect-[3/2]"
             >
               <div className="absolute inset-0 bg-primary/10 blur-[80px] rounded-full scale-75" />
               <Image 
@@ -184,7 +182,6 @@ export function Hero() {
             </motion.div>
           </motion.div>
 
-          {/* Right Side: Discord Count */}
           <motion.div 
             initial={{ opacity: 0, x: 30 }}
             animate={{ opacity: 1, x: 0 }}
