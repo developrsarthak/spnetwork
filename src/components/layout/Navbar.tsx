@@ -3,7 +3,7 @@
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
 import { cn } from "@/lib/utils"
-import { Home, Scale, CheckSquare, Map, ShoppingBag, ShieldCheck, FileText, LogIn, UserPlus, LogOut, ShieldAlert, User as UserIcon } from "lucide-react"
+import { Home, Scale, CheckSquare, ShoppingBag, ShieldCheck, LogIn, UserPlus, LogOut, ShieldAlert, User as UserIcon } from "lucide-react"
 import { useUser, useAuth, useFirestore, useDoc, useMemoFirebase } from "@/firebase"
 import { signOut } from "firebase/auth"
 import { doc } from "firebase/firestore"
@@ -14,10 +14,8 @@ const NAV_LINKS = [
   { name: "Home", href: "/", icon: <Home className="size-4" /> },
   { name: "Rules", href: "/rules", icon: <Scale className="size-4" /> },
   { name: "Vote", href: "/vote", icon: <CheckSquare className="size-4" /> },
-  { name: "Map", href: "#", icon: <Map className="size-4" /> },
   { name: "Store", href: "/store", icon: <ShoppingBag className="size-4" /> },
   { name: "Staff", href: "/staff", icon: <ShieldCheck className="size-4" /> },
-  { name: "Apply", href: "#", icon: <FileText className="size-4" /> },
 ]
 
 const ADMIN_EMAIL = "rg6636016@gmail.com";
@@ -46,7 +44,7 @@ export function Navbar() {
 
   return (
     <>
-      {/* Floating Auth Dock - Responsive placement */}
+      {/* Floating Auth Dock */}
       <div className="fixed bottom-6 md:bottom-auto md:left-6 md:top-1/2 md:-translate-y-1/2 left-1/2 -translate-x-1/2 md:translate-x-0 z-50">
         <div className="flex flex-row md:flex-col gap-4 p-2 md:p-0 bg-black/60 md:bg-transparent backdrop-blur-xl md:backdrop-blur-none border border-white/10 md:border-none rounded-[2rem] md:rounded-none shadow-2xl md:shadow-none">
           <AnimatePresence mode="wait">

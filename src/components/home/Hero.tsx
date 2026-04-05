@@ -1,11 +1,10 @@
 "use client"
 
-import { Play, ChevronDown, ShieldAlert } from "lucide-react"
+import { Play, ShieldAlert } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
 import { useState, useEffect } from "react"
 import Image from "next/image"
 import Link from "next/link"
-import { PlaceHolderImages } from "@/lib/placeholder-images"
 import { motion, AnimatePresence, useScroll, useTransform, useMotionValue, useSpring } from "framer-motion"
 import { useUser, useFirestore, useDoc, useMemoFirebase } from "@/firebase"
 import { doc } from "firebase/firestore"
@@ -87,7 +86,7 @@ export function Hero() {
     <section 
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      className="relative min-h-[75vh] md:min-h-[85vh] flex flex-col items-center justify-center pt-28 md:pt-36 pb-10 overflow-hidden"
+      className="relative min-h-[70vh] md:min-h-[80vh] flex flex-col items-center justify-center pt-28 md:pt-36 pb-6 overflow-hidden"
     >
       <AnimatePresence>
         {isAdmin && (
@@ -119,7 +118,7 @@ export function Hero() {
       </motion.div>
 
       <div className="container relative z-10 mx-auto px-4 flex flex-col items-center max-w-7xl">
-        <div className="w-full flex flex-col lg:flex-row items-center justify-center gap-12 lg:gap-20">
+        <div className="w-full flex flex-col lg:flex-row items-center justify-center gap-10 lg:gap-20">
           
           <motion.div 
             initial={{ opacity: 0, x: -30 }}
@@ -170,7 +169,7 @@ export function Hero() {
             <motion.div 
               animate={{ y: [0, -10, 0] }}
               transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
-              className="relative w-[240px] md:w-[340px] aspect-[3/2]"
+              className="relative w-[240px] md:w-[320px] aspect-[3/2]"
             >
               <div className="absolute inset-0 bg-primary/10 blur-[80px] rounded-full scale-75" />
               <Image 
