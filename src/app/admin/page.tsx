@@ -10,11 +10,12 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
+import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useFirestore, useCollection, useUser, useDoc, useMemoFirebase } from "@/firebase";
 import { collection, doc, query, orderBy } from "firebase/firestore";
-import { ShieldCheck, Plus, Trash2, Edit, Save, Ticket, Users, Store, ExternalLink, Newspaper, ShoppingCart, Smartphone, Monitor } from "lucide-react";
+import { ShieldCheck, Plus, Trash2, Edit, Save, Ticket, Users, Store, ExternalLink, Newspaper, ShoppingCart, Smartphone, Monitor, Image as ImageIcon } from "lucide-react";
 import { setDocumentNonBlocking, deleteDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { useToast } from "@/hooks/use-toast";
 import Link from 'next/link';
@@ -122,7 +123,7 @@ export default function AdminPage() {
       imageUrl: '',
       authorId: user.uid,
       createdAt: new Date().toISOString(),
-      isPublished: true
+      isPublished: false
     }, { merge: true });
     toast({ title: "Draft broadcast created." });
   };
@@ -254,6 +255,8 @@ export default function AdminPage() {
                           collectionName="posts" 
                           fields={[
                             { name: 'title', type: 'text', label: 'Title' },
+                            { name: 'imageUrl', type: 'text', label: 'Banner URL' },
+                            { name: 'content', type: 'textarea', label: 'Transmission Content' },
                             { name: 'isPublished', type: 'boolean', label: 'Public' }
                           ]} 
                         />
@@ -442,77 +445,96 @@ function AdminItemRow({ item, collectionName, fields }: any) {
       const type = data.viewType || 'head';
       return `https://mc-heads.net/${type}/${ign}/200`;
     }
+    if (collectionName === 'posts') {
+      return data.imageUrl || 'https://picsum.photos/seed/p/400/225';
+    }
     return null;
   };
 
   return (
-    <div className="flex flex-col sm:flex-row sm:items-end gap-6 p-6 rounded-3xl bg-white/5 border border-white/5 hover:border-white/10 transition-all shadow-xl group">
-      {collectionName === 'staff_members' && (
-        <div className="size-16 rounded-2xl bg-black/40 border border-white/5 overflow-hidden flex items-center justify-center shrink-0 mx-auto sm:mx-0 shadow-inner relative">
-          <Image 
-            src={getPreview() || "https://picsum.photos/seed/p/100/100"} 
-            alt="P" 
-            fill
-            className={data.viewType === 'body' || data.viewType === 'player' ? "object-cover object-top scale-[4.0] origin-top translate-y-4" : "object-contain p-2"}
-            unoptimized
-          />
-        </div>
-      )}
+    <div className="flex flex-col gap-6 p-6 rounded-3xl bg-white/5 border border-white/5 hover:border-white/10 transition-all shadow-xl group">
+      <div className="flex flex-col sm:flex-row sm:items-end gap-6">
+        {(collectionName === 'staff_members' || (collectionName === 'posts' && data.imageUrl)) && (
+          <div className={cn(
+            "rounded-2xl bg-black/40 border border-white/5 overflow-hidden flex items-center justify-center shrink-0 mx-auto sm:mx-0 shadow-inner relative",
+            collectionName === 'posts' ? "w-full sm:w-40 aspect-video" : "size-16"
+          )}>
+            <Image 
+              src={getPreview() || "https://picsum.photos/seed/p/100/100"} 
+              alt="P" 
+              fill
+              className={cn(
+                "object-cover",
+                collectionName === 'staff_members' && (data.viewType === 'body' || data.viewType === 'player') ? "object-top scale-[4.0] origin-top translate-y-4" : "object-contain p-2"
+              )}
+              unoptimized
+            />
+          </div>
+        )}
 
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-6 flex-1">
-        {fields.map((field: any) => (
-          <div key={field.name} className="space-y-2">
-            <Label className="text-[9px] uppercase font-black text-white/30 tracking-[0.2em]">{field.label}</Label>
-            {field.type === 'boolean' ? (
-              <div className="h-12 flex items-center">
-                <Switch 
-                  checked={data[field.name]} 
-                  onCheckedChange={(checked) => setData({ ...data, [field.name]: checked })}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-6 flex-1">
+          {fields.map((field: any) => (
+            <div key={field.name} className={cn("space-y-2", field.type === 'textarea' ? "col-span-2 md:col-span-4" : "")}>
+              <Label className="text-[9px] uppercase font-black text-white/30 tracking-[0.2em]">{field.label}</Label>
+              {field.type === 'boolean' ? (
+                <div className="h-12 flex items-center">
+                  <Switch 
+                    checked={data[field.name]} 
+                    onCheckedChange={(checked) => setData({ ...data, [field.name]: checked })}
+                    disabled={!isEditing}
+                  />
+                </div>
+              ) : field.type === 'select' ? (
+                <Select 
+                  value={data[field.name]} 
+                  onValueChange={(val) => setData({ ...data, [field.name]: val })}
+                  disabled={!isEditing}
+                >
+                  <SelectTrigger className="bg-black/60 border-white/10 h-12 text-xs rounded-xl font-bold">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent className="bg-zinc-900 border-white/10 text-white rounded-xl">
+                    {field.options.map((opt: any) => (
+                      <SelectItem key={opt.value} value={opt.value} className="font-bold uppercase tracking-widest text-[10px]">{opt.label}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              ) : field.type === 'textarea' ? (
+                <Textarea 
+                  value={data[field.name]} 
+                  onChange={(e) => setData({ ...data, [field.name]: e.target.value })}
+                  className="bg-black/60 border-white/10 min-h-[120px] text-xs rounded-xl font-bold focus:border-primary/50 transition-colors py-4"
                   disabled={!isEditing}
                 />
-              </div>
-            ) : field.type === 'select' ? (
-              <Select 
-                value={data[field.name]} 
-                onValueChange={(val) => setData({ ...data, [field.name]: val })}
-                disabled={!isEditing}
-              >
-                <SelectTrigger className="bg-black/60 border-white/10 h-12 text-xs rounded-xl font-bold">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent className="bg-zinc-900 border-white/10 text-white rounded-xl">
-                  {field.options.map((opt: any) => (
-                    <SelectItem key={opt.value} value={opt.value} className="font-bold uppercase tracking-widest text-[10px]">{opt.label}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            ) : (
-              <Input 
-                type={field.type}
-                value={data[field.name]} 
-                onChange={(e) => setData({ ...data, [field.name]: field.type === 'number' ? Number(e.target.value) : e.target.value })}
-                className="bg-black/60 border-white/10 h-12 text-xs rounded-xl font-bold focus:border-primary/50 transition-colors"
-                disabled={!isEditing}
-              />
-            )}
-          </div>
-        ))}
-      </div>
+              ) : (
+                <Input 
+                  type={field.type}
+                  value={data[field.name]} 
+                  onChange={(e) => setData({ ...data, [field.name]: field.type === 'number' ? Number(e.target.value) : e.target.value })}
+                  className="bg-black/60 border-white/10 h-12 text-xs rounded-xl font-bold focus:border-primary/50 transition-colors"
+                  disabled={!isEditing}
+                />
+              )}
+            </div>
+          ))}
+        </div>
 
-      <div className="flex gap-3 justify-center sm:justify-end">
-        {isEditing ? (
-          <Button size="icon" variant="ghost" className="size-12 text-green-400 hover:bg-green-400/10 rounded-xl" onClick={handleSave}>
-            <Save className="size-5" />
+        <div className="flex gap-3 justify-center sm:justify-end sm:self-end">
+          {isEditing ? (
+            <Button size="icon" variant="ghost" className="size-12 text-green-400 hover:bg-green-400/10 rounded-xl" onClick={handleSave}>
+              <Save className="size-5" />
+            </Button>
+          ) : (
+            <Button size="icon" variant="ghost" className="size-12 text-blue-400 hover:bg-blue-400/10 rounded-xl" onClick={() => setIsEditing(true)}>
+              <Edit className="size-5" />
+            </Button>
+          )}
+          <Button size="icon" variant="ghost" className="size-12 text-red-400 hover:bg-red-400/10 rounded-xl" onClick={handleDelete}>
+            <Trash2 className="size-5" />
           </Button>
-        ) : (
-          <Button size="icon" variant="ghost" className="size-12 text-blue-400 hover:bg-blue-400/10 rounded-xl" onClick={() => setIsEditing(true)}>
-            <Edit className="size-5" />
-          </Button>
-        )}
-        <Button size="icon" variant="ghost" className="size-12 text-red-400 hover:bg-red-400/10 rounded-xl" onClick={handleDelete}>
-          <Trash2 className="size-5" />
-        </Button>
+        </div>
       </div>
     </div>
   );
 }
+
