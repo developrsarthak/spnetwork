@@ -140,7 +140,7 @@ export default function AdminPage() {
     <div className="flex flex-col min-h-screen bg-black">
       <Navbar />
       <main className="flex-grow pt-32 pb-24">
-        <div className="container mx-auto px-4 lg:px-8">
+        <div className="container mx-auto px-4 lg:px-8 max-w-7xl">
           <motion.div 
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -454,7 +454,7 @@ function AdminItemRow({ item, collectionName, fields }: any) {
               className={cn(
                 "transition-transform duration-500",
                 isBustOrFull 
-                  ? "object-cover object-top scale-[2.5] origin-top translate-y-3 group-hover:scale-[2.7]" 
+                  ? "object-cover object-top scale-[2.5] origin-top translate-y-4 group-hover:scale-[2.7]" 
                   : "object-contain p-1.5 group-hover:scale-105"
               )}
               unoptimized

@@ -14,50 +14,54 @@ service cloud.firestore {
       );
     }
 
-    function isOwner(userId) {
-      return isSignedIn() && request.auth.uid == userId;
+    function isOwner(authorId) {
+      return isSignedIn() && request.auth.uid == authorId;
     }
 
     match /users/{userId} {
-      allow get, list: if isOwner(userId) || isAdmin();
-      allow write: if isOwner(userId) || isAdmin();
+      allow read: if isSignedIn() && (request.auth.uid == userId || isAdmin());
+      allow write: if isSignedIn() && (request.auth.uid == userId || isAdmin());
     }
 
     match /admin_roles/{adminId} {
-      allow get, list: if isSignedIn() && (request.auth.uid == adminId || isAdmin());
+      allow read: if isSignedIn() && (request.auth.uid == adminId || isAdmin());
       allow write: if isAdmin();
     }
 
     match /posts/{postId} {
-      // Explicitly allow list and get to ensure queries and direct reads work for all users
-      allow list, get: if true;
+      // Allow any authenticated user to list and get posts
+      // 'read' covers both 'get' (single doc) and 'list' (queries)
+      allow read: if isSignedIn();
       
-      // Management restricted to network administrators
-      allow create, update, delete: if isAdmin();
+      // Allow creation for any authenticated user, ensuring they set themselves as author
+      allow create: if isSignedIn() && request.resource.data.authorId == request.auth.uid;
+      
+      // Only administrators or the original author can update or delete
+      allow update, delete: if isAdmin() || isOwner(resource.data.authorId);
     }
 
     match /staff_members/{staffMemberId} {
-      allow list, get: if true;
+      allow read: if true;
       allow write: if isAdmin();
     }
 
     match /vote_links/{voteLinkId} {
-      allow list, get: if true;
+      allow read: if true;
       allow write: if isAdmin();
     }
 
     match /store_items/{itemId} {
-      allow list, get: if true;
+      allow read: if true;
       allow write: if isAdmin();
     }
 
     match /promotions/{promotionId} {
-      allow list, get: if true;
+      allow read: if true;
       allow write: if isAdmin();
     }
 
     match /coupons/{couponId} {
-      allow list, get: if true;
+      allow read: if true;
       allow write: if isAdmin();
     }
   }
