@@ -1,3 +1,4 @@
+
 "use client"
 
 import { Play, ChevronDown, ShieldAlert } from "lucide-react"
@@ -87,7 +88,7 @@ export function Hero() {
     <section 
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      className="relative min-h-[85vh] flex flex-col items-center justify-center pt-40 md:pt-48 pb-20 overflow-hidden"
+      className="relative min-h-[85vh] flex flex-col items-center justify-center pt-28 md:pt-36 pb-20 overflow-hidden"
     >
       <AnimatePresence>
         {isAdmin && (
@@ -113,6 +114,7 @@ export function Hero() {
           fill
           className="object-cover opacity-30 scale-110"
           priority
+          unoptimized
         />
         <div className="absolute inset-0 bg-gradient-to-b from-black/95 via-transparent to-black" />
       </motion.div>

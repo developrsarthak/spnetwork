@@ -3,9 +3,9 @@
   "placeholderImages": [
     {
       "id": "hero-bg",
-      "description": "Dark epic Minecraft landscape with dramatic lighting",
-      "imageUrl": "https://picsum.photos/seed/mc-dark-bg/1920/1080",
-      "imageHint": "minecraft dark landscape"
+      "description": "Custom SPNETWORK hero background",
+      "imageUrl": "https://i.ibb.co/VvW207H/bg.png",
+      "imageHint": "minecraft epic background"
     },
     {
       "id": "network-logo",
