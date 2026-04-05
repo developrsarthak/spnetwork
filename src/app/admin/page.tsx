@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
@@ -123,20 +122,20 @@ export default function AdminPage() {
     toast({ title: "Vote link added!" });
   };
 
-  const handleAddStoreItem = (type: 'rank' | 'coins' | 'bundle') => {
+  const handleAddStoreItem = (type: 'rank' | 'coins' | 'offers', category: string = 'lifesteal') => {
     const id = doc(collection(firestore, 'store_items')).id;
     setDocumentNonBlocking(doc(firestore, 'store_items', id), {
       id,
       name: 'New Item',
       price: '0₹',
-      category: 'lifesteal',
+      category: category,
       type,
       features: [],
       color: 'text-primary',
       order: (storeItems?.length || 0) + 1,
       isPopular: false
     }, { merge: true });
-    toast({ title: `New ${type} added!` });
+    toast({ title: `New ${type} added to ${category}!` });
   };
 
   return (
@@ -386,9 +385,9 @@ export default function AdminPage() {
                     <CardHeader className="flex flex-col md:flex-row items-center justify-between p-8 border-b border-white/5 gap-4">
                       <CardTitle className="font-black uppercase tracking-tighter">Shop Inventory</CardTitle>
                       <div className="flex flex-wrap gap-2">
-                        <Button onClick={() => handleAddStoreItem('rank')} size="sm" variant="outline" className="rounded-xl border-white/10 font-bold text-[10px] uppercase">Add Rank</Button>
-                        <Button onClick={() => handleAddStoreItem('coins')} size="sm" variant="outline" className="rounded-xl border-white/10 font-bold text-[10px] uppercase">Add Coins</Button>
-                        <Button onClick={() => handleAddStoreItem('bundle')} size="sm" variant="outline" className="rounded-xl border-white/10 font-bold text-[10px] uppercase">Add Bundle</Button>
+                        <Button onClick={() => handleAddStoreItem('ranks', 'lifesteal')} size="sm" variant="outline" className="rounded-xl border-white/10 font-bold text-[10px] uppercase">Add Rank</Button>
+                        <Button onClick={() => handleAddStoreItem('coins', 'lifesteal')} size="sm" variant="outline" className="rounded-xl border-white/10 font-bold text-[10px] uppercase">Add Coins</Button>
+                        <Button onClick={() => handleAddStoreItem('offers', 'lifesteal')} size="sm" variant="outline" className="rounded-xl border-white/10 font-bold text-[10px] uppercase">Add Bundle</Button>
                       </div>
                     </CardHeader>
                     <CardContent className="p-8 space-y-4">
@@ -520,7 +519,7 @@ function AdminItemRow({ item, collectionName, fields }: any) {
               className={cn(
                 "transition-transform duration-500",
                 isBustOrFull 
-                  ? "object-cover object-top scale-[3.5] origin-top translate-y-3 group-hover:scale-[3.7]" 
+                  ? "object-cover object-top scale-[4.0] origin-top translate-y-4 group-hover:scale-[4.2]" 
                   : "object-contain p-1.5 group-hover:scale-105"
               )}
               unoptimized

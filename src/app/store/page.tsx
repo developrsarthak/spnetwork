@@ -1,4 +1,3 @@
-
 'use client';
 
 import { Navbar } from "@/components/layout/Navbar";
@@ -31,6 +30,26 @@ import { collection, query, orderBy, where, doc } from "firebase/firestore";
 import { setDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { motion, AnimatePresence } from "framer-motion";
 import { useRouter } from "next/navigation";
+
+const RANK_DATA = [
+  { name: "Nova", price: "69₹", color: "text-blue-400" },
+  { name: "Reaper", price: "139₹", color: "text-purple-400" },
+  { name: "Slayer", price: "219₹", color: "text-red-400" },
+  { name: "Knight", price: "299₹", color: "text-cyan-400" },
+  { name: "Void", price: "449₹", color: "text-zinc-400" },
+  { name: "Custom", price: "649₹", color: "text-primary" },
+];
+
+const COIN_DATA = [
+  { amount: "40 Coins", price: "19₹" },
+  { amount: "85 Coins", price: "29₹" },
+  { amount: "250 Coins", price: "49₹" },
+  { amount: "500 Coins", price: "99₹" },
+  { amount: "800 Coins", price: "149₹" },
+  { amount: "1100 Coins", price: "199₹" },
+  { amount: "1800 Coins", price: "299₹" },
+  { amount: "3200 Coins", price: "499₹" },
+];
 
 export default function StorePage() {
   const { toast } = useToast();
@@ -94,6 +113,12 @@ export default function StorePage() {
   };
 
   const renderItems = (category: string, type: string) => {
+    // Survival is coming soon for everything
+    if (category === 'survival') return <ComingSoonSection mode="Survival Mode" />;
+    
+    // Practice only has Ranks active
+    if (category === 'practice' && type !== 'ranks') return <ComingSoonSection mode={`Practice ${type}`} />;
+
     const filtered = storeItems?.filter(item => item.category?.toLowerCase() === category.toLowerCase() && item.type === type) || [];
     
     if (isLoading) {
@@ -105,7 +130,75 @@ export default function StorePage() {
       );
     }
 
-    if (filtered.length === 0) return <ComingSoonSection mode={`${category} ${type}`} />;
+    // Default fallbacks if Firestore is empty
+    if (filtered.length === 0) {
+      if (type === 'ranks') {
+        return (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {RANK_DATA.map((rank, i) => (
+              <StoreItemCard 
+                key={rank.name}
+                title={rank.name} 
+                price={rank.price} 
+                features={["Priority Queue", "Custom Prefix", "Exclusive Kits", "Access to /feed"]} 
+                color={rank.color} 
+                icon={<Trophy className={`size-7 ${rank.color}`} />} 
+                isLoading={isProcessing === rank.name}
+                onPurchase={() => handlePurchase(rank)}
+              />
+            ))}
+          </div>
+        );
+      }
+      if (type === 'coins' && category === 'lifesteal') {
+        return (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+            {COIN_DATA.map((coin, i) => (
+              <CoinCard 
+                key={coin.amount}
+                amount={coin.amount} 
+                price={coin.price} 
+                isLoading={isProcessing === coin.amount}
+                onPurchase={() => handlePurchase(coin)}
+              />
+            ))}
+          </div>
+        );
+      }
+      if (type === 'offers' && category === 'lifesteal') {
+        return (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <OfferCard 
+              offer={{ 
+                id: 'void-combo',
+                name: "Void Combo", 
+                desc: "Void Rank + 3200 Coins Package", 
+                price: "699₹", 
+                realPrice: "948₹", 
+                badge: 'Launch Special', 
+                gradient: 'from-zinc-900 to-primary/10' 
+              }} 
+              isLoading={isProcessing === 'void-combo'}
+              onPurchase={() => handlePurchase({ id: 'void-combo', name: 'Void Combo', price: '699₹', category: 'Lifesteal' })}
+            />
+            <OfferCard 
+              offer={{ 
+                id: 'custom-combo',
+                name: "Custom Combo", 
+                desc: "Custom Rank + 3200 Coins Package", 
+                price: "900₹", 
+                realPrice: "1148₹", 
+                badge: 'Best Value', 
+                gradient: 'from-primary/20 to-yellow-500/20' 
+              }} 
+              isLoading={isProcessing === 'custom-combo'}
+              onPurchase={() => handlePurchase({ id: 'custom-combo', name: 'Custom Combo', price: '900₹', category: 'Lifesteal' })}
+            />
+          </div>
+        );
+      }
+      return <ComingSoonSection mode={`${category} ${type}`} />;
+    }
     
     return (
       <motion.div 
@@ -130,7 +223,7 @@ export default function StorePage() {
                   isLoading={isProcessing === item.id}
                   onPurchase={() => handlePurchase(item)}
                 />
-              ) : type === 'bundle' ? (
+              ) : type === 'offers' ? (
                 <OfferCard 
                   offer={{ 
                     id: item.id,
@@ -176,7 +269,7 @@ export default function StorePage() {
             <div className="inline-flex items-center gap-3 px-6 py-2 rounded-full bg-primary/10 border border-primary/30 mb-8">
               <Clock className="size-4 text-primary" />
               <span className="text-[10px] md:text-xs font-black uppercase tracking-[0.2em] text-primary">
-                {appliedCoupon ? `Applied: ${appliedCoupon.code} (-${appliedCoupon.percent}%)` : "Launch Special: Extra 10% OFF on all items!"}
+                {appliedCoupon ? `Applied: ${appliedCoupon.code} (-${appliedCoupon.percent}%)` : "Launch Week Special: Extra 10% OFF on all Ranks & Coins!"}
               </span>
             </div>
             <h1 className="text-6xl md:text-8xl font-black uppercase font-headline mb-6 tracking-tighter">
@@ -227,9 +320,9 @@ export default function StorePage() {
                       <TabsTrigger value="offers" className="border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:text-primary rounded-none bg-transparent font-black uppercase tracking-widest px-0 pb-2">Special Offers</TabsTrigger>
                     </TabsList>
                   </div>
-                  <TabsContent value="ranks">{renderItems(cat, 'rank')}</TabsContent>
+                  <TabsContent value="ranks">{renderItems(cat, 'ranks')}</TabsContent>
                   <TabsContent value="coins">{renderItems(cat, 'coins')}</TabsContent>
-                  <TabsContent value="offers">{renderItems(cat, 'bundle')}</TabsContent>
+                  <TabsContent value="offers">{renderItems(cat, 'offers')}</TabsContent>
                 </Tabs>
               </TabsContent>
             ))}
@@ -328,7 +421,7 @@ function ComingSoonSection({ mode }: { mode: string }) {
     <motion.div 
       initial={{ opacity: 0, scale: 0.95 }}
       animate={{ opacity: 1, scale: 1 }}
-      className="py-24 flex flex-col items-center justify-center text-center space-y-6 bg-white/5 rounded-[3rem] border border-white/5"
+      className="py-24 flex flex-col items-center justify-center text-center space-y-6 bg-white/5 rounded-[3rem] border border-white/5 w-full"
     >
       <motion.div 
         animate={{ y: [0, -10, 0] }}

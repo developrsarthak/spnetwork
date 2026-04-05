@@ -30,18 +30,9 @@ service cloud.firestore {
     }
 
     match /posts/{postId} {
-      // REQUIRED for useCollection / queries
-      // Explicitly allow list for authenticated users
-      allow list: if isSignedIn();
-
-      // Single document read
-      allow get: if isSignedIn();
-      
-      // Signed in users can create posts
+      // News should be public for guests to see
+      allow read, list: if true;
       allow create: if isSignedIn();
-      
-      // Only admins or the author can update/delete
-      // Note: matches 'authorId' field in Post entity schema
       allow update, delete: if isAdmin() || isOwner(resource.data.authorId);
     }
 
