@@ -27,6 +27,7 @@ service cloud.firestore {
 
     match /posts/{postId} {
       // Explicitly allow public reading (get and list) for server announcements
+      // Re-applying rules to ensure guest access for news feed
       allow get, list: if true;
       allow create: if isAdmin();
       allow update, delete: if isAdmin() || (isSignedIn() && resource.data.authorId == request.auth.uid);

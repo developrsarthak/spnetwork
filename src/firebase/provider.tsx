@@ -77,6 +77,7 @@ export const FirebaseProvider: React.FC<FirebaseProviderProps> = ({
       return;
     }
 
+    // Blocking render until auth status is settled to prevent guest permission errors
     const unsubscribe = onAuthStateChanged(
       auth,
       (firebaseUser) => { 
