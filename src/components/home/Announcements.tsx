@@ -12,7 +12,6 @@ export function Announcements() {
   
   const postsQuery = useMemoFirebase(() => {
     if (isUserLoading) return null;
-    if (!firestore) return null;
     return query(
       collection(firestore, 'posts'), 
       where('isPublished', '==', true),
