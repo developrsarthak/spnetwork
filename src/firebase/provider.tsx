@@ -53,7 +53,8 @@ export const FirebaseContext = createContext<FirebaseContextState | undefined>(u
 
 /**
  * FirebaseProvider manages and provides Firebase services and user authentication state.
- * It waits for the auth state to be determined (authReady) before rendering children.
+ * It waits for the auth state to be determined (authReady) before rendering children
+ * to prevent hydration mismatches and premature data fetching.
  */
 export const FirebaseProvider: React.FC<FirebaseProviderProps> = ({
   children,
@@ -103,11 +104,11 @@ export const FirebaseProvider: React.FC<FirebaseProviderProps> = ({
     };
   }, [firebaseApp, firestore, auth, userAuthState]);
 
-  // Block rendering until auth status is known
+  // Block rendering until auth status is known to prevent unauthorized data fetch attempts
   if (!authReady) {
     return (
       <div className="min-h-screen bg-black flex items-center justify-center">
-        <div className="size-12 rounded-full border-2 border-primary/20 border-t-primary animate-spin" />
+        <div className="size-10 rounded-full border-2 border-primary/20 border-t-primary animate-spin" />
       </div>
     );
   }

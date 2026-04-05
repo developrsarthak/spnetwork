@@ -26,24 +26,24 @@ service cloud.firestore {
     }
 
     match /posts/{postId} {
-      // Allow public reading of announcements
-      allow read: if true;
+      // Explicitly allow public reading (get and list) for server announcements
+      allow get, list: if true;
       allow create: if isAdmin();
       allow update, delete: if isAdmin() || (isSignedIn() && resource.data.authorId == request.auth.uid);
     }
 
     match /staff_members/{staffMemberId} {
-      allow read: if true;
+      allow get, list: if true;
       allow write: if isAdmin();
     }
 
     match /vote_links/{voteLinkId} {
-      allow read: if true;
+      allow get, list: if true;
       allow write: if isAdmin();
     }
 
     match /store_items/{itemId} {
-      allow read: if true;
+      allow get, list: if true;
       allow write: if isAdmin();
     }
 
