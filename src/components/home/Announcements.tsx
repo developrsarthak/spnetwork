@@ -12,8 +12,9 @@ export function Announcements() {
   const firestore = useFirestore();
   
   const postsQuery = useMemoFirebase(() => {
-    // Guard: only attempt query if auth state is resolved and firestore is ready
-    if (isUserLoading || !firestore) return null;
+    // Guard: only attempt query if auth state is resolved, firestore is ready, and user is authenticated
+    // This prevents "Missing or insufficient permissions" for unauthenticated visitors
+    if (isUserLoading || !firestore || !user) return null;
     
     return query(
       collection(firestore, 'posts'), 
@@ -21,7 +22,7 @@ export function Announcements() {
       orderBy('createdAt', 'desc'), 
       limit(1)
     );
-  }, [firestore, isUserLoading]);
+  }, [firestore, isUserLoading, user]);
 
   const { data: posts, isLoading: isPostsLoading } = useCollection(postsQuery);
   const featuredPost = posts?.[0];
@@ -52,6 +53,32 @@ export function Announcements() {
     }
   } : defaultPost;
 
+  // If no user is logged in, we show a CTA or the default post as a preview
+  // Note: Based on security rules, actual posts require login to view.
+  if (!user && !isUserLoading) {
+    return (
+      <section className="pt-0 pb-8">
+        <div className="container mx-auto px-4 lg:px-8 max-w-5xl">
+          <motion.div 
+            initial={{ opacity: 0, y: 40 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="glass-card rounded-3xl p-12 flex flex-col items-center justify-center text-center border-dashed border-primary/20"
+          >
+            <div className="size-16 rounded-full bg-primary/10 flex items-center justify-center text-primary mb-6">
+              <Newspaper className="size-8" />
+            </div>
+            <h2 className="text-2xl font-black uppercase tracking-tighter mb-4">Latest Announcements</h2>
+            <p className="text-white/40 font-medium mb-8 max-w-md">Login to your account to view the latest network updates and community news.</p>
+            <div className="flex gap-4">
+              <a href="/auth/login" className="px-8 py-3 bg-primary text-black font-black uppercase rounded-xl hover:scale-105 transition-transform text-xs">Login</a>
+              <a href="/auth/register" className="px-8 py-3 border border-white/10 font-black uppercase rounded-xl hover:bg-white/5 transition-colors text-xs">Register</a>
+            </div>
+          </motion.div>
+        </div>
+      </section>
+    );
+  }
+
   return (
     <section className="pt-0 pb-8">
       <div className="container mx-auto px-4 lg:px-8 max-w-5xl">
@@ -69,7 +96,6 @@ export function Announcements() {
               transition={{ duration: 0.8, ease: "easeOut" }}
               className="glass-card rounded-3xl p-6 md:p-10 overflow-hidden border border-white/5 bg-white/5 backdrop-blur-sm"
             >
-              {/* Post Header */}
               <div className="flex flex-col md:flex-row md:items-start justify-between gap-6 mb-8">
                 <div className="flex items-center gap-3 mb-2 md:mb-0">
                   <div className="size-8 rounded-lg bg-primary/10 flex items-center justify-center text-primary">
@@ -99,7 +125,6 @@ export function Announcements() {
                 </div>
               </div>
 
-              {/* Featured Image */}
               <motion.div 
                 whileHover={{ scale: 1.01 }}
                 transition={{ type: "spring", stiffness: 300, damping: 20 }}
@@ -114,7 +139,6 @@ export function Announcements() {
                 />
               </motion.div>
 
-              {/* Post Content */}
               <div className="space-y-6 text-white/70 text-base leading-relaxed mb-10 line-clamp-4">
                 <p className="flex items-center gap-2 font-bold text-primary italic">
                   <span className="opacity-50 text-xl">📄</span> Latest Broadcast:
@@ -122,7 +146,6 @@ export function Announcements() {
                 <div className="text-white/60 whitespace-pre-wrap">{post.content}</div>
               </div>
 
-              {/* Post Footer */}
               <div className="flex items-center justify-between py-6 border-t border-white/5">
                 <div className="flex items-center gap-8">
                   <div className="flex items-center gap-2 text-white/40 font-bold text-xs uppercase tracking-tighter cursor-default">

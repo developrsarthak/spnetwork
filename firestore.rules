@@ -30,8 +30,12 @@ service cloud.firestore {
     }
 
     match /posts/{postId} {
-      // Explicitly allow reading and listing for all authenticated users
-      allow get, list: if isSignedIn();
+      // REQUIRED for useCollection / queries
+      // Explicitly allow list for authenticated users
+      allow list: if isSignedIn();
+
+      // Single document read
+      allow get: if isSignedIn();
       
       // Signed in users can create posts
       allow create: if isSignedIn();
