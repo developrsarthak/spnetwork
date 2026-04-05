@@ -454,7 +454,7 @@ function AdminItemRow({ item, collectionName, fields }: any) {
               className={cn(
                 "transition-transform duration-500",
                 isBustOrFull 
-                  ? "object-cover object-top scale-[2.5] origin-top translate-y-4 group-hover:scale-[2.7]" 
+                  ? "object-cover object-top scale-[3.0] origin-top translate-y-5 group-hover:scale-[3.2]" 
                   : "object-contain p-1.5 group-hover:scale-105"
               )}
               unoptimized
