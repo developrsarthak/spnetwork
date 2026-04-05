@@ -30,9 +30,9 @@ service cloud.firestore {
     }
 
     match /posts/{postId} {
-      // Allow public list/get so news feed works for everyone
-      allow read, list: if true;
-      allow create: if isSignedIn();
+      // Explicitly allow list and get for public access
+      allow read, list, get: if true;
+      allow create: if isAdmin();
       allow update, delete: if isAdmin() || (isSignedIn() && resource.data.authorId == request.auth.uid);
     }
 
