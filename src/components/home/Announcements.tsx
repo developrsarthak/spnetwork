@@ -53,7 +53,7 @@ export function Announcements() {
     <section className="pt-0 pb-4">
       <div className="container mx-auto px-4 lg:px-8 max-w-5xl">
         <AnimatePresence mode="wait">
-          {isPostsLoading ? (
+          {isPostsLoading || isUserLoading ? (
             <div className="glass-card rounded-3xl p-8 flex flex-col items-center justify-center text-white/20">
               <div className="size-10 border-2 border-primary/20 border-t-primary rounded-full animate-spin mb-4" />
               <span className="text-[10px] font-black uppercase tracking-[0.3em]">Retrieving Intel...</span>

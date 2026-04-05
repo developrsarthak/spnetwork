@@ -204,7 +204,7 @@ export default function StorePage() {
 
     const filtered = storeItems?.filter(item => item.category?.toLowerCase() === category.toLowerCase() && item.type === type) || [];
     
-    if (isLoading) return <div className="py-24 flex justify-center"><Loader2 className="animate-spin text-primary" /></div>;
+    if (isLoading || isUserLoading) return <div className="py-24 flex justify-center"><Loader2 className="animate-spin text-primary" /></div>;
 
     if (filtered.length === 0) {
       if (type === 'ranks') {

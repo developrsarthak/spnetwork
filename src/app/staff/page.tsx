@@ -54,7 +54,7 @@ export default function StaffPage() {
             </p>
           </motion.div>
 
-          {isLoading ? (
+          {isLoading || isUserLoading ? (
             <div className="py-24 flex flex-col items-center justify-center text-white/20">
               <Loader2 className="size-8 animate-spin mb-4 text-primary" />
               <span className="text-xs font-black uppercase tracking-widest">Loading...</span>
@@ -115,7 +115,7 @@ export default function StaffPage() {
                 </div>
               )}
 
-              {(!staff || staff.length === 0) && !isLoading && (
+              {(!staff || staff.length === 0) && !isLoading && !isUserLoading && (
                 <div className="py-24 text-center border-2 border-dashed border-white/5 rounded-[2.5rem]">
                   <p className="text-white/20 font-black uppercase tracking-widest text-xs">No active staff members found.</p>
                 </div>

@@ -68,7 +68,7 @@ export default function VotePage() {
               className="glass-card rounded-3xl p-8 space-y-4"
             >
               <h3 className="text-xl font-bold uppercase tracking-tight mb-4">Voting Links</h3>
-              {isLoading ? (
+              {isLoading || isUserLoading ? (
                 <div className="py-12 flex flex-col items-center justify-center text-white/20">
                   <Loader2 className="size-8 animate-spin mb-4" />
                   <span className="text-xs font-black uppercase tracking-widest">Loading Sites...</span>
