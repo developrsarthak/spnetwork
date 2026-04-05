@@ -88,14 +88,15 @@
       "properties": {
         "id": { "type": "string" },
         "userId": { "type": "string" },
-        "username": { "type": "string" },
+        "username": { "type": "string", "description": "The Minecraft In-Game Name provided during checkout." },
         "itemName": { "type": "string" },
         "price": { "type": "string" },
         "category": { "type": "string" },
+        "platform": { "type": "string", "enum": ["java", "pe"] },
         "createdAt": { "type": "string", "format": "date-time" },
         "status": { "type": "string" }
       },
-      "required": ["id", "userId", "username", "itemName", "price", "createdAt"]
+      "required": ["id", "userId", "username", "itemName", "price", "createdAt", "platform"]
     },
     "Promotion": {
       "$schema": "http://json-schema.org/draft-07/schema#",

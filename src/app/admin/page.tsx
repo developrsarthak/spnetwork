@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useRef } from 'react';
@@ -13,7 +14,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useFirestore, useCollection, useUser, useDoc, useMemoFirebase } from "@/firebase";
 import { collection, doc, query, orderBy } from "firebase/firestore";
-import { ShieldCheck, Plus, Trash2, Edit, Save, Ticket, Users, Store, ExternalLink, Newspaper, ShoppingCart } from "lucide-react";
+import { ShieldCheck, Plus, Trash2, Edit, Save, Ticket, Users, Store, ExternalLink, Newspaper, ShoppingCart, Smartphone, Monitor } from "lucide-react";
 import { setDocumentNonBlocking, deleteDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { useToast } from "@/hooks/use-toast";
 import Link from 'next/link';
@@ -271,9 +272,10 @@ export default function AdminPage() {
                     <CardContent className="p-0">
                       <div className="overflow-x-auto">
                         <Table>
-                          <TableHeader className="bg-white/5 border-b border-white/5">
+                          <TableHeader className="bg-zinc-950 border-b border-white/5">
                             <TableRow className="border-none hover:bg-transparent">
                               <TableHead className="text-primary font-black uppercase text-[10px] tracking-widest px-8 h-14">Identity</TableHead>
+                              <TableHead className="text-primary font-black uppercase text-[10px] tracking-widest h-14">Platform</TableHead>
                               <TableHead className="text-primary font-black uppercase text-[10px] tracking-widest h-14">Resource</TableHead>
                               <TableHead className="text-primary font-black uppercase text-[10px] tracking-widest h-14">Value</TableHead>
                               <TableHead className="text-primary font-black uppercase text-[10px] tracking-widest h-14">Timestamp</TableHead>
@@ -288,6 +290,18 @@ export default function AdminPage() {
                                       <Image src={`https://mc-heads.net/avatar/${order.username}/40`} alt="P" fill unoptimized />
                                     </div>
                                     <span className="font-black text-xs text-white">{order.username}</span>
+                                  </div>
+                                </TableCell>
+                                <TableCell>
+                                  <div className="flex items-center gap-2">
+                                    {order.platform === 'java' ? (
+                                      <Monitor className="size-3 text-cyan-400" />
+                                    ) : (
+                                      <Smartphone className="size-3 text-green-400" />
+                                    )}
+                                    <span className="text-[10px] font-black uppercase tracking-widest text-white/60">
+                                      {order.platform || 'N/A'}
+                                    </span>
                                   </div>
                                 </TableCell>
                                 <TableCell className="font-bold text-xs text-white/60">{order.itemName}</TableCell>

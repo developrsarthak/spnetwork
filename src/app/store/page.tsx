@@ -6,7 +6,9 @@ import { Footer } from "@/components/layout/Footer";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { 
   ShoppingBag, 
   Clock, 
@@ -21,9 +23,10 @@ import {
   Trash2, 
   CreditCard,
   Plus,
-  Minus
+  Minus,
+  User
 } from "lucide-react";
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { useFirestore, useCollection, useUser, useMemoFirebase } from "@/firebase";
 import { collection, query, orderBy, where, doc } from "firebase/firestore";
@@ -69,6 +72,16 @@ export default function StorePage() {
   const [appliedCoupon, setAppliedCoupon] = useState<{ code: string, percent: number } | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
   const firestore = useFirestore();
+
+  // Checkout Info
+  const [ign, setIgn] = useState("");
+  const [platform, setPlatform] = useState<string>("");
+
+  useEffect(() => {
+    if (user?.displayName && !ign) {
+      setIgn(user.displayName);
+    }
+  }, [user, ign]);
 
   // Cart State
   const [cart, setCart] = useState<any[]>([]);
@@ -135,6 +148,24 @@ export default function StorePage() {
 
     if (cart.length === 0) return;
 
+    if (!ign.trim()) {
+      toast({ 
+        variant: "destructive", 
+        title: "IGN Required", 
+        description: "Please enter your Minecraft In-Game Name to receive items." 
+      });
+      return;
+    }
+
+    if (!platform) {
+      toast({ 
+        variant: "destructive", 
+        title: "Platform Required", 
+        description: "Please select whether you play on Java or PE." 
+      });
+      return;
+    }
+
     setIsProcessing(true);
     
     // Process each item in cart as an order
@@ -143,7 +174,8 @@ export default function StorePage() {
       setDocumentNonBlocking(doc(firestore, 'orders', orderId), {
         id: orderId,
         userId: user.uid,
-        username: user.displayName || user.email || "Player",
+        username: ign,
+        platform: platform,
         itemName: `${item.quantity}x ${item.name || item.amount}`,
         price: `${parseInt(item.price.replace(/[^\d]/g, '')) * item.quantity}₹`,
         createdAt: new Date().toISOString(),
@@ -341,7 +373,46 @@ export default function StorePage() {
                   </div>
                 </ScrollArea>
 
-                <SheetFooter className="p-6 bg-white/5 border-t border-white/5 flex-col sm:flex-col gap-4">
+                {/* Identity & Platform Collection */}
+                <div className="px-6 py-6 border-t border-white/5 bg-white/5 space-y-6">
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-black uppercase tracking-[0.2em] text-white/40 flex items-center gap-2">
+                      <User className="size-3" /> Minecraft In-Game Name
+                    </Label>
+                    <Input 
+                      placeholder="e.g. Dream, Technoblade" 
+                      value={ign}
+                      onChange={(e) => setIgn(e.target.value)}
+                      className="bg-black/40 border-white/10 rounded-xl h-12 text-xs font-bold focus:border-primary/50"
+                    />
+                  </div>
+                  
+                  <div className="space-y-3">
+                    <Label className="text-[10px] font-black uppercase tracking-[0.2em] text-white/40">Select Platform</Label>
+                    <RadioGroup 
+                      value={platform} 
+                      onValueChange={setPlatform} 
+                      className="flex gap-3"
+                    >
+                      <div 
+                        className={`flex items-center space-x-2 bg-black/40 px-4 py-3 rounded-xl border transition-all flex-1 cursor-pointer ${platform === 'java' ? 'border-primary bg-primary/5' : 'border-white/10 hover:border-white/20'}`}
+                        onClick={() => setPlatform('java')}
+                      >
+                        <RadioGroupItem value="java" id="java" className="border-white/20" />
+                        <Label htmlFor="java" className="font-black text-[10px] uppercase tracking-widest cursor-pointer">JAVA</Label>
+                      </div>
+                      <div 
+                        className={`flex items-center space-x-2 bg-black/40 px-4 py-3 rounded-xl border transition-all flex-1 cursor-pointer ${platform === 'pe' ? 'border-primary bg-primary/5' : 'border-white/10 hover:border-white/20'}`}
+                        onClick={() => setPlatform('pe')}
+                      >
+                        <RadioGroupItem value="pe" id="pe" className="border-white/20" />
+                        <Label htmlFor="pe" className="font-black text-[10px] uppercase tracking-widest cursor-pointer">PE / Bedrock</Label>
+                      </div>
+                    </RadioGroup>
+                  </div>
+                </div>
+
+                <SheetFooter className="p-6 bg-zinc-950 border-t border-white/5 flex-col sm:flex-col gap-4">
                   <div className="space-y-2 w-full">
                     <div className="flex justify-between text-xs font-bold text-white/40 uppercase tracking-widest">
                       <span>Subtotal</span>
