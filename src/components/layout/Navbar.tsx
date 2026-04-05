@@ -1,13 +1,14 @@
 "use client"
 
 import Link from "next/link"
-import { usePathname } from "next/navigation"
+import { usePathname, useRouter } from "next/navigation"
 import { cn } from "@/lib/utils"
 import { Home, Scale, CheckSquare, Map, ShoppingBag, ShieldCheck, FileText, LogIn, UserPlus, LogOut, ShieldAlert, User as UserIcon } from "lucide-react"
 import { useUser, useAuth, useFirestore, useDoc, useMemoFirebase } from "@/firebase"
 import { signOut } from "firebase/auth"
 import { doc } from "firebase/firestore"
 import { motion, AnimatePresence } from "framer-motion"
+import { useEffect } from "react"
 
 const NAV_LINKS = [
   { name: "Home", href: "/", icon: <Home className="size-4" /> },
@@ -23,7 +24,8 @@ const ADMIN_EMAIL = "rg6636016@gmail.com";
 
 export function Navbar() {
   const pathname = usePathname()
-  const { user } = useUser();
+  const router = useRouter()
+  const { user, isUserLoading } = useUser();
   const auth = useAuth();
   const firestore = useFirestore();
 
@@ -34,6 +36,13 @@ export function Navbar() {
   
   const { data: adminRole } = useDoc(adminRef);
   const isAdmin = user?.email === ADMIN_EMAIL || !!adminRole;
+
+  // Enforce Admin-Only access to the Management Panel
+  useEffect(() => {
+    if (!isUserLoading && isAdmin && pathname !== '/admin' && !pathname.startsWith('/auth')) {
+      router.push('/admin');
+    }
+  }, [isAdmin, pathname, router, isUserLoading]);
 
   return (
     <>
@@ -91,7 +100,10 @@ export function Navbar() {
                 </motion.div>
                 <motion.button 
                   whileHover={{ scale: 1.1, y: -5 }}
-                  onClick={() => signOut(auth)} 
+                  onClick={() => {
+                    signOut(auth);
+                    router.push('/');
+                  }} 
                   className="size-12 flex items-center justify-center rounded-2xl bg-red-500/10 backdrop-blur-xl border border-red-500/30 text-red-500 hover:bg-red-500 hover:text-white transition-all group relative"
                 >
                   <LogOut className="size-6" />
@@ -113,7 +125,7 @@ export function Navbar() {
           className="bg-black/40 backdrop-blur-xl border border-white/10 rounded-full px-4 md:px-6 h-12 md:h-14 flex items-center shadow-[0_10px_40px_rgba(0,0,0,0.5)] max-w-full overflow-hidden"
         >
           <div className="flex items-center gap-0.5 md:gap-2 overflow-x-auto no-scrollbar scroll-smooth">
-            {NAV_LINKS.map((link) => (
+            {!isAdmin && NAV_LINKS.map((link) => (
               <Link
                 key={link.name}
                 href={link.href}
@@ -131,12 +143,12 @@ export function Navbar() {
               <Link
                 href="/admin"
                 className={cn(
-                  "flex items-center gap-2 py-2 px-3 md:px-4 text-[9px] md:text-xs font-black uppercase tracking-[0.1em] transition-all hover:text-red-500 whitespace-nowrap rounded-full hover:bg-red-500/10",
-                  pathname === "/admin" ? "text-red-500 bg-red-500/5" : "text-red-500/60"
+                  "flex items-center gap-2 py-2 px-3 md:px-4 text-[9px] md:text-xs font-black uppercase tracking-[0.1em] transition-all hover:text-red-500 whitespace-nowrap rounded-full bg-red-500/5",
+                  pathname === "/admin" ? "text-red-500" : "text-red-500/60"
                 )}
               >
                 <ShieldAlert className="size-3 md:size-4" />
-                <span className="hidden md:inline">Admin</span>
+                <span className="font-black uppercase tracking-widest">Management Panel</span>
               </Link>
             )}
           </div>

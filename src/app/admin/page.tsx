@@ -199,7 +199,7 @@ export default function AdminPage() {
             </TabsList>
 
             <AnimatePresence mode="wait">
-              <TabsContent key="staff-content" value="staff" className="mt-0 outline-none">
+              <TabsContent key="staff-tab" value="staff" className="mt-0 outline-none">
                 <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.2 }}>
                   <Card className="bg-white/5 border-white/10 text-white rounded-[2.5rem] overflow-hidden shadow-2xl">
                     <CardHeader className="flex flex-row items-center justify-between p-8 border-b border-white/5">
@@ -236,7 +236,7 @@ export default function AdminPage() {
                 </motion.div>
               </TabsContent>
 
-              <TabsContent key="news-content" value="news" className="mt-0 outline-none">
+              <TabsContent key="news-tab" value="news" className="mt-0 outline-none">
                 <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.2 }}>
                   <Card className="bg-white/5 border-white/10 text-white rounded-[2.5rem] overflow-hidden shadow-2xl">
                     <CardHeader className="flex flex-row items-center justify-between p-8 border-b border-white/5">
@@ -262,7 +262,7 @@ export default function AdminPage() {
                 </motion.div>
               </TabsContent>
 
-              <TabsContent key="orders-content" value="orders" className="mt-0 outline-none">
+              <TabsContent key="orders-tab" value="orders" className="mt-0 outline-none">
                 <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.2 }}>
                   <Card className="bg-white/5 border-white/10 text-white rounded-[2.5rem] overflow-hidden shadow-2xl">
                     <CardHeader className="p-8 border-b border-white/5">
@@ -305,7 +305,7 @@ export default function AdminPage() {
                 </motion.div>
               </TabsContent>
 
-              <TabsContent key="coupons-content" value="coupons" className="mt-0 outline-none">
+              <TabsContent key="coupons-tab" value="coupons" className="mt-0 outline-none">
                 <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.2 }}>
                   <Card className="bg-white/5 border-white/10 text-white rounded-[2.5rem] overflow-hidden shadow-2xl">
                     <CardHeader className="flex flex-row items-center justify-between p-8 border-b border-white/5">
@@ -332,7 +332,7 @@ export default function AdminPage() {
                 </motion.div>
               </TabsContent>
 
-              <TabsContent key="votes-content" value="votes" className="mt-0 outline-none">
+              <TabsContent key="votes-tab" value="votes" className="mt-0 outline-none">
                 <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.2 }}>
                   <Card className="bg-white/5 border-white/10 text-white rounded-[2.5rem] overflow-hidden shadow-2xl">
                     <CardHeader className="flex flex-row items-center justify-between p-8 border-b border-white/5">
@@ -365,7 +365,7 @@ export default function AdminPage() {
                 </motion.div>
               </TabsContent>
 
-              <TabsContent key="store-content" value="store" className="mt-0 outline-none">
+              <TabsContent key="store-tab" value="store" className="mt-0 outline-none">
                 <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.2 }}>
                   <Card className="bg-white/5 border-white/10 text-white rounded-[2.5rem] overflow-hidden shadow-2xl">
                     <CardHeader className="flex flex-col md:flex-row items-center justify-between p-8 border-b border-white/5 gap-6">
