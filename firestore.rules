@@ -29,36 +29,35 @@ service cloud.firestore {
     }
 
     match /posts/{postId} {
-      // Explicitly allow list and get for authenticated users to resolve listing errors
-      allow list: if isSignedIn();
-      allow get: if isSignedIn();
+      // Explicitly allow read (list/get) for everyone to ensure news feed works publicly
+      allow read: if true;
       
       // Management restricted to network administrators
       allow create, update, delete: if isAdmin();
     }
 
     match /staff_members/{staffMemberId} {
-      allow list, get: if true;
+      allow read: if true;
       allow write: if isAdmin();
     }
 
     match /vote_links/{voteLinkId} {
-      allow list, get: if true;
+      allow read: if true;
       allow write: if isAdmin();
     }
 
     match /store_items/{itemId} {
-      allow list, get: if true;
+      allow read: if true;
       allow write: if isAdmin();
     }
 
     match /promotions/{promotionId} {
-      allow list, get: if true;
+      allow read: if true;
       allow write: if isAdmin();
     }
 
     match /coupons/{couponId} {
-      allow list, get: if true;
+      allow read: if true;
       allow write: if isAdmin();
     }
   }
