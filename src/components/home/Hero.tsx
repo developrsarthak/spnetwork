@@ -86,14 +86,14 @@ export function Hero() {
     <section 
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      className="relative min-h-[70vh] md:min-h-[80vh] flex flex-col items-center justify-center pt-28 md:pt-36 pb-6 overflow-hidden"
+      className="relative min-h-[40vh] md:min-h-[50vh] flex flex-col items-center justify-center pt-20 md:pt-24 pb-0 overflow-hidden"
     >
       <AnimatePresence>
         {isAdmin && (
           <motion.div 
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="absolute top-24 md:top-28 z-30"
+            className="absolute top-20 md:top-24 z-30"
           >
             <Button asChild variant="outline" className="h-8 rounded-full bg-red-500/10 border-red-500/20 text-red-500 hover:bg-red-500 hover:text-white transition-all text-[9px] font-black uppercase tracking-widest gap-2 backdrop-blur-md shadow-2xl">
               <Link href="/admin">
@@ -110,11 +110,11 @@ export function Hero() {
           src={heroBg}
           alt="Hero Background"
           fill
-          className="object-cover opacity-30 scale-110"
+          className="object-cover opacity-50 scale-110"
           priority
           unoptimized
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-black/95 via-transparent to-black" />
+        <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-transparent to-black/70" />
       </motion.div>
 
       <div className="container relative z-10 mx-auto px-4 flex flex-col items-center max-w-7xl">
@@ -169,7 +169,7 @@ export function Hero() {
             <motion.div 
               animate={{ y: [0, -10, 0] }}
               transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
-              className="relative w-[240px] md:w-[320px] aspect-[3/2]"
+              className="relative w-[200px] md:w-[280px] aspect-[3/2]"
             >
               <div className="absolute inset-0 bg-primary/10 blur-[80px] rounded-full scale-75" />
               <Image 
