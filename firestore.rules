@@ -26,24 +26,24 @@ service cloud.firestore {
     }
 
     match /posts/{postId} {
-      // Allow public reading for server announcements
-      allow get, list: if true;
+      // Explicitly allow public reading for server announcements
+      allow read: if true;
       allow create: if isAdmin();
       allow update, delete: if isAdmin() || (isSignedIn() && resource.data.authorId == request.auth.uid);
     }
 
     match /staff_members/{staffMemberId} {
-      allow get, list: if true;
+      allow read: if true;
       allow write: if isAdmin();
     }
 
     match /vote_links/{voteLinkId} {
-      allow get, list: if true;
+      allow read: if true;
       allow write: if isAdmin();
     }
 
     match /store_items/{itemId} {
-      allow get, list: if true;
+      allow read: if true;
       allow write: if isAdmin();
     }
 
@@ -55,12 +55,12 @@ service cloud.firestore {
     }
 
     match /promotions/{promotionId} {
-      allow get, list: if true;
+      allow read: if true;
       allow write: if isAdmin();
     }
 
     match /coupons/{couponId} {
-      allow get, list: if true;
+      allow read: if true;
       allow write: if isAdmin();
     }
   }
