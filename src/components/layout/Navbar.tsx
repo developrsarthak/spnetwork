@@ -35,7 +35,7 @@ export function Navbar() {
   const { data: adminRole } = useDoc(adminRef);
   const isAdmin = user?.email === ADMIN_EMAIL || !!adminRole;
 
-  // Enforce Admin Restriction: Redirect from player pages to admin panel
+  // Enforce Admin Restriction
   useEffect(() => {
     if (!isUserLoading && isAdmin && pathname !== '/admin' && !pathname.startsWith('/auth')) {
       router.push('/admin');
@@ -45,7 +45,7 @@ export function Navbar() {
   return (
     <>
       {/* Floating Auth Dock - Positioned at the far left edge on desktop */}
-      <div className="fixed bottom-6 md:bottom-auto md:left-2 md:top-1/2 md:-translate-y-1/2 left-1/2 -translate-x-1/2 md:translate-x-0 z-50">
+      <div className="fixed bottom-6 md:bottom-auto md:left-1 md:top-1/2 md:-translate-y-1/2 left-1/2 -translate-x-1/2 md:translate-x-0 z-50">
         <div className="flex flex-row md:flex-col gap-4 p-2 md:p-0 bg-black/60 md:bg-transparent backdrop-blur-xl md:backdrop-blur-none border border-white/10 md:border-none rounded-[2rem] md:rounded-none shadow-2xl md:shadow-none">
           <AnimatePresence mode="wait">
             {!user ? (

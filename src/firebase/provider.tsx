@@ -67,10 +67,14 @@ export const FirebaseProvider: React.FC<FirebaseProviderProps> = ({
     userError: null,
   });
 
+  // Track if auth has settled once
+  const [authReady, setAuthReady] = useState(false);
+
   // Effect to subscribe to Firebase auth state changes
   useEffect(() => {
     if (!auth) { 
       setUserAuthState({ user: null, isUserLoading: false, userError: new Error("Auth service not provided.") });
+      setAuthReady(true);
       return;
     }
 
@@ -78,10 +82,12 @@ export const FirebaseProvider: React.FC<FirebaseProviderProps> = ({
       auth,
       (firebaseUser) => { 
         setUserAuthState({ user: firebaseUser, isUserLoading: false, userError: null });
+        setAuthReady(true);
       },
       (error) => { 
         console.error("FirebaseProvider: onAuthStateChanged error:", error);
         setUserAuthState({ user: null, isUserLoading: false, userError: error });
+        setAuthReady(true);
       }
     );
     return () => unsubscribe(); 
@@ -101,14 +107,18 @@ export const FirebaseProvider: React.FC<FirebaseProviderProps> = ({
     };
   }, [firebaseApp, firestore, auth, userAuthState]);
 
+  if (!authReady) {
+    return (
+      <div className="min-h-screen bg-black flex items-center justify-center">
+        <div className="size-12 rounded-full border-2 border-primary/20 border-t-primary animate-spin" />
+      </div>
+    );
+  }
+
   return (
     <FirebaseContext.Provider value={contextValue}>
       <FirebaseErrorListener />
-      {userAuthState.isUserLoading ? (
-        <div className="min-h-screen bg-black flex items-center justify-center">
-          <div className="size-12 rounded-full border-2 border-primary/20 border-t-primary animate-spin" />
-        </div>
-      ) : children}
+      {children}
     </FirebaseContext.Provider>
   );
 };
