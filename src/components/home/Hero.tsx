@@ -1,4 +1,3 @@
-
 "use client"
 
 import { Play, ChevronDown, ShieldAlert } from "lucide-react"
@@ -73,7 +72,7 @@ export function Hero() {
     mouseY.set(0)
   }
 
-  const heroBg = PlaceHolderImages.find(img => img.id === "hero-bg")?.imageUrl || "https://picsum.photos/seed/mc-dark-bg/1920/1080"
+  const heroBg = PlaceHolderImages.find(img => img.id === "hero-bg")?.imageUrl || "https://i.ibb.co/vxM6cdCT/bg.png"
   const logoImg = "https://i.ibb.co/Q7gsbjWp/logo.png"
 
   const copyIp = () => {

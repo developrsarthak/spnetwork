@@ -37,7 +37,7 @@ export function Navbar() {
   const { data: adminRole } = useDoc(adminRef);
   const isAdmin = user?.email === ADMIN_EMAIL || !!adminRole;
 
-  // Enforce Admin-Only access to the Management Panel
+  // Enforce Admin Restriction: Redirect from player pages to admin panel
   useEffect(() => {
     if (!isUserLoading && isAdmin && pathname !== '/admin' && !pathname.startsWith('/auth')) {
       router.push('/admin');
