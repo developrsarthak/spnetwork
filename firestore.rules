@@ -31,8 +31,9 @@ service cloud.firestore {
     }
 
     match /posts/{postId} {
-      // Publicly allow reading and listing of news posts
-      allow read, list: if true;
+      // Explicitly allow public reading and listing of news posts.
+      // This ensures the homepage announcements can be viewed by all visitors.
+      allow get, list: if true;
       
       // Only signed in users can create posts
       allow create: if isSignedIn();
