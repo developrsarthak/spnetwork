@@ -80,6 +80,23 @@
       },
       "required": ["id", "name", "price", "category", "type", "order"]
     },
+    "Order": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Order",
+      "type": "object",
+      "description": "Represents a purchase record from the store.",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "username": { "type": "string" },
+        "itemName": { "type": "string" },
+        "price": { "type": "string" },
+        "category": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "status": { "type": "string" }
+      },
+      "required": ["id", "userId", "username", "itemName", "price", "createdAt"]
+    },
     "Promotion": {
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "Promotion",
@@ -119,6 +136,7 @@
       { "path": "/staff_members/{staffMemberId}", "definition": { "entityName": "StaffMember", "schema": { "$ref": "#/backend/entities/StaffMember" } } },
       { "path": "/vote_links/{voteLinkId}", "definition": { "entityName": "VoteLink", "schema": { "$ref": "#/backend/entities/VoteLink" } } },
       { "path": "/store_items/{itemId}", "definition": { "entityName": "StoreItem", "schema": { "$ref": "#/backend/entities/StoreItem" } } },
+      { "path": "/orders/{orderId}", "definition": { "entityName": "Order", "schema": { "$ref": "#/backend/entities/Order" } } },
       { "path": "/promotions/{promotionId}", "definition": { "entityName": "Promotion", "schema": { "$ref": "#/backend/entities/Promotion" } } },
       { "path": "/coupons/{couponId}", "definition": { "entityName": "Coupon", "schema": { "$ref": "#/backend/entities/Coupon" } } }
     ]

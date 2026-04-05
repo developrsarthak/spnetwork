@@ -26,14 +26,19 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
-import { useFirestore, useCollection, useMemoFirebase } from "@/firebase";
-import { collection, query, orderBy, where } from "firebase/firestore";
+import { useFirestore, useCollection, useUser, useMemoFirebase } from "@/firebase";
+import { collection, query, orderBy, where, doc } from "firebase/firestore";
+import { setDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { motion, AnimatePresence } from "framer-motion";
+import { useRouter } from "next/navigation";
 
 export default function StorePage() {
   const { toast } = useToast();
+  const { user } = useUser();
+  const router = useRouter();
   const [coupon, setCoupon] = useState("");
   const [appliedCoupon, setAppliedCoupon] = useState<{ code: string, percent: number } | null>(null);
+  const [isProcessing, setIsProcessing] = useState<string | null>(null);
   const firestore = useFirestore();
 
   const storeQuery = useMemoFirebase(() => query(collection(firestore, 'store_items'), orderBy('order', 'asc')), [firestore]);
@@ -50,6 +55,42 @@ export default function StorePage() {
     } else {
       toast({ variant: "destructive", title: "Invalid Code", description: "This coupon does not exist or is inactive." });
     }
+  };
+
+  const handlePurchase = (item: any) => {
+    if (!user) {
+      toast({
+        variant: "destructive",
+        title: "Login Required",
+        description: "Please sign in to your account to make purchases.",
+      });
+      router.push('/auth/login');
+      return;
+    }
+
+    setIsProcessing(item.id);
+    
+    const orderId = doc(collection(firestore, 'orders')).id;
+    const orderData = {
+      id: orderId,
+      userId: user.uid,
+      username: user.displayName || user.email || "Unknown Player",
+      itemName: item.name,
+      price: item.price,
+      category: item.category || "General",
+      createdAt: new Date().toISOString(),
+      status: "Success"
+    };
+
+    setDocumentNonBlocking(doc(firestore, 'orders', orderId), orderData, { merge: true });
+
+    setTimeout(() => {
+      setIsProcessing(null);
+      toast({
+        title: "Purchase Successful!",
+        description: `Thank you for supporting SPNETWORK! ${item.name} has been added to your account.`,
+      });
+    }, 1000);
   };
 
   const renderItems = (category: string, type: string) => {
@@ -83,16 +124,26 @@ export default function StorePage() {
               transition={{ delay: i * 0.05 }}
             >
               {type === 'coins' ? (
-                <CoinCard amount={item.name} price={item.price} />
+                <CoinCard 
+                  amount={item.name} 
+                  price={item.price} 
+                  isLoading={isProcessing === item.id}
+                  onPurchase={() => handlePurchase(item)}
+                />
               ) : type === 'bundle' ? (
-                <OfferCard offer={{ 
-                  name: item.name, 
-                  desc: item.features?.join(', ') || 'Special bundle package', 
-                  price: item.price, 
-                  realPrice: item.discountPrice, 
-                  badge: item.isPopular ? 'Most Popular' : 'Special Offer', 
-                  gradient: 'from-primary/20 to-yellow-500/20' 
-                }} />
+                <OfferCard 
+                  offer={{ 
+                    id: item.id,
+                    name: item.name, 
+                    desc: item.features?.join(', ') || 'Special bundle package', 
+                    price: item.price, 
+                    realPrice: item.discountPrice, 
+                    badge: item.isPopular ? 'Most Popular' : 'Special Offer', 
+                    gradient: 'from-primary/20 to-yellow-500/20' 
+                  }} 
+                  isLoading={isProcessing === item.id}
+                  onPurchase={() => handlePurchase(item)}
+                />
               ) : (
                 <StoreItemCard 
                   title={item.name} 
@@ -100,6 +151,8 @@ export default function StorePage() {
                   features={item.features || []} 
                   color={item.color || 'text-primary'} 
                   icon={<Trophy className={`size-7 ${item.color || 'text-primary'}`} />} 
+                  isLoading={isProcessing === item.id}
+                  onPurchase={() => handlePurchase(item)}
                 />
               )}
             </motion.div>
@@ -188,7 +241,7 @@ export default function StorePage() {
   );
 }
 
-function StoreItemCard({ title, price, features, color, icon }: any) {
+function StoreItemCard({ title, price, features, color, icon, isLoading, onPurchase }: any) {
   return (
     <div className="glass-card rounded-[2rem] p-8 border-white/5 hover:border-primary/40 transition-all duration-300 flex flex-col group relative overflow-hidden h-full">
       <div className="absolute -right-8 -top-8 size-32 bg-primary/5 rounded-full blur-3xl group-hover:bg-primary/10 transition-colors" />
@@ -206,12 +259,19 @@ function StoreItemCard({ title, price, features, color, icon }: any) {
           </li>
         ))}
       </ul>
-      <Button variant="outline" className="w-full h-12 rounded-xl border-white/10 hover:bg-primary hover:text-primary-foreground text-sm uppercase font-black tracking-widest transition-all">Purchase</Button>
+      <Button 
+        variant="outline" 
+        onClick={onPurchase}
+        disabled={isLoading}
+        className="w-full h-12 rounded-xl border-white/10 hover:bg-primary hover:text-primary-foreground text-sm uppercase font-black tracking-widest transition-all"
+      >
+        {isLoading ? <Loader2 className="size-4 animate-spin" /> : "Purchase"}
+      </Button>
     </div>
   );
 }
 
-function CoinCard({ amount, price }: any) {
+function CoinCard({ amount, price, isLoading, onPurchase }: any) {
   return (
     <div className="glass-card rounded-2xl p-6 flex flex-col gap-6 hover:border-primary/30 transition-all group cursor-pointer bg-white/5 border-white/5 h-full">
       <div className="flex items-center justify-between">
@@ -222,12 +282,18 @@ function CoinCard({ amount, price }: any) {
         <div className="text-2xl font-black uppercase tracking-tight text-white">{amount}</div>
         <div className="text-lg text-primary font-black">{price}</div>
       </div>
-      <Button className="w-full bg-white/5 hover:bg-primary hover:text-primary-foreground border-none text-xs font-black uppercase mt-auto">Add to Cart</Button>
+      <Button 
+        onClick={onPurchase}
+        disabled={isLoading}
+        className="w-full bg-white/5 hover:bg-primary hover:text-primary-foreground border-none text-xs font-black uppercase mt-auto"
+      >
+        {isLoading ? <Loader2 className="size-4 animate-spin" /> : "Add to Cart"}
+      </Button>
     </div>
   );
 }
 
-function OfferCard({ offer }: any) {
+function OfferCard({ offer, isLoading, onPurchase }: any) {
   return (
     <div className={`glass-card relative overflow-hidden rounded-[2.5rem] p-10 border-white/10 hover:border-primary/40 transition-all duration-500 group bg-gradient-to-br ${offer.gradient} h-full flex flex-col`}>
       <div className="absolute top-8 right-8">
@@ -244,7 +310,13 @@ function OfferCard({ offer }: any) {
             <span className="text-5xl font-black text-white">{offer.price}</span>
             {offer.realPrice && <span className="text-2xl text-white/30 line-through">{offer.realPrice}</span>}
           </div>
-          <Button className="w-full h-16 bg-primary hover:bg-primary/90 text-black font-black text-xl rounded-2xl uppercase tracking-widest shadow-[0_0_30px_rgba(127,255,0,0.2)] group-hover:shadow-[0_0_40px_rgba(127,255,0,0.4)] transition-all">Buy Bundle</Button>
+          <Button 
+            onClick={onPurchase}
+            disabled={isLoading}
+            className="w-full h-16 bg-primary hover:bg-primary/90 text-black font-black text-xl rounded-2xl uppercase tracking-widest shadow-[0_0_30px_rgba(127,255,0,0.2)] group-hover:shadow-[0_0_40px_rgba(127,255,0,0.4)] transition-all"
+          >
+            {isLoading ? <Loader2 className="size-6 animate-spin" /> : "Buy Bundle"}
+          </Button>
         </div>
       </div>
     </div>

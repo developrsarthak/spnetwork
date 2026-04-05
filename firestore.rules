@@ -31,11 +31,8 @@ service cloud.firestore {
     }
 
     match /posts/{postId} {
-      // Explicitly allow list for useCollection queries
-      allow list: if isSignedIn();
-      // Explicitly allow get for individual post reads
-      allow get: if isSignedIn();
-      
+      // Explicitly allow list and get for all players
+      allow list, get: if true;
       allow create: if isSignedIn() && request.resource.data.authorId == request.auth.uid;
       allow update, delete: if isAdmin() || isOwner(resource.data.authorId);
     }
@@ -53,6 +50,17 @@ service cloud.firestore {
     match /store_items/{itemId} {
       allow list, get: if true;
       allow write: if isAdmin();
+    }
+
+    match /orders/{orderId} {
+      // Only admins can see all orders
+      allow list: if isAdmin();
+      // Users can see their own orders
+      allow get: if isSignedIn() && (request.auth.uid == resource.data.userId || isAdmin());
+      // Authenticated users can create orders (purchases)
+      allow create: if isSignedIn();
+      // Orders cannot be edited or deleted by users
+      allow update, delete: if isAdmin();
     }
 
     match /promotions/{promotionId} {

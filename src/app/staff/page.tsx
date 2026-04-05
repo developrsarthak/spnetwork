@@ -157,7 +157,7 @@ export default function StaffPage() {
                                   className={cn(
                                     "transition-transform duration-500",
                                     isBustOrFull 
-                                      ? "object-cover object-top scale-[3.0] origin-top translate-y-5 group-hover:scale-[3.2]" 
+                                      ? "object-cover object-top scale-[3.0] origin-top translate-y-2 group-hover:scale-[3.2]" 
                                       : "object-contain p-1.5 group-hover:scale-105"
                                   )} 
                                   data-ai-hint="minecraft skin"
@@ -181,65 +181,6 @@ export default function StaffPage() {
                   </div>
                 );
               })}
-
-              {staff?.some(m => !displayedMemberIds.has(m.id)) && (
-                <div className="space-y-6">
-                  <motion.div 
-                    initial={{ opacity: 0, x: -20 }}
-                    whileInView={{ opacity: 1, x: 0 }}
-                    viewport={{ once: true }}
-                    className="flex items-center gap-4"
-                  >
-                    <h2 className="text-xl font-black uppercase tracking-tight text-white/40">
-                      Team Members
-                    </h2>
-                    <div className="h-px flex-1 bg-white/5" />
-                  </motion.div>
-                  
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                    {staff.filter(m => !displayedMemberIds.has(m.id)).map((member, mIdx) => {
-                      const isBustOrFull = member.viewType === 'body' || member.viewType === 'player';
-                      return (
-                        <motion.div 
-                          key={member.id} 
-                          initial={{ opacity: 0, scale: 0.95 }}
-                          whileInView={{ opacity: 1, scale: 1 }}
-                          viewport={{ once: true }}
-                          transition={{ delay: mIdx * 0.05 }}
-                          whileHover={{ y: -4, scale: 1.01 }}
-                          className="flex items-center gap-5 p-3 rounded-xl bg-white/5 border border-white/5 hover:border-white/10 transition-all group overflow-hidden relative shadow-xl h-24"
-                        >
-                          <div className={cn(
-                            "relative shrink-0 rounded-lg overflow-hidden bg-black/40 border border-white/5 transition-all duration-300",
-                            isBustOrFull ? "w-16 aspect-[3/4]" : "size-16"
-                          )}>
-                            <Image 
-                              src={getAvatarUrl(member)} 
-                              alt={member.name} 
-                              fill 
-                              className={cn(
-                                "transition-transform duration-500",
-                                isBustOrFull 
-                                  ? "object-cover object-top scale-[3.0] origin-top translate-y-5 group-hover:scale-[3.2]" 
-                                  : "object-contain p-1.5 group-hover:scale-105"
-                              )} 
-                              unoptimized 
-                            />
-                          </div>
-                          <div className="flex flex-col gap-0.5 min-w-0">
-                            <span className="text-lg font-black tracking-tight truncate text-white/80">
-                              {member.name}
-                            </span>
-                            <span className="text-[9px] uppercase font-black tracking-[0.2em] text-white/20">
-                              {member.role}
-                            </span>
-                          </div>
-                        </motion.div>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
             </div>
           )}
         </div>

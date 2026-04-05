@@ -11,9 +11,10 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useFirestore, useCollection, useUser, useDoc, useMemoFirebase } from "@/firebase";
 import { collection, doc, query, orderBy } from "firebase/firestore";
-import { ShieldCheck, Plus, Trash2, Edit, Save, Ticket, Users, Store, ExternalLink, Upload, Loader2, Newspaper } from "lucide-react";
+import { ShieldCheck, Plus, Trash2, Edit, Save, Ticket, Users, Store, ExternalLink, Upload, Loader2, Newspaper, ShoppingCart, Clock, User as UserIcon } from "lucide-react";
 import { setDocumentNonBlocking, deleteDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { useToast } from "@/hooks/use-toast";
 import Link from 'next/link';
@@ -41,12 +42,14 @@ export default function AdminPage() {
   const storeQuery = useMemoFirebase(() => query(collection(firestore, 'store_items'), orderBy('order', 'asc')), [firestore]);
   const postsQuery = useMemoFirebase(() => query(collection(firestore, 'posts'), orderBy('createdAt', 'desc')), [firestore]);
   const couponsQuery = useMemoFirebase(() => collection(firestore, 'coupons'), [firestore]);
+  const ordersQuery = useMemoFirebase(() => query(collection(firestore, 'orders'), orderBy('createdAt', 'desc')), [firestore]);
 
   const { data: staff } = useCollection(staffQuery);
   const { data: votes } = useCollection(voteQuery);
   const { data: storeItems } = useCollection(storeQuery);
   const { data: posts } = useCollection(postsQuery);
   const { data: coupons } = useCollection(couponsQuery);
+  const { data: orders, isLoading: isOrdersLoading } = useCollection(ordersQuery);
 
   if (isUserLoading || isAdminRoleLoading) return <div className="min-h-screen bg-black flex items-center justify-center text-primary font-bold uppercase tracking-widest animate-pulse">Verifying Identity...</div>;
   
@@ -172,6 +175,9 @@ export default function AdminPage() {
               <TabsTrigger value="news" className="rounded-xl font-black uppercase tracking-widest text-xs px-6 data-[state=active]:bg-primary data-[state=active]:text-black gap-2">
                 <Newspaper className="size-4" /> News
               </TabsTrigger>
+              <TabsTrigger value="orders" className="rounded-xl font-black uppercase tracking-widest text-xs px-6 data-[state=active]:bg-primary data-[state=active]:text-black gap-2">
+                <ShoppingCart className="size-4" /> Orders
+              </TabsTrigger>
               <TabsTrigger value="coupons" className="rounded-xl font-black uppercase tracking-widest text-xs px-6 data-[state=active]:bg-primary data-[state=active]:text-black gap-2">
                 <Ticket className="size-4" /> Coupons
               </TabsTrigger>
@@ -255,6 +261,66 @@ export default function AdminPage() {
                           ]} 
                         />
                       ))}
+                    </CardContent>
+                  </Card>
+                </motion.div>
+              </TabsContent>
+
+              <TabsContent value="orders">
+                <motion.div initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }}>
+                  <Card className="bg-white/5 border-white/10 text-white rounded-[2.5rem] overflow-hidden">
+                    <CardHeader className="p-8 border-b border-white/5">
+                      <CardTitle className="font-black uppercase tracking-tighter">Purchase History</CardTitle>
+                    </CardHeader>
+                    <CardContent className="p-8">
+                      {isOrdersLoading ? (
+                        <div className="flex justify-center p-12">
+                          <Loader2 className="size-8 animate-spin text-primary" />
+                        </div>
+                      ) : orders?.length === 0 ? (
+                        <div className="text-center py-12 text-white/20 font-black uppercase tracking-widest">No orders recorded yet.</div>
+                      ) : (
+                        <div className="rounded-2xl border border-white/5 overflow-hidden">
+                          <Table>
+                            <TableHeader className="bg-white/5">
+                              <TableRow className="border-white/5 hover:bg-transparent">
+                                <TableHead className="text-primary font-black uppercase text-[10px] tracking-widest">Player</TableHead>
+                                <TableHead className="text-primary font-black uppercase text-[10px] tracking-widest">Item</TableHead>
+                                <TableHead className="text-primary font-black uppercase text-[10px] tracking-widest">Price</TableHead>
+                                <TableHead className="text-primary font-black uppercase text-[10px] tracking-widest">Date</TableHead>
+                                <TableHead className="text-primary font-black uppercase text-[10px] tracking-widest text-right">Status</TableHead>
+                              </TableRow>
+                            </TableHeader>
+                            <TableBody>
+                              {orders?.map((order) => (
+                                <TableRow key={order.id} className="border-white/5 hover:bg-white/5">
+                                  <TableCell>
+                                    <div className="flex items-center gap-3">
+                                      <div className="size-8 rounded-lg bg-primary/10 flex items-center justify-center text-primary">
+                                        <UserIcon className="size-4" />
+                                      </div>
+                                      <span className="font-black text-xs">{order.username}</span>
+                                    </div>
+                                  </TableCell>
+                                  <TableCell className="font-bold text-xs">{order.itemName}</TableCell>
+                                  <TableCell className="font-black text-primary text-xs">{order.price}</TableCell>
+                                  <TableCell className="text-[10px] text-white/40 uppercase font-bold">
+                                    <div className="flex items-center gap-2">
+                                      <Clock className="size-3" />
+                                      {new Date(order.createdAt).toLocaleDateString()}
+                                    </div>
+                                  </TableCell>
+                                  <TableCell className="text-right">
+                                    <span className="text-[10px] font-black uppercase tracking-widest px-2 py-1 rounded-full bg-green-500/10 text-green-400 border border-green-400/20">
+                                      {order.status || 'Success'}
+                                    </span>
+                                  </TableCell>
+                                </TableRow>
+                              ))}
+                            </TableBody>
+                          </Table>
+                        </div>
+                      )}
                     </CardContent>
                   </Card>
                 </motion.div>
@@ -454,7 +520,7 @@ function AdminItemRow({ item, collectionName, fields }: any) {
               className={cn(
                 "transition-transform duration-500",
                 isBustOrFull 
-                  ? "object-cover object-top scale-[3.0] origin-top translate-y-5 group-hover:scale-[3.2]" 
+                  ? "object-cover object-top scale-[3.0] origin-top translate-y-2 group-hover:scale-[3.2]" 
                   : "object-contain p-1.5 group-hover:scale-105"
               )}
               unoptimized
