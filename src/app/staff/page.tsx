@@ -79,8 +79,6 @@ export default function StaffPage() {
     );
   };
 
-  const displayedMemberIds = new Set();
-
   return (
     <div className="flex flex-col min-h-screen bg-background">
       <Navbar />
@@ -107,11 +105,7 @@ export default function StaffPage() {
           ) : (
             <div className="space-y-16">
               {groups.map((group) => {
-                const members = staff?.filter(m => {
-                  const match = isMemberInGroup(m.role, group.role);
-                  if (match) displayedMemberIds.add(m.id);
-                  return match;
-                }) || [];
+                const members = staff?.filter(m => isMemberInGroup(m.role, group.role)) || [];
                 
                 if (members.length === 0) return null;
 
@@ -157,7 +151,7 @@ export default function StaffPage() {
                                   className={cn(
                                     "transition-transform duration-500",
                                     isBustOrFull 
-                                      ? "object-cover object-top scale-[3.0] origin-top translate-y-2 group-hover:scale-[3.2]" 
+                                      ? "object-cover object-top scale-[3.5] origin-top translate-y-3 group-hover:scale-[3.7]" 
                                       : "object-contain p-1.5 group-hover:scale-105"
                                   )} 
                                   data-ai-hint="minecraft skin"

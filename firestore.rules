@@ -31,51 +31,45 @@ service cloud.firestore {
     }
 
     match /posts/{postId} {
-      // Explicitly allow list for queries and get for single docs
-      // email_verified is not required here to ensure this specific user can access it
-      allow list: if isSignedIn();
-      allow get: if isSignedIn() || true; // Public can see individual news if direct link exists
+      // Publicly allow reading and listing of news posts
+      allow read, list: if true;
       
-      // Only signed in users can create posts, and they must be the author
-      allow create: if isSignedIn() && request.resource.data.authorId == request.auth.uid;
+      // Only signed in users can create posts
+      allow create: if isSignedIn();
       
-      // Only admins or the owner can update/delete
+      // Only admins or the author can update/delete
       allow update, delete: if isAdmin() || isOwner(resource.data.authorId);
     }
 
     match /staff_members/{staffMemberId} {
-      allow list, get: if true;
+      allow read, list: if true;
       allow write: if isAdmin();
     }
 
     match /vote_links/{voteLinkId} {
-      allow list, get: if true;
+      allow read, list: if true;
       allow write: if isAdmin();
     }
 
     match /store_items/{itemId} {
-      allow list, get: if true;
+      allow read, list: if true;
       allow write: if isAdmin();
     }
 
     match /orders/{orderId} {
-      // Only admins can see all orders
       allow list: if isAdmin();
-      // Users can see their own orders
       allow get: if isSignedIn() && (request.auth.uid == resource.data.userId || isAdmin());
-      // Authenticated users can create orders (purchases)
       allow create: if isSignedIn();
-      // Orders cannot be edited or deleted by users
       allow update, delete: if isAdmin();
     }
 
     match /promotions/{promotionId} {
-      allow list, get: if true;
+      allow read, list: if true;
       allow write: if isAdmin();
     }
 
     match /coupons/{couponId} {
-      allow list, get: if true;
+      allow read, list: if true;
       allow write: if isAdmin();
     }
   }
