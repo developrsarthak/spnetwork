@@ -86,7 +86,7 @@ export function Hero() {
     <section 
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      className="relative min-h-[40vh] md:min-h-[50vh] flex flex-col items-center justify-center pt-20 md:pt-24 pb-0 overflow-hidden"
+      className="relative min-h-[35vh] md:min-h-[45vh] flex flex-col items-center justify-center pt-24 md:pt-32 pb-4 overflow-hidden"
     >
       <AnimatePresence>
         {isAdmin && (
@@ -110,11 +110,11 @@ export function Hero() {
           src={heroBg}
           alt="Hero Background"
           fill
-          className="object-cover opacity-50 scale-110"
+          className="object-cover opacity-20 scale-110"
           priority
           unoptimized
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-transparent to-black/70" />
+        <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-transparent to-black/60" />
       </motion.div>
 
       <div className="container relative z-10 mx-auto px-4 flex flex-col items-center max-w-7xl">
@@ -169,7 +169,7 @@ export function Hero() {
             <motion.div 
               animate={{ y: [0, -10, 0] }}
               transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
-              className="relative w-[200px] md:w-[280px] aspect-[3/2]"
+              className="relative w-[180px] md:w-[240px] aspect-[3/2]"
             >
               <div className="absolute inset-0 bg-primary/10 blur-[80px] rounded-full scale-75" />
               <Image 
