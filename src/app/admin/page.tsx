@@ -29,7 +29,7 @@ export default function AdminPage() {
   const { toast } = useToast();
 
   const adminRoleRef = useMemoFirebase(() => {
-    if (!user || !firestore || isUserLoading) return null;
+    if (isUserLoading || !user || !firestore) return null;
     return doc(firestore, 'admin_roles', user.uid);
   }, [user, firestore, isUserLoading]);
   
