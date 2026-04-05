@@ -4,7 +4,7 @@
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import Image from "next/image";
-import { Crown, ShieldCheck, Star, Sword, Heart, Users as UsersIcon, Loader2 } from "lucide-react";
+import { Crown, ShieldCheck, Star, Sword, Heart, Users as UsersIcon, Loader2, Code } from "lucide-react";
 import { useFirestore, useCollection, useMemoFirebase } from "@/firebase";
 import { collection, query, orderBy } from "firebase/firestore";
 import { motion } from "framer-motion";
@@ -19,18 +19,10 @@ export default function StaffPage() {
     { role: "Founder", label: "Owners", color: "text-cyan-400", bg: "bg-cyan-400/5", icon: <Crown className="size-4 md:size-5" />, aliases: ['owner', 'owners', 'founder'] },
     { role: "Management", label: "Managers", color: "text-red-500", bg: "bg-red-500/5", icon: <ShieldCheck className="size-4 md:size-5" />, aliases: ['manager', 'management', 'sr-admin'] },
     { role: "Administrator", label: "Admins", color: "text-red-400", bg: "bg-red-400/5", icon: <Star className="size-4 md:size-5" />, aliases: ['admin', 'admins', 'administrator'] },
+    { role: "Developer", label: "Developers", color: "text-blue-400", bg: "bg-blue-400/5", icon: <Code className="size-4 md:size-5" />, aliases: ['dev', 'developer', 'developers'] },
     { role: "Moderator", label: "Moderators", color: "text-primary", bg: "bg-primary/5", icon: <Sword className="size-4 md:size-5" />, aliases: ['mod', 'mods', 'moderator', 'moderators'] },
     { role: "Helper", label: "Helpers", color: "text-accent", bg: "bg-accent/5", icon: <Heart className="size-4 md:size-5" />, aliases: ['helper', 'helpers'] }
   ];
-
-  const getAvatarUrl = (member: any) => {
-    if (member.skinSource === 'custom' && member.avatarUrl && member.avatarUrl.trim().length > 5) {
-      return member.avatarUrl.trim();
-    }
-    const ign = (member.name || 'Steve').trim();
-    const type = member.viewType || 'head';
-    return `https://mc-heads.net/${type}/${ign}/400`;
-  };
 
   const isMemberInGroup = (memberRole: string, group: any) => {
     const m = (memberRole || "").toLowerCase().trim();
@@ -98,7 +90,7 @@ export default function StaffPage() {
                 );
               })}
 
-              {/* Catch-all for other roles (Builders, Devs, etc) */}
+              {/* Catch-all for other roles (Builders, Designers, etc) */}
               {staff && staff.some(m => !displayedIds.has(m.id)) && (
                 <div className="space-y-6">
                   <motion.div initial={{ opacity: 0, x: -20 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} className="flex items-center gap-4">
