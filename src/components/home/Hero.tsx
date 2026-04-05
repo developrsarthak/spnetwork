@@ -86,7 +86,7 @@ export function Hero() {
     <section 
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      className="relative min-h-[20vh] md:min-h-[25vh] flex flex-col items-center justify-center pt-12 md:pt-16 pb-0 overflow-hidden"
+      className="relative min-h-fit flex flex-col items-center justify-center pt-10 md:pt-14 pb-0 overflow-hidden"
     >
       <AnimatePresence>
         {isAdmin && (
@@ -110,11 +110,10 @@ export function Hero() {
           src={heroBg}
           alt="Hero Background"
           fill
-          className="object-cover opacity-30 scale-110"
+          className="object-cover opacity-20 scale-110"
           priority
           unoptimized
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-black/10 via-transparent to-black/20" />
       </motion.div>
 
       <div className="container relative z-10 mx-auto px-4 flex flex-col items-center max-w-7xl">

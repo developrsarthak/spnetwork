@@ -26,7 +26,7 @@ export default function Home() {
         
         <motion.div 
           style={{ scale }}
-          className="bg-[#0a0a0a] border-y border-white/5 relative z-20"
+          className="bg-transparent relative z-20 mt-[-20px] md:mt-[-40px]"
         >
           <Announcements />
           
