@@ -1,26 +1,29 @@
-
 "use client"
 
 import Image from "next/image"
 import { Eye, MessageSquare, Share2, Newspaper } from "lucide-react"
 import { PlaceHolderImages } from "@/lib/placeholder-images"
 import { motion, AnimatePresence } from "framer-motion"
-import { useFirestore, useCollection, useMemoFirebase } from "@/firebase"
+import { useFirestore, useCollection, useMemoFirebase, useUser } from "@/firebase"
 import { collection, query, orderBy, limit, where } from "firebase/firestore"
 
 export function Announcements() {
+  const { user, isUserLoading } = useUser();
   const firestore = useFirestore();
-  const postsQuery = useMemoFirebase(() => 
-    query(
+  
+  const postsQuery = useMemoFirebase(() => {
+    // Guard: only attempt query if auth state is resolved and firestore is ready
+    if (isUserLoading || !firestore) return null;
+    
+    return query(
       collection(firestore, 'posts'), 
       where('isPublished', '==', true),
       orderBy('createdAt', 'desc'), 
       limit(1)
-    ), 
-    [firestore]
-  );
+    );
+  }, [firestore, isUserLoading]);
 
-  const { data: posts, isLoading } = useCollection(postsQuery);
+  const { data: posts, isLoading: isPostsLoading } = useCollection(postsQuery);
   const featuredPost = posts?.[0];
 
   const defaultPost = {
@@ -53,7 +56,7 @@ export function Announcements() {
     <section className="pt-0 pb-8">
       <div className="container mx-auto px-4 lg:px-8 max-w-5xl">
         <AnimatePresence mode="wait">
-          {isLoading ? (
+          {(isPostsLoading || isUserLoading) ? (
             <div className="glass-card rounded-3xl p-12 flex flex-col items-center justify-center text-white/20">
               <div className="size-10 border-2 border-primary/20 border-t-primary rounded-full animate-spin mb-4" />
               <span className="text-[10px] font-black uppercase tracking-[0.3em]">Retrieving Intel...</span>

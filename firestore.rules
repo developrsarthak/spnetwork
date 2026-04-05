@@ -1,4 +1,3 @@
-
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -31,14 +30,14 @@ service cloud.firestore {
     }
 
     match /posts/{postId} {
-      // Explicitly allow public reading and listing of news posts.
-      // This ensures the homepage announcements can be viewed by all visitors.
-      allow get, list: if true;
+      // Explicitly allow reading and listing for all authenticated users
+      allow get, list: if isSignedIn();
       
-      // Only signed in users can create posts
+      // Signed in users can create posts
       allow create: if isSignedIn();
       
       // Only admins or the author can update/delete
+      // Note: matches 'authorId' field in Post entity schema
       allow update, delete: if isAdmin() || isOwner(resource.data.authorId);
     }
 
