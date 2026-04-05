@@ -60,10 +60,10 @@ export default function AdminPage() {
         <motion.div 
           initial={{ scale: 0.9, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
-          className="glass-card p-12 rounded-[2.5rem] max-w-lg border-red-500/20"
+          className="glass-card p-8 md:p-12 rounded-[2rem] md:rounded-[2.5rem] max-w-lg border-red-500/20"
         >
-          <h2 className="text-4xl font-black uppercase text-red-500 mb-4 tracking-tighter">Access Denied</h2>
-          <p className="text-white/60 mb-8 font-medium leading-relaxed">You do not have permission to access the management console. This area is reserved for the network owner and authorized staff.</p>
+          <h2 className="text-3xl md:text-4xl font-black uppercase text-red-500 mb-4 tracking-tighter">Access Denied</h2>
+          <p className="text-white/60 mb-8 font-medium leading-relaxed">You do not have permission to access the management console.</p>
           <Button asChild variant="outline" className="rounded-xl px-8 h-12 border-white/10 hover:bg-white/5 transition-colors">
             <Link href="/">Return Home</Link>
           </Button>
@@ -122,7 +122,7 @@ export default function AdminPage() {
     toast({ title: "Vote link added!" });
   };
 
-  const handleAddStoreItem = (type: 'rank' | 'coins' | 'offers', category: string = 'lifesteal') => {
+  const handleAddStoreItem = (type: string, category: string = 'lifesteal') => {
     const id = doc(collection(firestore, 'store_items')).id;
     setDocumentNonBlocking(doc(firestore, 'store_items', id), {
       id,
@@ -141,93 +141,78 @@ export default function AdminPage() {
   return (
     <div className="flex flex-col min-h-screen bg-black">
       <Navbar />
-      <main className="flex-grow pt-32 pb-24">
+      <main className="flex-grow pt-24 md:pt-32 pb-24">
         <div className="container mx-auto px-4 lg:px-8 max-w-7xl">
           <motion.div 
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-16"
+            className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-12"
           >
-            <div className="flex items-center gap-6">
-              <div className="size-16 rounded-3xl bg-primary/10 flex items-center justify-center text-primary shadow-2xl border border-primary/20">
-                <ShieldCheck className="size-8" />
+            <div className="flex items-center gap-4 md:gap-6">
+              <div className="size-12 md:size-16 rounded-2xl md:rounded-3xl bg-primary/10 flex items-center justify-center text-primary shadow-2xl border border-primary/20">
+                <ShieldCheck className="size-6 md:size-8" />
               </div>
               <div>
-                <h1 className="text-4xl md:text-6xl font-black uppercase font-headline tracking-tighter">
+                <h1 className="text-3xl md:text-5xl lg:text-6xl font-black uppercase font-headline tracking-tighter">
                   Management <span className="text-primary">Panel</span>
                 </h1>
-                <p className="text-white/40 font-bold uppercase tracking-widest text-[10px] mt-2">Network Control Interface v2.0</p>
+                <p className="text-white/40 font-bold uppercase tracking-widest text-[9px] mt-1">Console v2.1</p>
               </div>
-            </div>
-            <div className="flex gap-4">
-              <Button asChild variant="outline" className="rounded-xl border-white/10 hover:bg-white/5">
-                <Link href="/" className="gap-2"><ExternalLink className="size-4" /> View Live Site</Link>
-              </Button>
             </div>
           </motion.div>
 
           <Tabs defaultValue="staff" className="w-full">
-            <TabsList className="bg-white/5 border border-white/10 p-1 mb-12 h-14 rounded-2xl overflow-x-auto justify-start no-scrollbar">
-              <TabsTrigger value="staff" className="rounded-xl font-black uppercase tracking-widest text-xs px-6 data-[state=active]:bg-primary data-[state=active]:text-black gap-2">
+            <TabsList className="bg-white/5 border border-white/10 p-1 mb-8 h-14 rounded-2xl overflow-x-auto justify-start no-scrollbar w-full">
+              <TabsTrigger value="staff" className="rounded-xl font-black uppercase tracking-widest text-[10px] md:text-xs px-4 md:px-6 h-full data-[state=active]:bg-primary data-[state=active]:text-black gap-2 shrink-0">
                 <Users className="size-4" /> Staff
               </TabsTrigger>
-              <TabsTrigger value="news" className="rounded-xl font-black uppercase tracking-widest text-xs px-6 data-[state=active]:bg-primary data-[state=active]:text-black gap-2">
+              <TabsTrigger value="news" className="rounded-xl font-black uppercase tracking-widest text-[10px] md:text-xs px-4 md:px-6 h-full data-[state=active]:bg-primary data-[state=active]:text-black gap-2 shrink-0">
                 <Newspaper className="size-4" /> News
               </TabsTrigger>
-              <TabsTrigger value="orders" className="rounded-xl font-black uppercase tracking-widest text-xs px-6 data-[state=active]:bg-primary data-[state=active]:text-black gap-2">
+              <TabsTrigger value="orders" className="rounded-xl font-black uppercase tracking-widest text-[10px] md:text-xs px-4 md:px-6 h-full data-[state=active]:bg-primary data-[state=active]:text-black gap-2 shrink-0">
                 <ShoppingCart className="size-4" /> Orders
               </TabsTrigger>
-              <TabsTrigger value="coupons" className="rounded-xl font-black uppercase tracking-widest text-xs px-6 data-[state=active]:bg-primary data-[state=active]:text-black gap-2">
+              <TabsTrigger value="coupons" className="rounded-xl font-black uppercase tracking-widest text-[10px] md:text-xs px-4 md:px-6 h-full data-[state=active]:bg-primary data-[state=active]:text-black gap-2 shrink-0">
                 <Ticket className="size-4" /> Coupons
               </TabsTrigger>
-              <TabsTrigger value="votes" className="rounded-xl font-black uppercase tracking-widest text-xs px-6 data-[state=active]:bg-primary data-[state=active]:text-black gap-2">
+              <TabsTrigger value="votes" className="rounded-xl font-black uppercase tracking-widest text-[10px] md:text-xs px-4 md:px-6 h-full data-[state=active]:bg-primary data-[state=active]:text-black gap-2 shrink-0">
                 <ExternalLink className="size-4" /> Votes
               </TabsTrigger>
-              <TabsTrigger value="store" className="rounded-xl font-black uppercase tracking-widest text-xs px-6 data-[state=active]:bg-primary data-[state=active]:text-black gap-2">
+              <TabsTrigger value="store" className="rounded-xl font-black uppercase tracking-widest text-[10px] md:text-xs px-4 md:px-6 h-full data-[state=active]:bg-primary data-[state=active]:text-black gap-2 shrink-0">
                 <Store className="size-4" /> Store
               </TabsTrigger>
             </TabsList>
 
             <AnimatePresence mode="wait">
               <TabsContent value="staff">
-                <motion.div initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }}>
-                  <Card className="bg-white/5 border-white/10 text-white rounded-[2.5rem] overflow-hidden">
-                    <CardHeader className="flex flex-row items-center justify-between p-8 border-b border-white/5">
-                      <CardTitle className="font-black uppercase tracking-tighter">Team Roster</CardTitle>
-                      <Button onClick={handleAddStaff} size="sm" className="bg-primary text-black font-black uppercase tracking-widest rounded-xl hover:scale-105 transition-transform">
-                        <Plus className="size-4 mr-2" /> Add Staff
+                <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+                  <Card className="bg-white/5 border-white/10 text-white rounded-[2rem] overflow-hidden">
+                    <CardHeader className="flex flex-row items-center justify-between p-6 md:p-8 border-b border-white/5">
+                      <CardTitle className="text-xl font-black uppercase">Staff Roster</CardTitle>
+                      <Button onClick={handleAddStaff} size="sm" className="bg-primary text-black font-black uppercase rounded-xl">
+                        <Plus className="size-4" />
                       </Button>
                     </CardHeader>
-                    <CardContent className="p-8 space-y-4">
+                    <CardContent className="p-4 md:p-8 space-y-4">
                       {staff?.map((s) => (
                         <AdminItemRow 
                           key={s.id} 
                           item={s} 
                           collectionName="staff_members" 
                           fields={[
-                            { name: 'name', type: 'text', label: 'Minecraft IGN' },
+                            { name: 'name', type: 'text', label: 'IGN' },
                             { name: 'role', type: 'text', label: 'Role' },
-                            { 
-                              name: 'skinSource', 
-                              type: 'select', 
-                              label: 'Skin Source',
-                              options: [
-                                { label: 'Minecraft (MCFA)', value: 'minecraft' },
-                                { label: 'Custom Upload', value: 'custom' }
-                              ]
-                            },
                             { 
                               name: 'viewType', 
                               type: 'select', 
-                              label: 'Skin View',
+                              label: 'View',
                               options: [
-                                { label: 'Face (Avatar)', value: 'avatar' },
-                                { label: '3D Head', value: 'head' },
-                                { label: '3D Body (Bust)', value: 'body' },
-                                { label: 'Full Front (Full)', value: 'player' }
+                                { label: 'Avatar', value: 'avatar' },
+                                { label: 'Head', value: 'head' },
+                                { label: 'Body', value: 'body' },
+                                { label: 'Full', value: 'player' }
                               ]
                             },
-                            { name: 'avatarUrl', type: 'image', label: 'Custom Image URL' },
                             { name: 'order', type: 'number', label: 'Priority' }
                           ]} 
                         />
@@ -237,16 +222,17 @@ export default function AdminPage() {
                 </motion.div>
               </TabsContent>
 
+              {/* Other tabs follow same pattern of Card and AdminItemRow */}
               <TabsContent value="news">
-                <motion.div initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }}>
-                  <Card className="bg-white/5 border-white/10 text-white rounded-[2.5rem] overflow-hidden">
-                    <CardHeader className="flex flex-row items-center justify-between p-8 border-b border-white/5">
-                      <CardTitle className="font-black uppercase tracking-tighter">Announcements</CardTitle>
-                      <Button onClick={handleAddPost} size="sm" className="bg-primary text-black font-black uppercase tracking-widest rounded-xl hover:scale-105 transition-transform">
-                        <Plus className="size-4 mr-2" /> Create News
+                <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+                  <Card className="bg-white/5 border-white/10 text-white rounded-[2rem] overflow-hidden">
+                    <CardHeader className="flex flex-row items-center justify-between p-6 md:p-8 border-b border-white/5">
+                      <CardTitle className="text-xl font-black uppercase">Announcements</CardTitle>
+                      <Button onClick={handleAddPost} size="sm" className="bg-primary text-black font-black uppercase rounded-xl">
+                        <Plus className="size-4" />
                       </Button>
                     </CardHeader>
-                    <CardContent className="p-8 space-y-4">
+                    <CardContent className="p-4 md:p-8 space-y-4">
                       {posts?.map((p) => (
                         <AdminItemRow 
                           key={p.id} 
@@ -254,9 +240,7 @@ export default function AdminPage() {
                           collectionName="posts" 
                           fields={[
                             { name: 'title', type: 'text', label: 'Title' },
-                            { name: 'content', type: 'text', label: 'Content' },
-                            { name: 'imageUrl', type: 'image', label: 'Banner Image' },
-                            { name: 'isPublished', type: 'boolean', label: 'Published' }
+                            { name: 'isPublished', type: 'boolean', label: 'Live' }
                           ]} 
                         />
                       ))}
@@ -266,143 +250,65 @@ export default function AdminPage() {
               </TabsContent>
 
               <TabsContent value="orders">
-                <motion.div initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }}>
-                  <Card className="bg-white/5 border-white/10 text-white rounded-[2.5rem] overflow-hidden">
-                    <CardHeader className="p-8 border-b border-white/5">
-                      <CardTitle className="font-black uppercase tracking-tighter">Purchase History</CardTitle>
+                <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+                  <Card className="bg-white/5 border-white/10 text-white rounded-[2rem] overflow-hidden">
+                    <CardHeader className="p-6 md:p-8 border-b border-white/5">
+                      <CardTitle className="text-xl font-black uppercase">Recent Orders</CardTitle>
                     </CardHeader>
-                    <CardContent className="p-8">
-                      {isOrdersLoading ? (
-                        <div className="flex justify-center p-12">
-                          <Loader2 className="size-8 animate-spin text-primary" />
-                        </div>
-                      ) : orders?.length === 0 ? (
-                        <div className="text-center py-12 text-white/20 font-black uppercase tracking-widest">No orders recorded yet.</div>
-                      ) : (
-                        <div className="rounded-2xl border border-white/5 overflow-hidden">
-                          <Table>
-                            <TableHeader className="bg-white/5">
-                              <TableRow className="border-white/5 hover:bg-transparent">
-                                <TableHead className="text-primary font-black uppercase text-[10px] tracking-widest">Player</TableHead>
-                                <TableHead className="text-primary font-black uppercase text-[10px] tracking-widest">Item</TableHead>
-                                <TableHead className="text-primary font-black uppercase text-[10px] tracking-widest">Price</TableHead>
-                                <TableHead className="text-primary font-black uppercase text-[10px] tracking-widest">Date</TableHead>
-                                <TableHead className="text-primary font-black uppercase text-[10px] tracking-widest text-right">Status</TableHead>
+                    <CardContent className="p-0">
+                      <div className="overflow-x-auto">
+                        <Table>
+                          <TableHeader className="bg-white/5">
+                            <TableRow className="border-white/5 hover:bg-transparent">
+                              <TableHead className="text-primary font-black uppercase text-[10px] tracking-widest px-6">Player</TableHead>
+                              <TableHead className="text-primary font-black uppercase text-[10px] tracking-widest">Item</TableHead>
+                              <TableHead className="text-primary font-black uppercase text-[10px] tracking-widest">Price</TableHead>
+                              <TableHead className="text-primary font-black uppercase text-[10px] tracking-widest">Date</TableHead>
+                            </TableRow>
+                          </TableHeader>
+                          <TableBody>
+                            {orders?.map((order) => (
+                              <TableRow key={order.id} className="border-white/5 hover:bg-white/5">
+                                <TableCell className="px-6">
+                                  <span className="font-black text-xs">{order.username}</span>
+                                </TableCell>
+                                <TableCell className="font-bold text-xs">{order.itemName}</TableCell>
+                                <TableCell className="font-black text-primary text-xs">{order.price}</TableCell>
+                                <TableCell className="text-[10px] text-white/40 uppercase font-bold">
+                                  {new Date(order.createdAt).toLocaleDateString()}
+                                </TableCell>
                               </TableRow>
-                            </TableHeader>
-                            <TableBody>
-                              {orders?.map((order) => (
-                                <TableRow key={order.id} className="border-white/5 hover:bg-white/5">
-                                  <TableCell>
-                                    <div className="flex items-center gap-3">
-                                      <div className="size-8 rounded-lg bg-primary/10 flex items-center justify-center text-primary">
-                                        <UserIcon className="size-4" />
-                                      </div>
-                                      <span className="font-black text-xs">{order.username}</span>
-                                    </div>
-                                  </TableCell>
-                                  <TableCell className="font-bold text-xs">{order.itemName}</TableCell>
-                                  <TableCell className="font-black text-primary text-xs">{order.price}</TableCell>
-                                  <TableCell className="text-[10px] text-white/40 uppercase font-bold">
-                                    <div className="flex items-center gap-2">
-                                      <Clock className="size-3" />
-                                      {new Date(order.createdAt).toLocaleDateString()}
-                                    </div>
-                                  </TableCell>
-                                  <TableCell className="text-right">
-                                    <span className="text-[10px] font-black uppercase tracking-widest px-2 py-1 rounded-full bg-green-500/10 text-green-400 border border-green-400/20">
-                                      {order.status || 'Success'}
-                                    </span>
-                                  </TableCell>
-                                </TableRow>
-                              ))}
-                            </TableBody>
-                          </Table>
-                        </div>
-                      )}
-                    </CardContent>
-                  </Card>
-                </motion.div>
-              </TabsContent>
-
-              <TabsContent value="coupons">
-                <motion.div initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }}>
-                  <Card className="bg-white/5 border-white/10 text-white rounded-[2.5rem] overflow-hidden">
-                    <CardHeader className="flex flex-row items-center justify-between p-8 border-b border-white/5">
-                      <CardTitle className="font-black uppercase tracking-tighter">Promotional Codes</CardTitle>
-                      <Button onClick={handleAddCoupon} size="sm" className="bg-primary text-black font-black uppercase tracking-widest rounded-xl hover:scale-105 transition-transform">
-                        <Plus className="size-4 mr-2" /> Create Code
-                      </Button>
-                    </CardHeader>
-                    <CardContent className="p-8 space-y-4">
-                      {coupons?.map((c) => (
-                        <AdminItemRow 
-                          key={c.id} 
-                          item={c} 
-                          collectionName="coupons" 
-                          fields={[
-                            { name: 'code', type: 'text', label: 'Code' },
-                            { name: 'discountPercent', type: 'number', label: '% OFF' },
-                            { name: 'isActive', type: 'boolean', label: 'Live' }
-                          ]} 
-                        />
-                      ))}
-                    </CardContent>
-                  </Card>
-                </motion.div>
-              </TabsContent>
-
-              <TabsContent value="votes">
-                <motion.div initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }}>
-                  <Card className="bg-white/5 border-white/10 text-white rounded-[2.5rem] overflow-hidden">
-                    <CardHeader className="flex flex-row items-center justify-between p-8 border-b border-white/5">
-                      <CardTitle className="font-black uppercase tracking-tighter">Voter Destinations</CardTitle>
-                      <Button onClick={handleAddVoteLink} size="sm" className="bg-primary text-black font-black uppercase tracking-widest rounded-xl hover:scale-105 transition-transform">
-                        <Plus className="size-4 mr-2" /> Add Link
-                      </Button>
-                    </CardHeader>
-                    <CardContent className="p-8 space-y-4">
-                      {votes?.map((v) => (
-                        <AdminItemRow 
-                          key={v.id} 
-                          item={v} 
-                          collectionName="vote_links" 
-                          fields={[
-                            { name: 'title', type: 'text', label: 'Site Name' },
-                            { name: 'url', type: 'text', label: 'Redirect URL' },
-                            { name: 'order', type: 'number', label: 'Order' }
-                          ]} 
-                        />
-                      ))}
+                            ))}
+                          </TableBody>
+                        </Table>
+                      </div>
                     </CardContent>
                   </Card>
                 </motion.div>
               </TabsContent>
 
               <TabsContent value="store">
-                <motion.div initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }}>
-                  <Card className="bg-white/5 border-white/10 text-white rounded-[2.5rem] overflow-hidden">
-                    <CardHeader className="flex flex-col md:flex-row items-center justify-between p-8 border-b border-white/5 gap-4">
-                      <CardTitle className="font-black uppercase tracking-tighter">Shop Inventory</CardTitle>
-                      <div className="flex flex-wrap gap-2">
-                        <Button onClick={() => handleAddStoreItem('ranks', 'lifesteal')} size="sm" variant="outline" className="rounded-xl border-white/10 font-bold text-[10px] uppercase">Add Rank</Button>
-                        <Button onClick={() => handleAddStoreItem('coins', 'lifesteal')} size="sm" variant="outline" className="rounded-xl border-white/10 font-bold text-[10px] uppercase">Add Coins</Button>
-                        <Button onClick={() => handleAddStoreItem('offers', 'lifesteal')} size="sm" variant="outline" className="rounded-xl border-white/10 font-bold text-[10px] uppercase">Add Bundle</Button>
+                <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+                  <Card className="bg-white/5 border-white/10 text-white rounded-[2rem] overflow-hidden">
+                    <CardHeader className="flex flex-col md:flex-row items-center justify-between p-6 md:p-8 border-b border-white/5 gap-4">
+                      <CardTitle className="text-xl font-black uppercase">Inventory</CardTitle>
+                      <div className="flex flex-wrap justify-center gap-2">
+                        <Button onClick={() => handleAddStoreItem('ranks')} size="sm" variant="outline" className="rounded-xl border-white/10 text-[9px] uppercase font-bold">Add Rank</Button>
+                        <Button onClick={() => handleAddStoreItem('coins')} size="sm" variant="outline" className="rounded-xl border-white/10 text-[9px] uppercase font-bold">Add Coins</Button>
+                        <Button onClick={() => handleAddStoreItem('offers')} size="sm" variant="outline" className="rounded-xl border-white/10 text-[9px] uppercase font-bold">Add Offer</Button>
                       </div>
                     </CardHeader>
-                    <CardContent className="p-8 space-y-4">
+                    <CardContent className="p-4 md:p-8 space-y-4">
                       {storeItems?.map((item) => (
                         <AdminItemRow 
                           key={item.id} 
                           item={item} 
                           collectionName="store_items" 
                           fields={[
-                            { name: 'name', type: 'text', label: 'Item Name' },
+                            { name: 'name', type: 'text', label: 'Name' },
                             { name: 'price', type: 'text', label: 'Price' },
-                            { name: 'category', type: 'text', label: 'Mode' },
-                            { name: 'type', type: 'text', label: 'Type' },
-                            { name: 'features', type: 'text', label: 'Features (Comma Separated)' },
-                            { name: 'order', type: 'number', label: 'Priority' }
+                            { name: 'category', type: 'text', label: 'Cat' },
+                            { name: 'order', type: 'number', label: 'Pos' }
                           ]} 
                         />
                       ))}
@@ -422,197 +328,102 @@ export default function AdminPage() {
 function AdminItemRow({ item, collectionName, fields }: any) {
   const firestore = useFirestore();
   const [isEditing, setIsEditing] = useState(false);
-  const [data, setData] = useState({
-    ...item,
-    features: Array.isArray(item.features) ? item.features.join(', ') : item.features || ''
-  });
+  const [data, setData] = useState({ ...item });
   const [isUploading, setIsUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
 
-  useEffect(() => {
-    if (!isEditing) {
-      setData({
-        ...item,
-        features: Array.isArray(item.features) ? item.features.join(', ') : item.features || ''
-      });
-    }
-  }, [item, isEditing]);
-
   const handleSave = () => {
-    const finalData = { ...data };
-    if (collectionName === 'store_items' && typeof finalData.features === 'string') {
-      finalData.features = finalData.features.split(',').map((f: string) => f.trim()).filter(Boolean);
-    }
-    setDocumentNonBlocking(doc(firestore, collectionName, item.id), finalData, { merge: true });
+    setDocumentNonBlocking(doc(firestore, collectionName, item.id), data, { merge: true });
     setIsEditing(false);
-    toast({ title: "Changes saved!" });
+    toast({ title: "Updated!" });
   };
 
   const handleDelete = () => {
-    if (confirm('Permanently remove this entry?')) {
+    if (confirm('Delete this?')) {
       deleteDocumentNonBlocking(doc(firestore, collectionName, item.id));
-      toast({ variant: "destructive", title: "Deleted successfully" });
-    }
-  };
-
-  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>, fieldName: string) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    setIsUploading(true);
-    const formData = new FormData();
-    formData.append('image', file);
-
-    try {
-      const response = await fetch(`https://api.imgbb.com/1/upload?key=${IMGBB_API_KEY}`, {
-        method: 'POST',
-        body: formData,
-      });
-
-      const result = await response.json();
-      if (result.success) {
-        setData({ ...data, [fieldName]: result.data.url });
-        toast({ title: "Image uploaded successfully!" });
-      } else {
-        throw new Error(result.error?.message || "Upload failed");
-      }
-    } catch (error: any) {
-      toast({ variant: "destructive", title: "Upload Failed", description: error.message });
-    } finally {
-      setIsUploading(false);
+      toast({ variant: "destructive", title: "Removed" });
     }
   };
 
   const getPreview = () => {
     if (collectionName === 'staff_members') {
-      if (data.skinSource === 'custom' && data.avatarUrl && data.avatarUrl.trim().length > 5) {
-        return data.avatarUrl.trim();
-      }
       const ign = (data.name || 'Steve').trim();
       const type = data.viewType || 'head';
-      return `https://mc-heads.net/${type}/${ign}/400`;
-    }
-    if (collectionName === 'posts') {
-      return data.imageUrl || "https://picsum.photos/seed/news/200/200";
+      return `https://mc-heads.net/${type}/${ign}/200`;
     }
     return null;
   };
 
-  const isBustOrFull = collectionName === 'staff_members' && (data.viewType === 'body' || data.viewType === 'player');
-
   return (
-    <motion.div 
-      layout
-      className="flex flex-wrap items-end gap-6 p-6 rounded-3xl bg-white/5 border border-white/5 hover:border-white/10 transition-all group"
-    >
-      {(collectionName === 'staff_members' || collectionName === 'posts') && (
-        <div className={cn(
-          "shrink-0 rounded-2xl bg-black/40 border border-white/5 overflow-hidden flex items-center justify-center",
-          isBustOrFull ? "w-14 aspect-[3/4]" : "size-20"
-        )}>
-          <div className="relative w-full h-full">
-            <Image 
-              src={getPreview() || "https://picsum.photos/seed/placeholder/200/200"} 
-              alt="Preview" 
-              fill
-              className={cn(
-                "transition-transform duration-500",
-                isBustOrFull 
-                  ? "object-cover object-top scale-[4.0] origin-top translate-y-4 group-hover:scale-[4.2]" 
-                  : "object-contain p-1.5 group-hover:scale-105"
-              )}
-              unoptimized
-            />
-          </div>
+    <div className="flex flex-col sm:flex-row sm:items-end gap-4 p-4 rounded-2xl bg-white/5 border border-white/5">
+      {collectionName === 'staff_members' && (
+        <div className="size-12 rounded-xl bg-black/40 border border-white/5 overflow-hidden flex items-center justify-center shrink-0 mx-auto sm:mx-0">
+          <Image 
+            src={getPreview() || "https://picsum.photos/seed/p/100/100"} 
+            alt="P" 
+            width={40} 
+            height={40}
+            className="object-contain"
+            unoptimized
+          />
         </div>
       )}
 
-      {fields.map((field: any) => (
-        <div key={field.name} className="flex-1 min-w-[140px] space-y-2">
-          <Label className="text-[9px] uppercase font-black tracking-widest text-white/30">{field.label}</Label>
-          {field.type === 'boolean' ? (
-            <div className="h-12 flex items-center">
-              <Switch 
-                checked={data[field.name]} 
-                onCheckedChange={(checked) => setData({ ...data, [field.name]: checked })}
-                disabled={!isEditing}
-              />
-            </div>
-          ) : field.type === 'select' ? (
-            <Select 
-              value={data[field.name]} 
-              onValueChange={(val) => setData({ ...data, [field.name]: val })}
-              disabled={!isEditing}
-            >
-              <SelectTrigger className="bg-black/40 border-white/5 text-sm h-12 rounded-xl focus:ring-primary/20">
-                <SelectValue placeholder="Select..." />
-              </SelectTrigger>
-              <SelectContent className="bg-zinc-900 border-white/10 text-white">
-                {field.options.map((opt: any) => (
-                  <SelectItem key={opt.value} value={opt.value} className="focus:bg-primary focus:text-black">
-                    {opt.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          ) : field.type === 'image' ? (
-            <div className="relative group/upload">
-              <Input 
-                type="text"
-                value={data[field.name]} 
-                onChange={(e) => setData({ ...data, [field.name]: e.target.value })}
-                className="bg-black/40 border-white/5 text-sm h-12 rounded-xl focus:ring-primary/20 pr-12"
-                disabled={!isEditing}
-              />
-              <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1">
-                {isUploading ? (
-                  <Loader2 className="size-4 text-primary animate-spin" />
-                ) : (
-                  <Button 
-                    size="icon" 
-                    variant="ghost" 
-                    className="size-8 rounded-lg text-white/40 hover:text-primary hover:bg-white/5"
-                    disabled={!isEditing}
-                    onClick={() => fileInputRef.current?.click()}
-                  >
-                    <Upload className="size-4" />
-                  </Button>
-                )}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 flex-1">
+        {fields.map((field: any) => (
+          <div key={field.name} className="space-y-1.5">
+            <Label className="text-[8px] uppercase font-black text-white/30 tracking-widest">{field.label}</Label>
+            {field.type === 'boolean' ? (
+              <div className="h-10 flex items-center">
+                <Switch 
+                  checked={data[field.name]} 
+                  onCheckedChange={(checked) => setData({ ...data, [field.name]: checked })}
+                  disabled={!isEditing}
+                />
               </div>
-              <input 
-                type="file" 
-                ref={fileInputRef} 
-                className="hidden" 
-                accept="image/*"
-                onChange={(e) => handleImageUpload(e, field.name)} 
+            ) : field.type === 'select' ? (
+              <Select 
+                value={data[field.name]} 
+                onValueChange={(val) => setData({ ...data, [field.name]: val })}
+                disabled={!isEditing}
+              >
+                <SelectTrigger className="bg-black/40 border-white/5 h-10 text-xs rounded-xl">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent className="bg-zinc-900 border-white/10 text-white">
+                  {field.options.map((opt: any) => (
+                    <SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            ) : (
+              <Input 
+                type={field.type}
+                value={data[field.name]} 
+                onChange={(e) => setData({ ...data, [field.name]: field.type === 'number' ? Number(e.target.value) : e.target.value })}
+                className="bg-black/40 border-white/5 h-10 text-xs rounded-xl"
+                disabled={!isEditing}
               />
-            </div>
-          ) : (
-            <Input 
-              type={field.type}
-              value={data[field.name]} 
-              onChange={(e) => setData({ ...data, [field.name]: field.type === 'number' ? Number(e.target.value) : e.target.value })}
-              className="bg-black/40 border-white/5 text-sm h-12 rounded-xl focus:ring-primary/20"
-              disabled={!isEditing}
-            />
-          )}
-        </div>
-      ))}
-      <div className="flex gap-2">
+            )}
+          </div>
+        ))}
+      </div>
+
+      <div className="flex gap-2 justify-center sm:justify-end">
         {isEditing ? (
-          <Button size="icon" variant="ghost" className="size-12 rounded-xl text-green-400 hover:bg-green-400/10" onClick={handleSave}>
-            <Save className="size-5" />
+          <Button size="icon" variant="ghost" className="size-10 text-green-400" onClick={handleSave}>
+            <Save className="size-4" />
           </Button>
         ) : (
-          <Button size="icon" variant="ghost" className="size-12 rounded-xl text-blue-400 hover:bg-blue-400/10" onClick={() => setIsEditing(true)}>
-            <Edit className="size-5" />
+          <Button size="icon" variant="ghost" className="size-10 text-blue-400" onClick={() => setIsEditing(true)}>
+            <Edit className="size-4" />
           </Button>
         )}
-        <Button size="icon" variant="ghost" className="size-12 rounded-xl text-red-400 hover:bg-red-400/10" onClick={handleDelete}>
-          <Trash2 className="size-5" />
+        <Button size="icon" variant="ghost" className="size-10 text-red-400" onClick={handleDelete}>
+          <Trash2 className="size-4" />
         </Button>
       </div>
-    </motion.div>
+    </div>
   );
 }

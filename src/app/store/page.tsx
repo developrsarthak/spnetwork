@@ -6,23 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { 
-  ShoppingBag, 
-  Sparkles, 
-  Zap, 
-  Trophy, 
-  Shield, 
-  Coins, 
-  Star, 
-  Clock, 
-  Check, 
-  Tag,
-  Gamepad2,
-  Sword,
-  HeartPulse,
-  Construction,
-  Loader2
-} from "lucide-react";
+import { ShoppingBag, Sparkles, Zap, Trophy, Shield, Coins, Star, Clock, Check, Tag, Gamepad2, Sword, HeartPulse, Construction, Loader2 } from "lucide-react";
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { useFirestore, useCollection, useUser, useMemoFirebase } from "@/firebase";
@@ -70,242 +54,139 @@ export default function StorePage() {
     const found = coupons?.find(c => c.code.toUpperCase() === coupon.toUpperCase());
     if (found) {
       setAppliedCoupon({ code: found.code, percent: found.discountPercent });
-      toast({ title: "Coupon Applied!", description: `Your ${found.discountPercent}% discount has been activated.` });
+      toast({ title: "Applied!" });
     } else {
-      toast({ variant: "destructive", title: "Invalid Code", description: "This coupon does not exist or is inactive." });
+      toast({ variant: "destructive", title: "Invalid Code" });
     }
   };
 
   const handlePurchase = (item: any) => {
     if (!user) {
-      toast({
-        variant: "destructive",
-        title: "Login Required",
-        description: "Please sign in to your account to make purchases.",
-      });
+      toast({ variant: "destructive", title: "Login Required" });
       router.push('/auth/login');
       return;
     }
 
     setIsProcessing(item.id);
-    
     const orderId = doc(collection(firestore, 'orders')).id;
-    const orderData = {
+    setDocumentNonBlocking(doc(firestore, 'orders', orderId), {
       id: orderId,
       userId: user.uid,
-      username: user.displayName || user.email || "Unknown Player",
-      itemName: item.name,
+      username: user.displayName || user.email || "Player",
+      itemName: item.name || item.amount,
       price: item.price,
-      category: item.category || "General",
       createdAt: new Date().toISOString(),
       status: "Success"
-    };
-
-    setDocumentNonBlocking(doc(firestore, 'orders', orderId), orderData, { merge: true });
+    }, { merge: true });
 
     setTimeout(() => {
       setIsProcessing(null);
-      toast({
-        title: "Purchase Successful!",
-        description: `Thank you for supporting SPNETWORK! ${item.name} has been added to your account.`,
-      });
-    }, 1000);
+      toast({ title: "Success!", description: "Support received. Checking inventory..." });
+    }, 1200);
   };
 
   const renderItems = (category: string, type: string) => {
-    // Survival is coming soon for everything
-    if (category === 'survival') return <ComingSoonSection mode="Survival Mode" />;
-    
-    // Practice only has Ranks active
+    if (category === 'survival') return <ComingSoonSection mode="Survival" />;
     if (category === 'practice' && type !== 'ranks') return <ComingSoonSection mode={`Practice ${type}`} />;
 
     const filtered = storeItems?.filter(item => item.category?.toLowerCase() === category.toLowerCase() && item.type === type) || [];
     
-    if (isLoading) {
-      return (
-        <div className="py-12 flex flex-col items-center justify-center text-white/20">
-          <Loader2 className="size-8 animate-spin mb-4" />
-          <span className="text-xs font-black uppercase tracking-widest">Fetching items...</span>
-        </div>
-      );
-    }
+    if (isLoading) return <div className="py-24 flex justify-center"><Loader2 className="animate-spin text-primary" /></div>;
 
-    // Default fallbacks if Firestore is empty
     if (filtered.length === 0) {
       if (type === 'ranks') {
         return (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {RANK_DATA.map((rank, i) => (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
+            {RANK_DATA.map((rank) => (
               <StoreItemCard 
                 key={rank.name}
                 title={rank.name} 
                 price={rank.price} 
-                features={["Priority Queue", "Custom Prefix", "Exclusive Kits", "Access to /feed"]} 
+                features={["Priority Access", "Exclusive Kit", "Custom Prefix"]} 
                 color={rank.color} 
-                icon={<Trophy className={`size-7 ${rank.color}`} />} 
                 isLoading={isProcessing === rank.name}
-                onPurchase={() => handlePurchase(rank)}
+                onPurchase={() => handlePurchase({ id: rank.name, ...rank })}
               />
             ))}
           </div>
         );
       }
-      if (type === 'coins' && category === 'lifesteal') {
+      if (type === 'coins') {
         return (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-            {COIN_DATA.map((coin, i) => (
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
+            {COIN_DATA.map((coin) => (
               <CoinCard 
                 key={coin.amount}
                 amount={coin.amount} 
                 price={coin.price} 
                 isLoading={isProcessing === coin.amount}
-                onPurchase={() => handlePurchase(coin)}
+                onPurchase={() => handlePurchase({ id: coin.amount, ...coin })}
               />
             ))}
           </div>
         );
       }
-      if (type === 'offers' && category === 'lifesteal') {
+      if (type === 'offers') {
         return (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8">
             <OfferCard 
-              offer={{ 
-                id: 'void-combo',
-                name: "Void Combo", 
-                desc: "Void Rank + 3200 Coins Package", 
-                price: "699₹", 
-                realPrice: "948₹", 
-                badge: 'Launch Special', 
-                gradient: 'from-zinc-900 to-primary/10' 
-              }} 
-              isLoading={isProcessing === 'void-combo'}
-              onPurchase={() => handlePurchase({ id: 'void-combo', name: 'Void Combo', price: '699₹', category: 'Lifesteal' })}
+              offer={{ id: 'void-c', name: "Void Combo", desc: "Void Rank + 3200 Coins", price: "699₹", realPrice: "948₹", badge: 'Limited' }} 
+              isLoading={isProcessing === 'void-c'}
+              onPurchase={() => handlePurchase({ id: 'void-c', name: 'Void Combo', price: '699₹' })}
             />
             <OfferCard 
-              offer={{ 
-                id: 'custom-combo',
-                name: "Custom Combo", 
-                desc: "Custom Rank + 3200 Coins Package", 
-                price: "900₹", 
-                realPrice: "1148₹", 
-                badge: 'Best Value', 
-                gradient: 'from-primary/20 to-yellow-500/20' 
-              }} 
-              isLoading={isProcessing === 'custom-combo'}
-              onPurchase={() => handlePurchase({ id: 'custom-combo', name: 'Custom Combo', price: '900₹', category: 'Lifesteal' })}
+              offer={{ id: 'cust-c', name: "Custom Combo", desc: "Custom Rank + 3200 Coins", price: "900₹", realPrice: "1148₹", badge: 'Launch' }} 
+              isLoading={isProcessing === 'cust-c'}
+              onPurchase={() => handlePurchase({ id: 'cust-c', name: 'Custom Combo', price: '900₹' })}
             />
           </div>
         );
       }
-      return <ComingSoonSection mode={`${category} ${type}`} />;
     }
-    
-    return (
-      <motion.div 
-        layout
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        className={`grid grid-cols-1 ${type === 'coins' ? 'sm:grid-cols-2 lg:grid-cols-4' : 'md:grid-cols-2 lg:grid-cols-3'} gap-8`}
-      >
-        <AnimatePresence mode="popLayout">
-          {filtered.map((item, i) => (
-            <motion.div
-              key={item.id}
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.9 }}
-              transition={{ delay: i * 0.05 }}
-            >
-              {type === 'coins' ? (
-                <CoinCard 
-                  amount={item.name} 
-                  price={item.price} 
-                  isLoading={isProcessing === item.id}
-                  onPurchase={() => handlePurchase(item)}
-                />
-              ) : type === 'offers' ? (
-                <OfferCard 
-                  offer={{ 
-                    id: item.id,
-                    name: item.name, 
-                    desc: item.features?.join(', ') || 'Special bundle package', 
-                    price: item.price, 
-                    realPrice: item.discountPrice, 
-                    badge: item.isPopular ? 'Most Popular' : 'Special Offer', 
-                    gradient: 'from-primary/20 to-yellow-500/20' 
-                  }} 
-                  isLoading={isProcessing === item.id}
-                  onPurchase={() => handlePurchase(item)}
-                />
-              ) : (
-                <StoreItemCard 
-                  title={item.name} 
-                  price={item.price} 
-                  features={item.features || []} 
-                  color={item.color || 'text-primary'} 
-                  icon={<Trophy className={`size-7 ${item.color || 'text-primary'}`} />} 
-                  isLoading={isProcessing === item.id}
-                  onPurchase={() => handlePurchase(item)}
-                />
-              )}
-            </motion.div>
-          ))}
-        </AnimatePresence>
-      </motion.div>
-    );
+    return null;
   };
 
   return (
     <div className="flex flex-col min-h-screen bg-black">
       <Navbar />
-      <main className="flex-grow pt-32 pb-24">
+      <main className="flex-grow pt-24 md:pt-32 pb-24">
         <div className="container mx-auto px-4 lg:px-8 max-w-7xl">
           
-          <motion.div 
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="text-center max-w-4xl mx-auto mb-16"
-          >
-            <div className="inline-flex items-center gap-3 px-6 py-2 rounded-full bg-primary/10 border border-primary/30 mb-8">
-              <Clock className="size-4 text-primary" />
-              <span className="text-[10px] md:text-xs font-black uppercase tracking-[0.2em] text-primary">
-                {appliedCoupon ? `Applied: ${appliedCoupon.code} (-${appliedCoupon.percent}%)` : "Launch Week Special: Extra 10% OFF on all Ranks & Coins!"}
+          <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="text-center max-w-3xl mx-auto mb-12 md:mb-16">
+            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 border border-primary/20 mb-6 md:mb-8">
+              <Clock className="size-3 text-primary" />
+              <span className="text-[9px] md:text-xs font-black uppercase tracking-widest text-primary">
+                Launch Special: Extra 10% OFF on all Ranks!
               </span>
             </div>
-            <h1 className="text-6xl md:text-8xl font-black uppercase font-headline mb-6 tracking-tighter">
+            <h1 className="text-5xl md:text-7xl lg:text-8xl font-black uppercase font-headline mb-6 tracking-tighter">
               The <span className="text-primary italic">Webstore</span>
             </h1>
             
-            <motion.div 
-              whileFocus={{ scale: 1.02 }}
-              className="max-w-md mx-auto mt-10 p-1 rounded-2xl bg-white/5 border border-white/10 flex gap-2"
-            >
-              <div className="flex-1 flex items-center px-4 gap-3">
-                <Tag className="size-4 text-primary" />
-                <Input 
-                  placeholder="Enter Coupon Code" 
-                  value={coupon}
-                  onChange={(e) => setCoupon(e.target.value)}
-                  className="bg-transparent border-none focus-visible:ring-0 placeholder:text-white/20 font-bold uppercase"
-                />
-              </div>
-              <Button onClick={handleApplyCoupon} className="bg-primary hover:bg-primary/90 text-black font-black uppercase px-6 rounded-xl transition-all">
+            <div className="max-w-xs md:max-w-md mx-auto mt-8 p-1 rounded-xl md:rounded-2xl bg-white/5 border border-white/10 flex gap-2">
+              <Input 
+                placeholder="Coupon" 
+                value={coupon}
+                onChange={(e) => setCoupon(e.target.value)}
+                className="bg-transparent border-none text-xs md:text-sm font-bold uppercase pl-4"
+              />
+              <Button onClick={handleApplyCoupon} className="bg-primary text-black font-black uppercase px-4 md:px-6 rounded-lg md:rounded-xl text-xs">
                 Apply
               </Button>
-            </motion.div>
+            </div>
           </motion.div>
 
           <Tabs defaultValue="lifesteal" className="w-full">
-            <div className="flex justify-center mb-12">
-              <TabsList className="bg-white/5 border border-white/10 p-1 h-14 md:h-16 rounded-2xl">
-                <TabsTrigger value="lifesteal" className="px-8 rounded-xl data-[state=active]:bg-primary data-[state=active]:text-black font-black uppercase tracking-widest gap-2">
-                  <HeartPulse className="size-4" /> Lifesteal
+            <div className="flex justify-center mb-8 md:mb-12">
+              <TabsList className="bg-white/5 border border-white/10 p-1 h-12 md:h-16 rounded-xl md:rounded-2xl w-full max-w-lg md:max-w-none md:w-auto overflow-x-auto no-scrollbar">
+                <TabsTrigger value="lifesteal" className="flex-1 md:flex-none md:px-8 rounded-lg md:rounded-xl data-[state=active]:bg-primary data-[state=active]:text-black font-black uppercase tracking-widest text-[10px] md:text-xs gap-2">
+                  <HeartPulse className="size-3 md:size-4" /> Lifesteal
                 </TabsTrigger>
-                <TabsTrigger value="survival" className="px-8 rounded-xl data-[state=active]:bg-primary data-[state=active]:text-black font-black uppercase tracking-widest gap-2">
-                  <Sword className="size-4" /> Survival
+                <TabsTrigger value="survival" className="flex-1 md:flex-none md:px-8 rounded-lg md:rounded-xl data-[state=active]:bg-primary data-[state=active]:text-black font-black uppercase tracking-widest text-[10px] md:text-xs gap-2">
+                  <Sword className="size-3 md:size-4" /> Survival
                 </TabsTrigger>
-                <TabsTrigger value="practice" className="px-8 rounded-xl data-[state=active]:bg-primary data-[state=active]:text-black font-black uppercase tracking-widest gap-2">
-                  <Gamepad2 className="size-4" /> Practice
+                <TabsTrigger value="practice" className="flex-1 md:flex-none md:px-8 rounded-lg md:rounded-xl data-[state=active]:bg-primary data-[state=active]:text-black font-black uppercase tracking-widest text-[10px] md:text-xs gap-2">
+                  <Gamepad2 className="size-3 md:size-4" /> Practice
                 </TabsTrigger>
               </TabsList>
             </div>
@@ -313,11 +194,11 @@ export default function StorePage() {
             {['lifesteal', 'survival', 'practice'].map((cat) => (
               <TabsContent key={cat} value={cat}>
                 <Tabs defaultValue="ranks" className="w-full">
-                  <div className="flex justify-center mb-10">
-                    <TabsList className="bg-transparent gap-8">
-                      <TabsTrigger value="ranks" className="border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:text-primary rounded-none bg-transparent font-black uppercase tracking-widest px-0 pb-2">Ranks</TabsTrigger>
-                      <TabsTrigger value="coins" className="border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:text-primary rounded-none bg-transparent font-black uppercase tracking-widest px-0 pb-2">Coins</TabsTrigger>
-                      <TabsTrigger value="offers" className="border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:text-primary rounded-none bg-transparent font-black uppercase tracking-widest px-0 pb-2">Special Offers</TabsTrigger>
+                  <div className="flex justify-center mb-8 md:mb-10">
+                    <TabsList className="bg-transparent gap-4 md:gap-8 overflow-x-auto no-scrollbar">
+                      <TabsTrigger value="ranks" className="data-[state=active]:text-primary border-b-2 border-transparent data-[state=active]:border-primary rounded-none bg-transparent font-black uppercase tracking-widest text-[10px] md:text-xs px-0 pb-1">Ranks</TabsTrigger>
+                      <TabsTrigger value="coins" className="data-[state=active]:text-primary border-b-2 border-transparent data-[state=active]:border-primary rounded-none bg-transparent font-black uppercase tracking-widest text-[10px] md:text-xs px-0 pb-1">Coins</TabsTrigger>
+                      <TabsTrigger value="offers" className="data-[state=active]:text-primary border-b-2 border-transparent data-[state=active]:border-primary rounded-none bg-transparent font-black uppercase tracking-widest text-[10px] md:text-xs px-0 pb-1">Offers</TabsTrigger>
                     </TabsList>
                   </div>
                   <TabsContent value="ranks">{renderItems(cat, 'ranks')}</TabsContent>
@@ -334,21 +215,17 @@ export default function StorePage() {
   );
 }
 
-function StoreItemCard({ title, price, features, color, icon, isLoading, onPurchase }: any) {
+function StoreItemCard({ title, price, features, color, isLoading, onPurchase }: any) {
   return (
-    <div className="glass-card rounded-[2rem] p-8 border-white/5 hover:border-primary/40 transition-all duration-300 flex flex-col group relative overflow-hidden h-full">
-      <div className="absolute -right-8 -top-8 size-32 bg-primary/5 rounded-full blur-3xl group-hover:bg-primary/10 transition-colors" />
-      <div className="mb-8 text-center">
-        <div className="size-14 rounded-2xl bg-white/5 flex items-center justify-center mx-auto mb-6 group-hover:bg-primary/20 transition-colors">
-          {icon}
-        </div>
-        <h3 className={`text-3xl font-black uppercase tracking-tighter mb-2 ${color}`}>{title}</h3>
-        <div className="text-3xl font-black text-white">{price}</div>
+    <div className="glass-card rounded-[1.5rem] md:rounded-[2rem] p-6 md:p-8 border-white/5 hover:border-primary/40 transition-all flex flex-col group h-full">
+      <div className="mb-6 md:mb-8 text-center">
+        <h3 className={`text-2xl md:text-3xl font-black uppercase tracking-tighter mb-1 ${color}`}>{title}</h3>
+        <div className="text-2xl md:text-3xl font-black text-white">{price}</div>
       </div>
-      <ul className="space-y-4 mb-10 flex-grow">
+      <ul className="space-y-3 md:space-y-4 mb-8 md:mb-10 flex-grow">
         {features.map((feature: string, fIdx: number) => (
-          <li key={fIdx} className="flex items-center gap-3 text-sm font-bold text-white/50">
-            <Check className="size-4 text-primary shrink-0" /> {feature}
+          <li key={fIdx} className="flex items-center gap-2 md:gap-3 text-xs md:text-sm font-bold text-white/50">
+            <Check className="size-3 md:size-4 text-primary shrink-0" /> {feature}
           </li>
         ))}
       </ul>
@@ -356,7 +233,7 @@ function StoreItemCard({ title, price, features, color, icon, isLoading, onPurch
         variant="outline" 
         onClick={onPurchase}
         disabled={isLoading}
-        className="w-full h-12 rounded-xl border-white/10 hover:bg-primary hover:text-primary-foreground text-sm uppercase font-black tracking-widest transition-all"
+        className="w-full h-11 md:h-12 rounded-xl border-white/10 hover:bg-primary hover:text-black text-[10px] md:text-xs font-black uppercase tracking-widest transition-all"
       >
         {isLoading ? <Loader2 className="size-4 animate-spin" /> : "Purchase"}
       </Button>
@@ -366,21 +243,22 @@ function StoreItemCard({ title, price, features, color, icon, isLoading, onPurch
 
 function CoinCard({ amount, price, isLoading, onPurchase }: any) {
   return (
-    <div className="glass-card rounded-2xl p-6 flex flex-col gap-6 hover:border-primary/30 transition-all group cursor-pointer bg-white/5 border-white/5 h-full">
+    <div className="glass-card rounded-xl md:rounded-2xl p-4 md:p-6 flex flex-col gap-4 md:gap-6 hover:border-primary/30 transition-all bg-white/5 border-white/5 h-full">
       <div className="flex items-center justify-between">
-        <div className="size-12 rounded-xl bg-yellow-400/10 flex items-center justify-center text-yellow-400 group-hover:scale-110 transition-transform"><Coins className="size-6" /></div>
-        <Badge variant="outline" className="border-white/10 text-[10px] font-black uppercase text-white/40">In-Game Currency</Badge>
+        <Coins className="size-5 md:size-6 text-yellow-400" />
+        <Badge variant="outline" className="border-white/10 text-[8px] md:text-[9px] font-black uppercase text-white/40">Coins</Badge>
       </div>
       <div>
-        <div className="text-2xl font-black uppercase tracking-tight text-white">{amount}</div>
-        <div className="text-lg text-primary font-black">{price}</div>
+        <div className="text-xl md:text-2xl font-black uppercase tracking-tight text-white leading-tight">{amount}</div>
+        <div className="text-base md:text-lg text-primary font-black mt-1">{price}</div>
       </div>
       <Button 
         onClick={onPurchase}
         disabled={isLoading}
-        className="w-full bg-white/5 hover:bg-primary hover:text-primary-foreground border-none text-xs font-black uppercase mt-auto"
+        size="sm"
+        className="w-full bg-white/5 hover:bg-primary hover:text-black border-none text-[9px] md:text-[10px] font-black uppercase mt-auto"
       >
-        {isLoading ? <Loader2 className="size-4 animate-spin" /> : "Add to Cart"}
+        {isLoading ? <Loader2 className="size-3 md:size-4 animate-spin" /> : "Add"}
       </Button>
     </div>
   );
@@ -388,27 +266,26 @@ function CoinCard({ amount, price, isLoading, onPurchase }: any) {
 
 function OfferCard({ offer, isLoading, onPurchase }: any) {
   return (
-    <div className={`glass-card relative overflow-hidden rounded-[2.5rem] p-10 border-white/10 hover:border-primary/40 transition-all duration-500 group bg-gradient-to-br ${offer.gradient} h-full flex flex-col`}>
-      <div className="absolute top-8 right-8">
-        <Badge className="bg-primary text-black font-black uppercase text-[10px] px-4 py-1.5 rounded-full tracking-widest">{offer.badge}</Badge>
+    <div className="glass-card relative overflow-hidden rounded-[1.5rem] md:rounded-[2.5rem] p-6 md:p-10 border-white/10 hover:border-primary/40 transition-all duration-500 bg-white/5 h-full flex flex-col">
+      <div className="absolute top-4 right-4 md:top-8 md:right-8">
+        <Badge className="bg-primary text-black font-black uppercase text-[8px] md:text-[10px] px-3 md:px-4 py-1 rounded-full tracking-widest">{offer.badge}</Badge>
       </div>
       <div className="flex flex-col h-full relative z-10">
-        <div className="mb-8">
-          <div className="size-16 rounded-2xl bg-white/5 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform"><Star className="size-8 text-primary fill-primary" /></div>
-          <h3 className="text-4xl font-black uppercase tracking-tight mb-3">{offer.name}</h3>
-          <p className="text-white/60 font-medium text-lg">{offer.desc}</p>
+        <div className="mb-6 md:mb-8">
+          <h3 className="text-3xl md:text-4xl font-black uppercase tracking-tight mb-2">{offer.name}</h3>
+          <p className="text-white/60 font-medium text-sm md:text-base">{offer.desc}</p>
         </div>
-        <div className="mt-auto pt-8 border-t border-white/10">
-          <div className="flex items-baseline gap-4 mb-6">
-            <span className="text-5xl font-black text-white">{offer.price}</span>
-            {offer.realPrice && <span className="text-2xl text-white/30 line-through">{offer.realPrice}</span>}
+        <div className="mt-auto pt-6 md:pt-8 border-t border-white/10">
+          <div className="flex items-baseline gap-3 md:gap-4 mb-6">
+            <span className="text-4xl md:text-5xl font-black text-white">{offer.price}</span>
+            {offer.realPrice && <span className="text-xl md:text-2xl text-white/30 line-through">{offer.realPrice}</span>}
           </div>
           <Button 
             onClick={onPurchase}
             disabled={isLoading}
-            className="w-full h-16 bg-primary hover:bg-primary/90 text-black font-black text-xl rounded-2xl uppercase tracking-widest shadow-[0_0_30px_rgba(127,255,0,0.2)] group-hover:shadow-[0_0_40px_rgba(127,255,0,0.4)] transition-all"
+            className="w-full h-14 md:h-16 bg-primary hover:bg-primary/90 text-black font-black text-lg md:text-xl rounded-xl md:rounded-2xl uppercase tracking-widest shadow-2xl transition-all"
           >
-            {isLoading ? <Loader2 className="size-6 animate-spin" /> : "Buy Bundle"}
+            {isLoading ? <Loader2 className="size-5 md:size-6 animate-spin" /> : "Buy Bundle"}
           </Button>
         </div>
       </div>
@@ -418,22 +295,12 @@ function OfferCard({ offer, isLoading, onPurchase }: any) {
 
 function ComingSoonSection({ mode }: { mode: string }) {
   return (
-    <motion.div 
-      initial={{ opacity: 0, scale: 0.95 }}
-      animate={{ opacity: 1, scale: 1 }}
-      className="py-24 flex flex-col items-center justify-center text-center space-y-6 bg-white/5 rounded-[3rem] border border-white/5 w-full"
-    >
-      <motion.div 
-        animate={{ y: [0, -10, 0] }}
-        transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
-        className="size-20 rounded-full bg-primary/10 flex items-center justify-center text-primary"
-      >
-        <Construction className="size-10" />
-      </motion.div>
+    <div className="py-16 md:py-24 flex flex-col items-center justify-center text-center space-y-4 md:space-y-6 bg-white/5 rounded-[2rem] md:rounded-[3rem] border border-white/5 w-full">
+      <Construction className="size-10 md:size-12 text-primary/40 animate-pulse-subtle" />
       <div>
-        <h2 className="text-4xl font-black uppercase tracking-tighter mb-2">{mode} <span className="text-primary">Coming Soon</span></h2>
-        <p className="text-white/40 font-bold uppercase tracking-widest text-sm">We are preparing something epic. Stay tuned!</p>
+        <h2 className="text-3xl md:text-4xl font-black uppercase tracking-tighter mb-1">{mode} <span className="text-primary">Mode</span></h2>
+        <p className="text-white/30 font-bold uppercase tracking-widest text-[10px] md:text-xs">Preparing for deployment...</p>
       </div>
-    </motion.div>
+    </div>
   );
 }

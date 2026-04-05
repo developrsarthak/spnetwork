@@ -13,7 +13,6 @@ import { Button } from "@/components/ui/button"
 
 const ADMIN_EMAIL = "rg6636016@gmail.com";
 
-// Official Discord Logo SVG
 const DiscordIcon = ({ className }: { className?: string }) => (
   <svg 
     viewBox="0 0 127.14 96.36" 
@@ -34,7 +33,6 @@ export function Hero() {
   const { scrollY } = useScroll()
   const y1 = useTransform(scrollY, [0, 500], [0, 150])
 
-  // Admin check
   const adminRef = useMemoFirebase(() => {
     if (!user || !firestore) return null;
     return doc(firestore, 'admin_roles', user.uid);
@@ -43,7 +41,6 @@ export function Hero() {
   const { data: adminRole } = useDoc(adminRef);
   const isAdmin = user?.email === ADMIN_EMAIL || !!adminRole;
 
-  // Mouse Parallax for Logo
   const mouseX = useMotionValue(0)
   const mouseY = useMotionValue(0)
   const springX = useSpring(mouseX, { stiffness: 100, damping: 20 })
@@ -90,20 +87,14 @@ export function Hero() {
     <section 
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      className="relative min-h-[50vh] flex flex-col items-center justify-center pt-16 pb-2 overflow-hidden"
+      className="relative min-h-[70vh] md:min-h-[50vh] flex flex-col items-center justify-center pt-24 md:pt-16 pb-12 overflow-hidden"
     >
-      {/* Admin Quick Access - Draggable */}
       <AnimatePresence>
         {isAdmin && (
           <motion.div 
-            drag
-            dragMomentum={false}
-            dragConstraints={{ left: -300, right: 300, top: -100, bottom: 400 }}
-            whileDrag={{ scale: 1.1, zIndex: 50 }}
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            className="absolute top-28 z-30 cursor-grab active:cursor-grabbing"
+            className="absolute top-24 md:top-28 z-30"
           >
             <Button asChild variant="outline" className="h-8 rounded-full bg-red-500/10 border-red-500/20 text-red-500 hover:bg-red-500 hover:text-white transition-all text-[9px] font-black uppercase tracking-widest gap-2 backdrop-blur-md shadow-2xl">
               <Link href="/admin">
@@ -115,7 +106,6 @@ export function Hero() {
         )}
       </AnimatePresence>
 
-      {/* Background with parallax optimized image */}
       <motion.div style={{ y: y1 }} className="absolute inset-0 z-0">
         <Image 
           src={heroBg}
@@ -128,14 +118,14 @@ export function Hero() {
       </motion.div>
 
       <div className="container relative z-10 mx-auto px-4 flex flex-col items-center max-w-7xl">
-        <div className="w-full flex flex-col lg:flex-row items-center justify-center gap-4 lg:gap-12 mb-4">
+        <div className="w-full flex flex-col lg:flex-row items-center justify-center gap-8 lg:gap-12">
           
           {/* Left Side: Player Count */}
           <motion.div 
             initial={{ opacity: 0, x: -30 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.8, delay: 0.2 }}
-            className="flex items-center gap-6"
+            className="flex items-center gap-4 md:gap-6 order-2 lg:order-1"
           >
             <div className="flex flex-col text-right h-12 justify-center">
               <div className="overflow-hidden h-4">
@@ -160,52 +150,30 @@ export function Hero() {
             <div className="flex flex-col items-center gap-2">
               <motion.button 
                 onClick={copyIp}
-                whileHover={{ 
-                  scale: 1.15, 
-                  rotate: 5,
-                  backgroundColor: "rgba(127, 255, 0, 0.05)"
-                }}
-                whileTap={{ scale: 0.9, rotate: -5 }}
-                animate={{ boxShadow: ["0 0 20px rgba(127,255,0,0.1)", "0 0 40px rgba(127,255,0,0.3)", "0 0 20px rgba(127,255,0,0.1)"] }}
-                transition={{ duration: 2, repeat: Infinity }}
+                whileHover={{ scale: 1.15 }}
+                whileTap={{ scale: 0.9 }}
                 className="size-12 md:size-14 rounded-full bg-transparent border border-primary flex items-center justify-center shadow-2xl group relative overflow-hidden transition-colors"
               >
-                <motion.div
-                  whileHover={{ scale: 1.2 }}
-                  transition={{ type: "spring", stiffness: 300 }}
-                  className="relative z-10 flex items-center justify-center"
-                >
-                  <Play className="size-6 text-primary fill-primary ml-1" />
-                </motion.div>
-                <motion.div 
-                  className="absolute inset-0 bg-primary/20"
-                  initial={{ x: "-100%", opacity: 0 }}
-                  whileHover={{ x: "0%", opacity: 1 }}
-                  transition={{ duration: 0.3 }}
-                />
+                <Play className="size-6 text-primary fill-primary ml-1 relative z-10" />
+                <motion.div className="absolute inset-0 bg-primary/20 opacity-0 group-hover:opacity-100 transition-opacity" />
               </motion.button>
-              <motion.div 
-                animate={{ opacity: [0.3, 1, 0.3] }}
-                transition={{ duration: 2, repeat: Infinity }}
-                className="w-6 h-1 bg-primary rounded-full shadow-[0_0_10px_rgba(127,255,0,0.5)]" 
-              />
+              <div className="w-6 h-1 bg-primary rounded-full shadow-[0_0_10px_rgba(127,255,0,0.5)]" />
             </div>
           </motion.div>
 
-          {/* Center: Branding (Logo) with Tilt Interaction */}
+          {/* Center: Branding */}
           <motion.div 
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
             style={{ rotateX, rotateY, perspective: 1000 }}
-            transition={{ duration: 1, type: "spring" }}
-            className="relative flex justify-center"
+            className="relative flex justify-center order-1 lg:order-2"
           >
             <motion.div 
               animate={{ y: [0, -10, 0] }}
               transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
-              className="relative w-[180px] md:w-[320px] aspect-[3/2] cursor-pointer"
+              className="relative w-[220px] md:w-[320px] aspect-[3/2]"
             >
-              <div className="absolute inset-0 bg-primary/20 blur-[80px] rounded-full scale-75 animate-pulse" />
+              <div className="absolute inset-0 bg-primary/10 blur-[80px] rounded-full scale-75" />
               <Image 
                 src={logoImg}
                 alt="SPNETWORK"
@@ -221,44 +189,23 @@ export function Hero() {
             initial={{ opacity: 0, x: 30 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.8, delay: 0.2 }}
-            className="flex items-center gap-6"
+            className="flex items-center gap-4 md:gap-6 order-3"
           >
             <div className="flex flex-col items-center gap-2">
               <a href={discordUrl} target="_blank" rel="noopener noreferrer">
                 <motion.button 
-                  whileHover={{ 
-                    scale: 1.15, 
-                    rotate: -5,
-                    backgroundColor: "rgba(127, 255, 0, 0.05)"
-                  }}
-                  whileTap={{ scale: 0.9, rotate: 5 }}
-                  animate={{ boxShadow: ["0 0 20px rgba(127,255,0,0.1)", "0 0 40px rgba(127,255,0,0.3)", "0 0 20px rgba(127,255,0,0.1)"] }}
-                  transition={{ duration: 2, repeat: Infinity }}
+                  whileHover={{ scale: 1.15 }}
+                  whileTap={{ scale: 0.9 }}
                   className="size-12 md:size-14 rounded-full bg-transparent border border-primary flex items-center justify-center shadow-2xl group relative overflow-hidden transition-colors"
                 >
-                  <motion.div
-                    whileHover={{ scale: 1.2 }}
-                    transition={{ type: "spring", stiffness: 300 }}
-                    className="relative z-10 flex items-center justify-center"
-                  >
-                    <DiscordIcon className="size-7 text-primary" />
-                  </motion.div>
-                  <motion.div 
-                    className="absolute inset-0 bg-primary/20"
-                    initial={{ x: "100%", opacity: 0 }}
-                    whileHover={{ x: "0%", opacity: 1 }}
-                    transition={{ duration: 0.3 }}
-                  />
+                  <DiscordIcon className="size-7 text-primary relative z-10" />
+                  <motion.div className="absolute inset-0 bg-primary/20 opacity-0 group-hover:opacity-100 transition-opacity" />
                 </motion.button>
               </a>
-              <motion.div 
-                animate={{ opacity: [0.3, 1, 0.3] }}
-                transition={{ duration: 2, repeat: Infinity }}
-                className="w-6 h-1 bg-primary rounded-full shadow-[0_0_10px_rgba(127,255,0,0.5)]" 
-              />
+              <div className="w-6 h-1 bg-primary rounded-full shadow-[0_0_10px_rgba(127,255,0,0.5)]" />
             </div>
 
-            <div className="flex flex-col text-left h-12 justify-center cursor-pointer" onClick={() => window.open(discordUrl, '_blank')}>
+            <div className="flex flex-col text-left h-12 justify-center">
               <div className="overflow-hidden h-4">
                 <AnimatePresence mode="wait">
                   <motion.div
@@ -274,7 +221,7 @@ export function Hero() {
                 </AnimatePresence>
               </div>
               <div className="text-sm md:text-lg font-black text-white tracking-widest uppercase mt-1">
-                DISCORD.GG/SPNETWORK
+                SPNETWORK.IN/DISCORD
               </div>
             </div>
           </motion.div>
