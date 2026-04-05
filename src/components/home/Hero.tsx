@@ -86,7 +86,7 @@ export function Hero() {
     <section 
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      className="relative min-h-[35vh] md:min-h-[45vh] flex flex-col items-center justify-center pt-24 md:pt-32 pb-4 overflow-hidden"
+      className="relative min-h-[30vh] md:min-h-[35vh] flex flex-col items-center justify-center pt-24 md:pt-28 pb-0 overflow-hidden"
     >
       <AnimatePresence>
         {isAdmin && (
@@ -110,7 +110,7 @@ export function Hero() {
           src={heroBg}
           alt="Hero Background"
           fill
-          className="object-cover opacity-20 scale-110"
+          className="object-cover opacity-30 scale-110"
           priority
           unoptimized
         />
@@ -118,7 +118,7 @@ export function Hero() {
       </motion.div>
 
       <div className="container relative z-10 mx-auto px-4 flex flex-col items-center max-w-7xl">
-        <div className="w-full flex flex-col lg:flex-row items-center justify-center gap-10 lg:gap-20">
+        <div className="w-full flex flex-col lg:flex-row items-center justify-center gap-6 lg:gap-16">
           
           <motion.div 
             initial={{ opacity: 0, x: -30 }}
@@ -126,7 +126,7 @@ export function Hero() {
             transition={{ duration: 0.8, delay: 0.2 }}
             className="flex items-center gap-4 md:gap-6 order-2 lg:order-1"
           >
-            <div className="flex flex-col text-right h-12 justify-center">
+            <div className="flex flex-col text-right h-10 justify-center">
               <div className="overflow-hidden h-4">
                 <AnimatePresence mode="wait">
                   <motion.div
@@ -135,13 +135,13 @@ export function Hero() {
                     animate={{ y: 0, opacity: 1 }}
                     exit={{ y: -20, opacity: 0 }}
                     transition={{ duration: 0.5 }}
-                    className="text-[10px] md:text-xs font-black uppercase tracking-widest text-primary"
+                    className="text-[9px] md:text-xs font-black uppercase tracking-widest text-primary"
                   >
                     {playerTexts[textIndex]}
                   </motion.div>
                 </AnimatePresence>
               </div>
-              <div className="text-sm md:text-lg font-black text-white tracking-widest uppercase mt-1">
+              <div className="text-xs md:text-lg font-black text-white tracking-widest uppercase mt-0.5">
                 {ip}
               </div>
             </div>
@@ -151,12 +151,12 @@ export function Hero() {
                 onClick={copyIp}
                 whileHover={{ scale: 1.15 }}
                 whileTap={{ scale: 0.9 }}
-                className="size-12 md:size-14 rounded-full bg-transparent border border-primary flex items-center justify-center shadow-2xl group relative overflow-hidden transition-colors"
+                className="size-10 md:size-14 rounded-full bg-transparent border border-primary flex items-center justify-center shadow-2xl group relative overflow-hidden transition-colors"
               >
-                <Play className="size-6 text-primary fill-primary ml-1 relative z-10" />
+                <Play className="size-5 md:size-6 text-primary fill-primary ml-1 relative z-10" />
                 <motion.div className="absolute inset-0 bg-primary/20 opacity-0 group-hover:opacity-100 transition-opacity" />
               </motion.button>
-              <div className="w-6 h-1 bg-primary rounded-full shadow-[0_0_10px_rgba(127,255,0,0.5)]" />
+              <div className="w-4 md:w-6 h-1 bg-primary rounded-full shadow-[0_0_10px_rgba(127,255,0,0.5)]" />
             </div>
           </motion.div>
 
@@ -167,9 +167,9 @@ export function Hero() {
             className="relative flex justify-center order-1 lg:order-2"
           >
             <motion.div 
-              animate={{ y: [0, -10, 0] }}
+              animate={{ y: [0, -5, 0] }}
               transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
-              className="relative w-[180px] md:w-[240px] aspect-[3/2]"
+              className="relative w-[150px] md:w-[220px] aspect-[3/2]"
             >
               <div className="absolute inset-0 bg-primary/10 blur-[80px] rounded-full scale-75" />
               <Image 
@@ -193,16 +193,16 @@ export function Hero() {
                 <motion.button 
                   whileHover={{ scale: 1.15 }}
                   whileTap={{ scale: 0.9 }}
-                  className="size-12 md:size-14 rounded-full bg-transparent border border-primary flex items-center justify-center shadow-2xl group relative overflow-hidden transition-colors"
+                  className="size-10 md:size-14 rounded-full bg-transparent border border-primary flex items-center justify-center shadow-2xl group relative overflow-hidden transition-colors"
                 >
-                  <DiscordIcon className="size-7 text-primary relative z-10" />
+                  <DiscordIcon className="size-6 md:size-7 text-primary relative z-10" />
                   <motion.div className="absolute inset-0 bg-primary/20 opacity-0 group-hover:opacity-100 transition-opacity" />
                 </motion.button>
               </a>
-              <div className="w-6 h-1 bg-primary rounded-full shadow-[0_0_10px_rgba(127,255,0,0.5)]" />
+              <div className="w-4 md:w-6 h-1 bg-primary rounded-full shadow-[0_0_10px_rgba(127,255,0,0.5)]" />
             </div>
 
-            <div className="flex flex-col text-left h-12 justify-center">
+            <div className="flex flex-col text-left h-10 justify-center">
               <div className="overflow-hidden h-4">
                 <AnimatePresence mode="wait">
                   <motion.div
@@ -211,13 +211,13 @@ export function Hero() {
                     animate={{ y: 0, opacity: 1 }}
                     exit={{ y: -20, opacity: 0 }}
                     transition={{ duration: 0.5 }}
-                    className="text-[10px] md:text-xs font-black uppercase tracking-widest text-primary"
+                    className="text-[9px] md:text-xs font-black uppercase tracking-widest text-primary"
                   >
                     {discordTexts[textIndex]}
                   </motion.div>
                 </AnimatePresence>
               </div>
-              <div className="text-sm md:text-lg font-black text-white tracking-widest uppercase mt-1">
+              <div className="text-xs md:text-lg font-black text-white tracking-widest uppercase mt-0.5">
                 SPNETWORK.IN/DISCORD
               </div>
             </div>

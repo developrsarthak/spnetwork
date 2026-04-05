@@ -1,4 +1,3 @@
-
 "use client"
 
 import Image from "next/image"
@@ -51,45 +50,45 @@ export function Announcements() {
   } : defaultPost;
 
   return (
-    <section className="pt-0 pb-8">
+    <section className="pt-0 pb-4">
       <div className="container mx-auto px-4 lg:px-8 max-w-5xl">
         <AnimatePresence mode="wait">
           {isPostsLoading ? (
-            <div className="glass-card rounded-3xl p-12 flex flex-col items-center justify-center text-white/20">
+            <div className="glass-card rounded-3xl p-8 flex flex-col items-center justify-center text-white/20">
               <div className="size-10 border-2 border-primary/20 border-t-primary rounded-full animate-spin mb-4" />
               <span className="text-[10px] font-black uppercase tracking-[0.3em]">Retrieving Intel...</span>
             </div>
           ) : (
             <motion.div 
               key={post.title}
-              initial={{ opacity: 0, y: 40 }}
+              initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, ease: "easeOut" }}
-              className="glass-card rounded-3xl p-6 md:p-10 overflow-hidden border border-white/5 bg-white/5 backdrop-blur-sm"
+              className="glass-card rounded-3xl p-5 md:p-8 overflow-hidden border border-white/5 bg-white/5 backdrop-blur-sm"
             >
-              <div className="flex flex-col md:flex-row md:items-start justify-between gap-6 mb-8">
-                <div className="flex items-center gap-3 mb-2 md:mb-0">
+              <div className="flex flex-col md:flex-row md:items-start justify-between gap-4 mb-6">
+                <div className="flex items-center gap-3">
                   <div className="size-8 rounded-lg bg-primary/10 flex items-center justify-center text-primary">
                     <Newspaper className="size-4" />
                   </div>
-                  <h2 className="text-2xl md:text-4xl font-black text-primary uppercase tracking-tighter max-w-2xl leading-tight">
+                  <h2 className="text-xl md:text-3xl font-black text-primary uppercase tracking-tighter max-w-2xl leading-tight">
                     {post.title}
                   </h2>
                 </div>
-                <div className="flex items-center gap-4 shrink-0">
+                <div className="flex items-center gap-3 shrink-0">
                   <div className="text-right">
-                    <div className="text-primary font-bold text-sm">{post.author}</div>
-                    <div className="text-white/40 text-[10px] uppercase font-bold">{post.date}</div>
+                    <div className="text-primary font-bold text-xs">{post.author}</div>
+                    <div className="text-white/40 text-[9px] uppercase font-bold">{post.date}</div>
                   </div>
                   <motion.div 
                     whileHover={{ scale: 1.1 }}
-                    className="size-12 rounded-xl overflow-hidden border border-white/10 ring-2 ring-primary/20 shadow-xl"
+                    className="size-10 rounded-xl overflow-hidden border border-white/10 ring-2 ring-primary/20 shadow-xl"
                   >
                     <Image 
                       src={post.avatar} 
                       alt={post.author} 
-                      width={48} 
-                      height={48} 
+                      width={40} 
+                      height={40} 
                       className="object-cover"
                     />
                   </motion.div>
@@ -99,7 +98,7 @@ export function Announcements() {
               <motion.div 
                 whileHover={{ scale: 1.01 }}
                 transition={{ type: "spring", stiffness: 300, damping: 20 }}
-                className="relative aspect-video rounded-2xl overflow-hidden mb-8 shadow-[0_20px_50px_rgba(0,0,0,0.5)] group cursor-pointer"
+                className="relative aspect-video rounded-xl overflow-hidden mb-6 shadow-[0_20px_50px_rgba(0,0,0,0.5)] group cursor-pointer"
               >
                 <Image 
                   src={post.imageUrl} 
@@ -110,27 +109,27 @@ export function Announcements() {
                 />
               </motion.div>
 
-              <div className="space-y-6 text-white/70 text-base leading-relaxed mb-10 line-clamp-4">
+              <div className="space-y-4 text-white/70 text-sm md:text-base leading-relaxed mb-6 line-clamp-4">
                 <p className="flex items-center gap-2 font-bold text-primary italic">
-                  <span className="opacity-50 text-xl">📄</span> Latest Broadcast:
+                  <span className="opacity-50 text-lg">📄</span> Latest Broadcast:
                 </p>
                 <div className="text-white/60 whitespace-pre-wrap">{post.content}</div>
               </div>
 
-              <div className="flex items-center justify-between py-6 border-t border-white/5">
-                <div className="flex items-center gap-8">
-                  <div className="flex items-center gap-2 text-white/40 font-bold text-xs uppercase tracking-tighter cursor-default">
-                    <Eye className="size-4" />
+              <div className="flex items-center justify-between py-4 border-t border-white/5">
+                <div className="flex items-center gap-6">
+                  <div className="flex items-center gap-2 text-white/40 font-bold text-[10px] uppercase tracking-tighter cursor-default">
+                    <Eye className="size-3.5" />
                     {post.stats.views.toLocaleString()}
                   </div>
-                  <div className="flex items-center gap-2 text-white/40 font-bold text-xs uppercase tracking-tighter cursor-default">
-                    <MessageSquare className="size-4" />
+                  <div className="flex items-center gap-2 text-white/40 font-bold text-[10px] uppercase tracking-tighter cursor-default">
+                    <MessageSquare className="size-3.5" />
                     {post.stats.comments}
                   </div>
                 </div>
                 <motion.button 
                   whileHover={{ x: 5, color: "#fff" }}
-                  className="flex items-center gap-2 text-white/40 font-bold text-xs uppercase tracking-tighter hover:text-white transition-colors group"
+                  className="flex items-center gap-2 text-white/40 font-bold text-[10px] uppercase tracking-tighter hover:text-white transition-colors group"
                 >
                   Read full story
                   <Share2 className="size-3 -rotate-90 group-hover:text-primary" />

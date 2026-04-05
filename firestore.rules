@@ -13,10 +13,6 @@ service cloud.firestore {
       );
     }
 
-    function isOwner(authorId) {
-      return isSignedIn() && request.auth.uid == authorId;
-    }
-
     match /users/{userId} {
       allow get: if isSignedIn() && (request.auth.uid == userId || isAdmin());
       allow list: if isAdmin();
@@ -30,7 +26,7 @@ service cloud.firestore {
     }
 
     match /posts/{postId} {
-      // Allow public access to read the news feed
+      // Allow everyone to read the news feed
       allow get, list: if true;
       allow create: if isAdmin();
       allow update, delete: if isAdmin() || (isSignedIn() && resource.data.authorId == request.auth.uid);
