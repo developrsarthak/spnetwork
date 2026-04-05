@@ -1,3 +1,4 @@
+
 'use client';
 
 import { Navbar } from "@/components/layout/Navbar";
@@ -6,33 +7,58 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { ShoppingBag, Sparkles, Zap, Trophy, Shield, Coins, Star, Clock, Check, Tag, Gamepad2, Sword, HeartPulse, Construction, Loader2 } from "lucide-react";
-import { useState } from "react";
+import { 
+  ShoppingBag, 
+  Clock, 
+  Check, 
+  HeartPulse, 
+  Sword, 
+  Gamepad2, 
+  Construction, 
+  Loader2, 
+  Coins, 
+  ShoppingCart, 
+  Trash2, 
+  CreditCard,
+  Plus,
+  Minus
+} from "lucide-react";
+import { useState, useMemo } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { useFirestore, useCollection, useUser, useMemoFirebase } from "@/firebase";
 import { collection, query, orderBy, where, doc } from "firebase/firestore";
 import { setDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { motion, AnimatePresence } from "framer-motion";
 import { useRouter } from "next/navigation";
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+  SheetFooter,
+} from "@/components/ui/sheet";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { Separator } from "@/components/ui/separator";
 
 const RANK_DATA = [
-  { name: "Nova", price: "69₹", color: "text-blue-400" },
-  { name: "Reaper", price: "139₹", color: "text-purple-400" },
-  { name: "Slayer", price: "219₹", color: "text-red-400" },
-  { name: "Knight", price: "299₹", color: "text-cyan-400" },
-  { name: "Void", price: "449₹", color: "text-zinc-400" },
-  { name: "Custom", price: "649₹", color: "text-primary" },
+  { id: 'nova', name: "Nova", price: "69₹", color: "text-blue-400", type: 'ranks', category: 'lifesteal' },
+  { id: 'reaper', name: "Reaper", price: "139₹", color: "text-purple-400", type: 'ranks', category: 'lifesteal' },
+  { id: 'slayer', name: "Slayer", price: "219₹", color: "text-red-400", type: 'ranks', category: 'lifesteal' },
+  { id: 'knight', name: "Knight", price: "299₹", color: "text-cyan-400", type: 'ranks', category: 'lifesteal' },
+  { id: 'void', name: "Void", price: "449₹", color: "text-zinc-400", type: 'ranks', category: 'lifesteal' },
+  { id: 'custom', name: "Custom", price: "649₹", color: "text-primary", type: 'ranks', category: 'lifesteal' },
 ];
 
 const COIN_DATA = [
-  { amount: "40 Coins", price: "19₹" },
-  { amount: "85 Coins", price: "29₹" },
-  { amount: "250 Coins", price: "49₹" },
-  { amount: "500 Coins", price: "99₹" },
-  { amount: "800 Coins", price: "149₹" },
-  { amount: "1100 Coins", price: "199₹" },
-  { amount: "1800 Coins", price: "299₹" },
-  { amount: "3200 Coins", price: "499₹" },
+  { id: 'c40', amount: "40 Coins", price: "19₹", type: 'coins', category: 'lifesteal' },
+  { id: 'c85', amount: "85 Coins", price: "29₹", type: 'coins', category: 'lifesteal' },
+  { id: 'c250', amount: "250 Coins", price: "49₹", type: 'coins', category: 'lifesteal' },
+  { id: 'c500', amount: "500 Coins", price: "99₹", type: 'coins', category: 'lifesteal' },
+  { id: 'c800', amount: "800 Coins", price: "149₹", type: 'coins', category: 'lifesteal' },
+  { id: 'c1100', amount: "1100 Coins", price: "199₹", type: 'coins', category: 'lifesteal' },
+  { id: 'c1800', amount: "1800 Coins", price: "299₹", type: 'coins', category: 'lifesteal' },
+  { id: 'c3200', amount: "3200 Coins", price: "499₹", type: 'coins', category: 'lifesteal' },
 ];
 
 export default function StorePage() {
@@ -41,8 +67,11 @@ export default function StorePage() {
   const router = useRouter();
   const [coupon, setCoupon] = useState("");
   const [appliedCoupon, setAppliedCoupon] = useState<{ code: string, percent: number } | null>(null);
-  const [isProcessing, setIsProcessing] = useState<string | null>(null);
+  const [isProcessing, setIsProcessing] = useState(false);
   const firestore = useFirestore();
+
+  // Cart State
+  const [cart, setCart] = useState<any[]>([]);
 
   const storeQuery = useMemoFirebase(() => query(collection(firestore, 'store_items'), orderBy('order', 'asc')), [firestore]);
   const couponsQuery = useMemoFirebase(() => query(collection(firestore, 'coupons'), where('isActive', '==', true)), [firestore]);
@@ -60,29 +89,76 @@ export default function StorePage() {
     }
   };
 
-  const handlePurchase = (item: any) => {
+  const addToCart = (item: any) => {
+    setCart(prev => {
+      const existing = prev.find(i => i.id === item.id);
+      if (existing) {
+        return prev.map(i => i.id === item.id ? { ...i, quantity: (i.quantity || 1) + 1 } : i);
+      }
+      return [...prev, { ...item, quantity: 1 }];
+    });
+    toast({ title: "Added to cart", description: `${item.name || item.amount} added.` });
+  };
+
+  const removeFromCart = (itemId: string) => {
+    setCart(prev => prev.filter(i => i.id !== itemId));
+  };
+
+  const updateQuantity = (itemId: string, delta: number) => {
+    setCart(prev => prev.map(i => {
+      if (i.id === itemId) {
+        const newQty = Math.max(1, (i.quantity || 1) + delta);
+        return { ...i, quantity: newQty };
+      }
+      return i;
+    }));
+  };
+
+  const totalRawPrice = useMemo(() => {
+    return cart.reduce((acc, item) => {
+      const priceVal = parseInt(item.price.replace(/[^\d]/g, ''));
+      return acc + (priceVal * (item.quantity || 1));
+    }, 0);
+  }, [cart]);
+
+  const discountedPrice = useMemo(() => {
+    if (!appliedCoupon) return totalRawPrice;
+    return Math.floor(totalRawPrice * (1 - appliedCoupon.percent / 100));
+  }, [totalRawPrice, appliedCoupon]);
+
+  const handleCheckout = () => {
     if (!user) {
       toast({ variant: "destructive", title: "Login Required" });
       router.push('/auth/login');
       return;
     }
 
-    setIsProcessing(item.id);
-    const orderId = doc(collection(firestore, 'orders')).id;
-    setDocumentNonBlocking(doc(firestore, 'orders', orderId), {
-      id: orderId,
-      userId: user.uid,
-      username: user.displayName || user.email || "Player",
-      itemName: item.name || item.amount,
-      price: item.price,
-      createdAt: new Date().toISOString(),
-      status: "Success"
-    }, { merge: true });
+    if (cart.length === 0) return;
+
+    setIsProcessing(true);
+    
+    // Process each item in cart as an order
+    cart.forEach(item => {
+      const orderId = doc(collection(firestore, 'orders')).id;
+      setDocumentNonBlocking(doc(firestore, 'orders', orderId), {
+        id: orderId,
+        userId: user.uid,
+        username: user.displayName || user.email || "Player",
+        itemName: `${item.quantity}x ${item.name || item.amount}`,
+        price: `${parseInt(item.price.replace(/[^\d]/g, '')) * item.quantity}₹`,
+        createdAt: new Date().toISOString(),
+        status: "Success"
+      }, { merge: true });
+    });
 
     setTimeout(() => {
-      setIsProcessing(null);
-      toast({ title: "Success!", description: "Support received. Checking inventory..." });
-    }, 1200);
+      setIsProcessing(false);
+      setCart([]);
+      toast({ 
+        title: "Order Processed!", 
+        description: "Thank you for your support! Items will be credited shortly." 
+      });
+    }, 1500);
   };
 
   const renderItems = (category: string, type: string) => {
@@ -99,13 +175,12 @@ export default function StorePage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
             {RANK_DATA.map((rank) => (
               <StoreItemCard 
-                key={rank.name}
+                key={rank.id}
                 title={rank.name} 
                 price={rank.price} 
                 features={["Priority Access", "Exclusive Kit", "Custom Prefix"]} 
                 color={rank.color} 
-                isLoading={isProcessing === rank.name}
-                onPurchase={() => handlePurchase({ id: rank.name, ...rank })}
+                onAddToCart={() => addToCart(rank)}
               />
             ))}
           </div>
@@ -116,11 +191,10 @@ export default function StorePage() {
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
             {COIN_DATA.map((coin) => (
               <CoinCard 
-                key={coin.amount}
+                key={coin.id}
                 amount={coin.amount} 
                 price={coin.price} 
-                isLoading={isProcessing === coin.amount}
-                onPurchase={() => handlePurchase({ id: coin.amount, ...coin })}
+                onAddToCart={() => addToCart(coin)}
               />
             ))}
           </div>
@@ -131,13 +205,11 @@ export default function StorePage() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8">
             <OfferCard 
               offer={{ id: 'void-c', name: "Void Combo", desc: "Void Rank + 3200 Coins", price: "699₹", realPrice: "948₹", badge: 'Limited' }} 
-              isLoading={isProcessing === 'void-c'}
-              onPurchase={() => handlePurchase({ id: 'void-c', name: 'Void Combo', price: '699₹' })}
+              onAddToCart={() => addToCart({ id: 'void-c', name: 'Void Combo', price: '699₹' })}
             />
             <OfferCard 
               offer={{ id: 'cust-c', name: "Custom Combo", desc: "Custom Rank + 3200 Coins", price: "900₹", realPrice: "1148₹", badge: 'Launch' }} 
-              isLoading={isProcessing === 'cust-c'}
-              onPurchase={() => handlePurchase({ id: 'cust-c', name: 'Custom Combo', price: '900₹' })}
+              onAddToCart={() => addToCart({ id: 'cust-c', name: 'Custom Combo', price: '900₹' })}
             />
           </div>
         );
@@ -210,12 +282,104 @@ export default function StorePage() {
           </Tabs>
         </div>
       </main>
+
+      {/* Cart & Checkout UI - Only visible on Store Page */}
+      <AnimatePresence>
+        {cart.length > 0 && (
+          <motion.div 
+            initial={{ opacity: 0, scale: 0.8, y: 20 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.8, y: 20 }}
+            className="fixed bottom-8 right-8 z-[60]"
+          >
+            <Sheet>
+              <SheetTrigger asChild>
+                <Button className="size-16 rounded-full bg-primary text-black shadow-2xl hover:scale-110 transition-transform group relative border-4 border-black/20">
+                  <ShoppingCart className="size-7" />
+                  <Badge className="absolute -top-2 -right-2 bg-white text-black font-black px-2 py-0.5 rounded-lg border-2 border-primary">
+                    {cart.reduce((a, b) => a + (b.quantity || 1), 0)}
+                  </Badge>
+                </Button>
+              </SheetTrigger>
+              <SheetContent className="bg-zinc-950 border-white/10 text-white w-full sm:max-w-md flex flex-col p-0">
+                <SheetHeader className="p-6 border-b border-white/5">
+                  <SheetTitle className="text-2xl font-black uppercase tracking-tighter flex items-center gap-3">
+                    <ShoppingBag className="size-6 text-primary" /> Your Cart
+                  </SheetTitle>
+                </SheetHeader>
+                
+                <ScrollArea className="flex-grow p-6">
+                  <div className="space-y-6">
+                    {cart.map((item) => (
+                      <div key={item.id} className="flex gap-4 group">
+                        <div className="size-14 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center shrink-0">
+                          {item.type === 'coins' ? <Coins className="size-6 text-yellow-400" /> : <ShoppingBag className="size-6 text-primary" />}
+                        </div>
+                        <div className="flex-grow">
+                          <div className="flex justify-between items-start mb-1">
+                            <h4 className="font-black uppercase text-xs tracking-widest">{item.name || item.amount}</h4>
+                            <Button 
+                              variant="ghost" 
+                              size="icon" 
+                              className="size-6 text-white/20 hover:text-red-500 hover:bg-red-500/10"
+                              onClick={() => removeFromCart(item.id)}
+                            >
+                              <Trash2 className="size-3" />
+                            </Button>
+                          </div>
+                          <div className="flex justify-between items-center">
+                            <div className="flex items-center gap-2 bg-white/5 rounded-lg px-2 py-1">
+                              <Button variant="ghost" size="icon" className="size-5 hover:bg-white/10" onClick={() => updateQuantity(item.id, -1)}><Minus className="size-2" /></Button>
+                              <span className="text-[10px] font-black w-4 text-center">{item.quantity || 1}</span>
+                              <Button variant="ghost" size="icon" className="size-5 hover:bg-white/10" onClick={() => updateQuantity(item.id, 1)}><Plus className="size-2" /></Button>
+                            </div>
+                            <span className="font-black text-primary text-sm">{item.price}</span>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </ScrollArea>
+
+                <SheetFooter className="p-6 bg-white/5 border-t border-white/5 flex-col sm:flex-col gap-4">
+                  <div className="space-y-2 w-full">
+                    <div className="flex justify-between text-xs font-bold text-white/40 uppercase tracking-widest">
+                      <span>Subtotal</span>
+                      <span>{totalRawPrice}₹</span>
+                    </div>
+                    {appliedCoupon && (
+                      <div className="flex justify-between text-xs font-black text-primary uppercase tracking-widest">
+                        <span>Discount ({appliedCoupon.code})</span>
+                        <span>-{totalRawPrice - discountedPrice}₹</span>
+                      </div>
+                    )}
+                    <Separator className="bg-white/10 my-4" />
+                    <div className="flex justify-between items-end">
+                      <span className="text-sm font-black uppercase tracking-[0.2em]">Total</span>
+                      <span className="text-3xl font-black text-primary tracking-tighter">{discountedPrice}₹</span>
+                    </div>
+                  </div>
+                  <Button 
+                    className="w-full h-14 rounded-xl bg-primary text-black font-black uppercase tracking-widest text-xs gap-3 mt-2 shadow-[0_0_30px_rgba(127,255,0,0.2)]"
+                    onClick={handleCheckout}
+                    disabled={isProcessing}
+                  >
+                    {isProcessing ? <Loader2 className="size-5 animate-spin" /> : <CreditCard className="size-5" />}
+                    Proceed to Checkout
+                  </Button>
+                </SheetFooter>
+              </SheetContent>
+            </Sheet>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       <Footer />
     </div>
   );
 }
 
-function StoreItemCard({ title, price, features, color, isLoading, onPurchase }: any) {
+function StoreItemCard({ title, price, features, color, onAddToCart }: any) {
   return (
     <div className="glass-card rounded-[1.5rem] md:rounded-[2rem] p-6 md:p-8 border-white/5 hover:border-primary/40 transition-all flex flex-col group h-full">
       <div className="mb-6 md:mb-8 text-center">
@@ -231,17 +395,16 @@ function StoreItemCard({ title, price, features, color, isLoading, onPurchase }:
       </ul>
       <Button 
         variant="outline" 
-        onClick={onPurchase}
-        disabled={isLoading}
-        className="w-full h-11 md:h-12 rounded-xl border-white/10 hover:bg-primary hover:text-black text-[10px] md:text-xs font-black uppercase tracking-widest transition-all"
+        onClick={onAddToCart}
+        className="w-full h-11 md:h-12 rounded-xl border-white/10 hover:bg-primary hover:text-black text-[10px] md:text-xs font-black uppercase tracking-widest transition-all gap-2"
       >
-        {isLoading ? <Loader2 className="size-4 animate-spin" /> : "Purchase"}
+        <ShoppingCart className="size-3 md:size-4" /> Add to Cart
       </Button>
     </div>
   );
 }
 
-function CoinCard({ amount, price, isLoading, onPurchase }: any) {
+function CoinCard({ amount, price, onAddToCart }: any) {
   return (
     <div className="glass-card rounded-xl md:rounded-2xl p-4 md:p-6 flex flex-col gap-4 md:gap-6 hover:border-primary/30 transition-all bg-white/5 border-white/5 h-full">
       <div className="flex items-center justify-between">
@@ -253,18 +416,17 @@ function CoinCard({ amount, price, isLoading, onPurchase }: any) {
         <div className="text-base md:text-lg text-primary font-black mt-1">{price}</div>
       </div>
       <Button 
-        onClick={onPurchase}
-        disabled={isLoading}
+        onClick={onAddToCart}
         size="sm"
-        className="w-full bg-white/5 hover:bg-primary hover:text-black border-none text-[9px] md:text-[10px] font-black uppercase mt-auto"
+        className="w-full bg-white/5 hover:bg-primary hover:text-black border-none text-[9px] md:text-[10px] font-black uppercase mt-auto gap-2"
       >
-        {isLoading ? <Loader2 className="size-3 md:size-4 animate-spin" /> : "Add"}
+        <Plus className="size-3" /> Add
       </Button>
     </div>
   );
 }
 
-function OfferCard({ offer, isLoading, onPurchase }: any) {
+function OfferCard({ offer, onAddToCart }: any) {
   return (
     <div className="glass-card relative overflow-hidden rounded-[1.5rem] md:rounded-[2.5rem] p-6 md:p-10 border-white/10 hover:border-primary/40 transition-all duration-500 bg-white/5 h-full flex flex-col">
       <div className="absolute top-4 right-4 md:top-8 md:right-8">
@@ -281,11 +443,10 @@ function OfferCard({ offer, isLoading, onPurchase }: any) {
             {offer.realPrice && <span className="text-xl md:text-2xl text-white/30 line-through">{offer.realPrice}</span>}
           </div>
           <Button 
-            onClick={onPurchase}
-            disabled={isLoading}
-            className="w-full h-14 md:h-16 bg-primary hover:bg-primary/90 text-black font-black text-lg md:text-xl rounded-xl md:rounded-2xl uppercase tracking-widest shadow-2xl transition-all"
+            onClick={onAddToCart}
+            className="w-full h-14 md:h-16 bg-primary hover:bg-primary/90 text-black font-black text-lg md:text-xl rounded-xl md:rounded-2xl uppercase tracking-widest shadow-2xl transition-all gap-3"
           >
-            {isLoading ? <Loader2 className="size-5 md:size-6 animate-spin" /> : "Buy Bundle"}
+            <ShoppingCart className="size-6" /> Add Bundle to Cart
           </Button>
         </div>
       </div>
