@@ -132,7 +132,7 @@ export default function StaffPage() {
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                       <AnimatePresence>
                         {members.map((member, mIdx) => {
-                          const isFullSkin = member.viewType === 'body' || member.viewType === 'player';
+                          const isBustOrFull = member.viewType === 'body' || member.viewType === 'player';
                           
                           return (
                             <motion.div 
@@ -148,7 +148,7 @@ export default function StaffPage() {
                               
                               <div className={cn(
                                 "relative shrink-0 rounded-lg overflow-hidden bg-black/40 border border-white/5 transition-all duration-300",
-                                isFullSkin ? "w-16 aspect-[3/4]" : "size-16"
+                                isBustOrFull ? "w-16 aspect-[3/4]" : "size-16"
                               )}>
                                 <Image 
                                   src={getAvatarUrl(member)} 
@@ -156,8 +156,8 @@ export default function StaffPage() {
                                   fill 
                                   className={cn(
                                     "transition-transform duration-500",
-                                    isFullSkin 
-                                      ? "object-cover object-top scale-[2.2] origin-top translate-y-2 group-hover:scale-[2.4]" 
+                                    isBustOrFull 
+                                      ? "object-cover object-top scale-[2.5] origin-top translate-y-3 group-hover:scale-[2.7]" 
                                       : "object-contain p-1.5 group-hover:scale-105"
                                   )} 
                                   data-ai-hint="minecraft skin"
@@ -198,7 +198,7 @@ export default function StaffPage() {
                   
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                     {staff.filter(m => !displayedMemberIds.has(m.id)).map((member, mIdx) => {
-                      const isFullSkin = member.viewType === 'body' || member.viewType === 'player';
+                      const isBustOrFull = member.viewType === 'body' || member.viewType === 'player';
                       return (
                         <motion.div 
                           key={member.id} 
@@ -211,7 +211,7 @@ export default function StaffPage() {
                         >
                           <div className={cn(
                             "relative shrink-0 rounded-lg overflow-hidden bg-black/40 border border-white/5 transition-all duration-300",
-                            isFullSkin ? "w-16 aspect-[3/4]" : "size-16"
+                            isBustOrFull ? "w-16 aspect-[3/4]" : "size-16"
                           )}>
                             <Image 
                               src={getAvatarUrl(member)} 
@@ -219,8 +219,8 @@ export default function StaffPage() {
                               fill 
                               className={cn(
                                 "transition-transform duration-500",
-                                isFullSkin 
-                                  ? "object-cover object-top scale-[2.2] origin-top translate-y-2 group-hover:scale-[2.4]" 
+                                isBustOrFull 
+                                  ? "object-cover object-top scale-[2.5] origin-top translate-y-3 group-hover:scale-[2.7]" 
                                   : "object-contain p-1.5 group-hover:scale-105"
                               )} 
                               unoptimized 

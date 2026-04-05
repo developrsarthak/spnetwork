@@ -78,7 +78,7 @@ export default function AdminPage() {
       role: 'Helper',
       avatarUrl: '',
       skinSource: 'minecraft',
-      viewType: 'head',
+      viewType: 'body',
       order: (staff?.length || 0) + 1
     }, { merge: true });
     toast({ title: "Staff member added!" });
@@ -219,7 +219,7 @@ export default function AdminPage() {
                                 { label: 'Face (Avatar)', value: 'avatar' },
                                 { label: '3D Head', value: 'head' },
                                 { label: '3D Body (Bust)', value: 'body' },
-                                { label: 'Full Front (Bust)', value: 'player' }
+                                { label: 'Full Front (Full)', value: 'player' }
                               ]
                             },
                             { name: 'avatarUrl', type: 'image', label: 'Custom Image URL' },
@@ -434,7 +434,7 @@ function AdminItemRow({ item, collectionName, fields }: any) {
     return null;
   };
 
-  const isFullSkin = collectionName === 'staff_members' && (data.viewType === 'body' || data.viewType === 'player');
+  const isBustOrFull = collectionName === 'staff_members' && (data.viewType === 'body' || data.viewType === 'player');
 
   return (
     <motion.div 
@@ -444,7 +444,7 @@ function AdminItemRow({ item, collectionName, fields }: any) {
       {(collectionName === 'staff_members' || collectionName === 'posts') && (
         <div className={cn(
           "shrink-0 rounded-2xl bg-black/40 border border-white/5 overflow-hidden flex items-center justify-center",
-          isFullSkin ? "w-14 aspect-[3/4]" : "size-20"
+          isBustOrFull ? "w-14 aspect-[3/4]" : "size-20"
         )}>
           <div className="relative w-full h-full">
             <Image 
@@ -453,8 +453,8 @@ function AdminItemRow({ item, collectionName, fields }: any) {
               fill
               className={cn(
                 "transition-transform duration-500",
-                isFullSkin 
-                  ? "object-cover object-top scale-[2.2] origin-top translate-y-2 group-hover:scale-[2.4]" 
+                isBustOrFull 
+                  ? "object-cover object-top scale-[2.5] origin-top translate-y-3 group-hover:scale-[2.7]" 
                   : "object-contain p-1.5 group-hover:scale-105"
               )}
               unoptimized
