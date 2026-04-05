@@ -195,7 +195,7 @@ export default function AdminPage() {
             </div>
           </motion.div>
 
-          <Tabs defaultValue="staff" className="w-full">
+          <Tabs defaultValue="staff" className="grid w-full">
             <TabsList className="bg-white/5 border border-white/10 p-1 mb-12 h-16 rounded-[1.5rem] overflow-x-auto justify-start no-scrollbar w-full shadow-2xl">
               <TabsTrigger value="staff" className="rounded-xl font-black uppercase tracking-widest text-[10px] md:text-xs px-8 h-full data-[state=active]:bg-primary data-[state=active]:text-black gap-3 shrink-0 transition-all">
                 <Users className="size-4" /> Staff
