@@ -17,7 +17,7 @@ export function Announcements() {
     author: "Network Lead",
     date: "Latest Transmission",
     avatar: "https://mc-heads.net/avatar/Steve/64",
-    imageUrl: "https://picsum.photos/seed/gaming1/1200/600",
+    imageUrl: "https://imgup.infinityfreeapp.com/wp-content/uploads/2026/04/Gemini_Generated_Image_6p88166p88166p88.png",
     content: "We are excited to announce a complete overhaul of the SPNETWORK infrastructure. New hardware, custom gamemodes, and a better economy system await you.",
     stats: { views: 12500, comments: 42 }
   }

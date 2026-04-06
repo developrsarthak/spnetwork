@@ -41,6 +41,12 @@ const nextConfig: NextConfig = {
         port: '',
         pathname: '/**',
       },
+      {
+        protocol: 'https',
+        hostname: 'imgup.infinityfreeapp.com',
+        port: '',
+        pathname: '/**',
+      },
     ],
   },
 };
