@@ -2,8 +2,8 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Rules Deployment Trigger: 2024-05-22T14:30:00Z - Fixed list permission for guests
-    // Explicitly using 'read' shorthand to cover both 'get' and 'list' operations for public access.
+    // Rules Deployment Trigger: 2024-05-22T14:30:00Z - Explicit public read access for announcements
+    // This allows unauthenticated users (guests) to see server-wide information.
 
     function isSignedIn() {
       return request.auth != null;
@@ -17,7 +17,7 @@ service cloud.firestore {
     }
 
     // Public Data Entities - Standard Read Access (Get + List)
-    // We explicitly allow read (get + list) for everyone to ensure guest access works during initial load.
+    // We allow read (get + list) for everyone to ensure guest access works for announcements, staff, and store items.
     match /posts/{postId} {
       allow read: if true;
       allow create: if isAdmin();

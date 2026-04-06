@@ -3,7 +3,6 @@
 
 import Image from "next/image"
 import { Eye, MessageSquare, Share2, Newspaper, ArrowRight, Sparkles } from "lucide-react"
-import { PlaceHolderImages } from "@/lib/placeholder-images"
 import { motion, AnimatePresence } from "framer-motion"
 import { useFirebase, useCollection, useMemoFirebase } from "@/firebase"
 import { collection, query, orderBy, limit, where } from "firebase/firestore"
@@ -14,8 +13,8 @@ export function Announcements() {
   const { firestore, isUserLoading } = useFirebase();
   
   const postsQuery = useMemoFirebase(() => {
-    // Strictly gate the query initialization to resolve authentication context.
-    // This prevents premature 'list' method calls that trigger permission errors.
+    // Strictly gate the query initialization until the authentication context is settled.
+    // This prevents premature 'list' method calls that trigger permission errors before identity resolution.
     if (isUserLoading || !firestore) return null;
     
     return query(
@@ -34,7 +33,7 @@ export function Announcements() {
     author: "Network Lead",
     date: "Latest Transmission",
     avatar: "https://mc-heads.net/avatar/Steve/64",
-    imageUrl: "https://picsum.photos/seed/mc1/1200/600",
+    imageUrl: "https://picsum.photos/seed/gaming1/1200/600",
     content: "We are excited to announce a complete overhaul of the SPNETWORK infrastructure. New hardware, custom gamemodes, and a better economy system await you.",
     stats: { views: 12500, comments: 42 }
   }
@@ -77,11 +76,9 @@ export function Announcements() {
             transition={{ duration: 1, ease: [0.22, 1, 0.36, 1] }}
             className="group relative bg-zinc-900/40 backdrop-blur-2xl border border-white/5 rounded-[3rem] overflow-hidden shadow-[0_50px_100px_-20px_rgba(0,0,0,0.8)]"
           >
-            {/* Background Glow */}
             <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-primary/50 to-transparent opacity-50" />
             
             <div className="flex flex-col lg:flex-row">
-              {/* Media Section */}
               <div className="w-full lg:w-3/5 relative aspect-video lg:aspect-auto h-[300px] lg:h-auto overflow-hidden">
                 <Image 
                   src={post.imageUrl} 
@@ -99,7 +96,6 @@ export function Announcements() {
                 </div>
               </div>
 
-              {/* Content Section */}
               <div className="flex-1 p-8 md:p-12 flex flex-col justify-between">
                 <div>
                   <div className="flex items-center gap-4 mb-8">
