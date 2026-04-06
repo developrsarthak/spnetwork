@@ -11,7 +11,9 @@ export function Announcements() {
   const { firestore, isUserLoading } = useFirebase();
   
   const postsQuery = useMemoFirebase(() => {
-    // Strictly gate the query until the authentication state is known
+    // Strictly gate the query until the authentication state is known.
+    // This prevents "Missing or insufficient permissions" errors for guest users
+    // by ensuring the query isn't initialized before the Auth status is determined.
     if (isUserLoading || !firestore) return null;
     
     return query(

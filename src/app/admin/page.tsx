@@ -14,7 +14,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useFirebase, useCollection, useDoc, useMemoFirebase, useFirestore } from "@/firebase";
 import { collection, doc, query, orderBy } from "firebase/firestore";
-import { ShieldCheck, Plus, Trash2, Edit, Save, Ticket, Users, Store, ExternalLink, Newspaper, ShoppingCart, Smartphone, Monitor } from "lucide-react";
+import { ShieldCheck, Plus, Trash2, Edit, Save, Ticket, Users, Store, ExternalLink, Newspaper, ShoppingCart, Smartphone, Monitor, Loader2 } from "lucide-react";
 import { setDocumentNonBlocking, deleteDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { useToast } from "@/hooks/use-toast";
 import Link from 'next/link';
@@ -29,6 +29,7 @@ export default function AdminPage() {
   const { toast } = useToast();
 
   const adminRoleRef = useMemoFirebase(() => {
+    // Strictly gate reference creation until auth is settled.
     if (isUserLoading || !user || !firestore) return null;
     return doc(firestore, 'admin_roles', user.uid);
   }, [user, firestore, isUserLoading]);
@@ -37,6 +38,7 @@ export default function AdminPage() {
   const hasAccess = user?.email === ADMIN_EMAIL || (!!adminRole && !isAdminRoleLoading);
 
   const staffQuery = useMemoFirebase(() => {
+    // Gate query initialization by both auth settlement and access level verification.
     if (isUserLoading || isAdminRoleLoading || !user || !hasAccess || !firestore) return null;
     return query(collection(firestore, 'staff_members'), orderBy('order', 'asc'));
   }, [firestore, user, hasAccess, isUserLoading, isAdminRoleLoading]);
@@ -66,17 +68,18 @@ export default function AdminPage() {
     return query(collection(firestore, 'orders'), orderBy('createdAt', 'desc'));
   }, [firestore, user, hasAccess, isUserLoading, isAdminRoleLoading]);
 
-  const { data: staff } = useCollection(staffQuery);
-  const { data: votes } = useCollection(voteQuery);
-  const { data: storeItems } = useCollection(storeQuery);
-  const { data: posts } = useCollection(postsQuery);
-  const { data: coupons } = useCollection(couponsQuery);
-  const { data: orders } = useCollection(ordersQuery);
+  const { data: staff, isLoading: isStaffLoading } = useCollection(staffQuery);
+  const { data: votes, isLoading: isVotesLoading } = useCollection(voteQuery);
+  const { data: storeItems, isLoading: isStoreLoading } = useCollection(storeQuery);
+  const { data: posts, isLoading: isPostsLoading } = useCollection(postsQuery);
+  const { data: coupons, isLoading: isCouponsLoading } = useCollection(couponsQuery);
+  const { data: orders, isLoading: isOrdersLoading } = useCollection(ordersQuery);
 
   if (isUserLoading || isAdminRoleLoading) {
     return (
-      <div className="min-h-screen bg-black flex items-center justify-center text-primary font-black uppercase tracking-[0.5em] animate-pulse">
-        Checking clearance...
+      <div className="min-h-screen bg-black flex flex-col items-center justify-center">
+        <Loader2 className="size-10 text-primary animate-spin mb-4" />
+        <span className="text-primary font-black uppercase tracking-[0.5em] animate-pulse">Checking clearance...</span>
       </div>
     );
   }
@@ -221,7 +224,7 @@ export default function AdminPage() {
                       </Button>
                     </CardHeader>
                     <CardContent className="p-8 space-y-6">
-                      {staff?.map((s) => (
+                      {isStaffLoading ? <div className="py-12 flex justify-center"><Loader2 className="animate-spin text-primary" /></div> : staff?.map((s) => (
                         <AdminItemRow 
                           key={`staff-${s.id}`} 
                           item={s} 
@@ -258,7 +261,7 @@ export default function AdminPage() {
                       </Button>
                     </CardHeader>
                     <CardContent className="p-8 space-y-6">
-                      {posts?.map((p) => (
+                      {isPostsLoading ? <div className="py-12 flex justify-center"><Loader2 className="animate-spin text-primary" /></div> : posts?.map((p) => (
                         <AdminItemRow 
                           key={`post-${p.id}`} 
                           item={p} 
@@ -295,7 +298,7 @@ export default function AdminPage() {
                             </TableRow>
                           </TableHeader>
                           <TableBody>
-                            {orders?.map((order) => (
+                            {isOrdersLoading ? <TableRow><TableCell colSpan={5} className="text-center py-12"><Loader2 className="animate-spin text-primary mx-auto" /></TableCell></TableRow> : orders?.map((order) => (
                               <TableRow key={`order-${order.id}`} className="border-white/5 hover:bg-white/5 transition-colors">
                                 <TableCell className="px-8 py-5">
                                   <div className="flex items-center gap-3">
@@ -342,7 +345,7 @@ export default function AdminPage() {
                       </Button>
                     </CardHeader>
                     <CardContent className="p-8 space-y-6">
-                      {coupons?.map((c) => (
+                      {isCouponsLoading ? <div className="py-12 flex justify-center"><Loader2 className="animate-spin text-primary" /></div> : coupons?.map((c) => (
                         <AdminItemRow 
                           key={`coupon-${c.id}`} 
                           item={c} 
@@ -369,7 +372,7 @@ export default function AdminPage() {
                       </Button>
                     </CardHeader>
                     <CardContent className="p-8 space-y-6">
-                      {votes?.map((v) => (
+                      {isVotesLoading ? <div className="py-12 flex justify-center"><Loader2 className="animate-spin text-primary" /></div> : votes?.map((v) => (
                         <AdminItemRow 
                           key={`vote-${v.id}`} 
                           item={v} 
@@ -398,7 +401,7 @@ export default function AdminPage() {
                       </div>
                     </CardHeader>
                     <CardContent className="p-8 space-y-6">
-                      {storeItems?.map((item) => (
+                      {isStoreLoading ? <div className="py-12 flex justify-center"><Loader2 className="animate-spin text-primary" /></div> : storeItems?.map((item) => (
                         <AdminItemRow 
                           key={`store-${item.id}`} 
                           item={item} 
