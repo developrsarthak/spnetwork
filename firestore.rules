@@ -1,6 +1,7 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    // Rules deployed at: 2024-05-20T12:00:00Z (Triggering deployment)
 
     function isSignedIn() {
       return request.auth != null;

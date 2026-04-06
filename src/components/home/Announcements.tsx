@@ -11,6 +11,7 @@ export function Announcements() {
   const { firestore, isUserLoading } = useFirebase();
   
   const postsQuery = useMemoFirebase(() => {
+    // Pattern: Ensure isUserLoading is handled and added to dependencies
     if (isUserLoading || !firestore) return null;
     return query(
       collection(firestore, 'posts'), 
