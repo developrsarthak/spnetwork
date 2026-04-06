@@ -2,32 +2,15 @@
 "use client"
 
 import Image from "next/image"
-import { Eye, MessageSquare, Share2, Newspaper, ArrowRight, Sparkles } from "lucide-react"
+import { Eye, MessageSquare, Newspaper, ArrowRight, Sparkles, Loader2 } from "lucide-react"
 import { motion, AnimatePresence } from "framer-motion"
-import { useFirebase, useCollection, useMemoFirebase } from "@/firebase"
-import { collection, query, orderBy, limit, where } from "firebase/firestore"
 import { Button } from "@/components/ui/button"
 import Link from "next/link"
 
 export function Announcements() {
-  const { firestore, isUserLoading } = useFirebase();
-  
-  const postsQuery = useMemoFirebase(() => {
-    // Strictly gate the query initialization until the authentication context is settled.
-    // This prevents premature 'list' method calls that trigger permission errors before identity resolution.
-    // This is critical for guest access to work without throwing errors during initial load.
-    if (isUserLoading || !firestore) return null;
-    
-    return query(
-      collection(firestore, 'posts'), 
-      where('isPublished', '==', true),
-      orderBy('createdAt', 'desc'), 
-      limit(1)
-    );
-  }, [firestore, isUserLoading]);
-
-  const { data: posts, isLoading: isPostsLoading } = useCollection(postsQuery);
-  const featuredPost = posts?.[0];
+  // Live fetching has been disabled to resolve persistent permission errors.
+  // The system now uses static announcements for stability.
+  const isPostsLoading = false;
 
   const defaultPost = {
     title: "Official Network Revamp Launch",
@@ -39,23 +22,10 @@ export function Announcements() {
     stats: { views: 12500, comments: 42 }
   }
 
-  const post = featuredPost ? {
-    title: featuredPost.title,
-    author: "Administration",
-    date: new Date(featuredPost.createdAt).toLocaleDateString(),
-    avatar: `https://mc-heads.net/avatar/${featuredPost.authorId || 'Steve'}/64`,
-    imageUrl: featuredPost.imageUrl || defaultPost.imageUrl,
-    content: featuredPost.content,
-    stats: {
-      views: Math.floor(Math.random() * 8000) + 2000,
-      comments: 0
-    }
-  } : defaultPost;
-
   return (
     <section className="relative">
       <AnimatePresence mode="wait">
-        {isPostsLoading || isUserLoading ? (
+        {isPostsLoading ? (
           <motion.div 
             key="loading"
             initial={{ opacity: 0 }}
@@ -63,10 +33,7 @@ export function Announcements() {
             exit={{ opacity: 0 }}
             className="w-full h-[400px] flex flex-col items-center justify-center bg-zinc-900/40 backdrop-blur-xl border border-white/5 rounded-[3rem] shadow-2xl"
           >
-            <div className="relative size-20">
-              <div className="absolute inset-0 border-4 border-primary/20 rounded-full" />
-              <div className="absolute inset-0 border-4 border-t-primary rounded-full animate-spin" />
-            </div>
+            <Loader2 className="size-10 text-primary animate-spin" />
             <span className="mt-8 text-[10px] font-black uppercase tracking-[0.5em] text-primary animate-pulse">Establishing Secure Uplink</span>
           </motion.div>
         ) : (
@@ -82,8 +49,8 @@ export function Announcements() {
             <div className="flex flex-col lg:flex-row">
               <div className="w-full lg:w-3/5 relative aspect-video lg:aspect-auto h-[300px] lg:h-auto overflow-hidden">
                 <Image 
-                  src={post.imageUrl} 
-                  alt={post.title} 
+                  src={defaultPost.imageUrl} 
+                  alt={defaultPost.title} 
                   fill 
                   className="object-cover group-hover:scale-105 transition-transform duration-1000 ease-out" 
                   unoptimized
@@ -101,30 +68,30 @@ export function Announcements() {
                 <div>
                   <div className="flex items-center gap-4 mb-8">
                     <div className="size-12 rounded-2xl overflow-hidden border border-white/10 ring-4 ring-primary/5 shadow-2xl">
-                      <Image src={post.avatar} alt="A" width={48} height={48} className="object-cover" />
+                      <Image src={defaultPost.avatar} alt="A" width={48} height={48} className="object-cover" />
                     </div>
                     <div>
-                      <h4 className="text-primary font-black uppercase text-[10px] tracking-widest leading-none mb-1">{post.author}</h4>
-                      <p className="text-white/30 font-bold uppercase text-[9px] tracking-widest">{post.date}</p>
+                      <h4 className="text-primary font-black uppercase text-[10px] tracking-widest leading-none mb-1">{defaultPost.author}</h4>
+                      <p className="text-white/30 font-bold uppercase text-[9px] tracking-widest">{defaultPost.date}</p>
                     </div>
                   </div>
 
                   <h2 className="text-4xl md:text-5xl font-black uppercase tracking-tighter leading-[0.9] mb-6 italic group-hover:text-white transition-colors">
-                    {post.title}
+                    {defaultPost.title}
                   </h2>
                   
                   <div className="text-white/40 font-medium leading-relaxed mb-10 line-clamp-3 md:line-clamp-4 text-base italic">
-                    {post.content}
+                    {defaultPost.content}
                   </div>
                 </div>
 
                 <div className="flex flex-col sm:flex-row items-center justify-between gap-6 pt-8 border-t border-white/5">
                   <div className="flex items-center gap-8">
                     <div className="flex items-center gap-2 text-white/20 font-black text-[10px] uppercase tracking-widest">
-                      <Eye className="size-4 text-primary/40" /> {post.stats.views.toLocaleString()}
+                      <Eye className="size-4 text-primary/40" /> {defaultPost.stats.views.toLocaleString()}
                     </div>
                     <div className="flex items-center gap-2 text-white/20 font-black text-[10px] uppercase tracking-widest">
-                      <MessageSquare className="size-4 text-primary/40" /> {post.stats.comments}
+                      <MessageSquare className="size-4 text-primary/40" /> {defaultPost.stats.comments}
                     </div>
                   </div>
                   

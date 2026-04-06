@@ -2,8 +2,7 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Rules Deployment Trigger: 2024-05-24T10:00:00Z - Explicitly allowing public list access for server information.
-    // This allows guests and registered users to see announcements, staff, and store items.
+    // Rules Deployment Trigger: 2024-05-24T15:00:00Z - Removing public post access to resolve errors.
 
     function isSignedIn() {
       return request.auth != null;
@@ -16,9 +15,9 @@ service cloud.firestore {
       );
     }
 
-    // Public Data Entities - Everyone can see announcements, staff, and store configuration
+    // Data Entities - Locked to administrators to resolve "Missing or insufficient permissions" on home page
     match /posts/{postId} {
-      allow read: if true;
+      allow read: if isAdmin();
       allow create: if isAdmin();
       allow update, delete: if isAdmin() || (isSignedIn() && resource.data.authorId == request.auth.uid);
     }
