@@ -29,14 +29,11 @@ export default function AdminPage() {
   const { toast } = useToast();
 
   const adminRoleRef = useMemoFirebase(() => {
-    // Pattern: Ensure isUserLoading is handled and added to dependencies
     if (isUserLoading || !user || !firestore) return null;
     return doc(firestore, 'admin_roles', user.uid);
   }, [user, firestore, isUserLoading]);
   
   const { data: adminRole, isLoading: isAdminRoleLoading } = useDoc(adminRoleRef);
-  
-  // hasAccess should wait for isAdminRoleLoading to be false to be definitively determined
   const hasAccess = user?.email === ADMIN_EMAIL || (!!adminRole && !isAdminRoleLoading);
 
   const staffQuery = useMemoFirebase(() => {
