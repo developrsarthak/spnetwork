@@ -312,60 +312,60 @@ export default function StorePage() {
         </div>
       </main>
 
-      {/* Cart Dialog - Redesigned to be centered and scrollable */}
+      {/* Cart Dialog - Compact Centered Modal */}
       <AnimatePresence>
         {cart.length > 0 && (
           <motion.div 
-            initial={{ opacity: 0, scale: 0.8, y: 20 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.8, y: 20 }}
-            className="fixed bottom-8 right-8 z-[60]"
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.9 }}
+            className="fixed bottom-6 right-6 z-[60]"
           >
             <Dialog>
               <DialogTrigger asChild>
-                <Button className="size-16 rounded-full bg-primary text-black shadow-2xl hover:scale-110 transition-transform group relative border-4 border-black/20">
-                  <ShoppingCart className="size-7" />
-                  <Badge className="absolute -top-2 -right-2 bg-white text-black font-black px-2 py-0.5 rounded-lg border-2 border-primary">
+                <Button className="size-14 rounded-full bg-primary text-black shadow-2xl hover:scale-105 transition-transform group relative border-4 border-black/20">
+                  <ShoppingCart className="size-6" />
+                  <Badge className="absolute -top-1.5 -right-1.5 bg-white text-black font-black px-1.5 py-0.5 rounded-md border-2 border-primary text-[10px]">
                     {cart.reduce((a, b) => a + (b.quantity || 1), 0)}
                   </Badge>
                 </Button>
               </DialogTrigger>
-              <DialogContent className="bg-zinc-950 border-white/10 text-white w-[95vw] sm:max-w-md p-0 overflow-hidden rounded-[2.5rem] max-h-[90vh] flex flex-col">
-                <DialogHeader className="p-6 border-b border-white/5 flex flex-row items-center justify-between shrink-0">
-                  <DialogTitle className="text-2xl font-black uppercase tracking-tighter flex items-center gap-3">
-                    <ShoppingBag className="size-6 text-primary" /> YOUR CART
+              <DialogContent className="bg-zinc-950 border-white/10 text-white w-[92vw] sm:max-w-sm p-0 overflow-hidden rounded-[2rem] max-h-[80vh] flex flex-col">
+                <DialogHeader className="p-4 border-b border-white/5 flex flex-row items-center justify-between shrink-0">
+                  <DialogTitle className="text-lg font-black uppercase tracking-tighter flex items-center gap-2">
+                    <ShoppingBag className="size-4 text-primary" /> CART
                   </DialogTitle>
                 </DialogHeader>
                 
                 <ScrollArea className="flex-1">
-                  <div className="p-6 space-y-8">
+                  <div className="p-4 space-y-5">
                     {/* Cart Items List */}
-                    <div className="space-y-6">
-                      <Label className="text-[10px] font-black uppercase tracking-[0.2em] text-white/40">Purchasing Assets</Label>
+                    <div className="space-y-4">
+                      <Label className="text-[9px] font-black uppercase tracking-[0.2em] text-white/30">Assets</Label>
                       {cart.map((item) => (
-                        <div key={item.id} className="flex gap-4 group">
-                          <div className="size-14 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center shrink-0">
-                            {item.type === 'coins' ? <Coins className="size-6 text-yellow-400" /> : <ShoppingBag className="size-6 text-primary" />}
+                        <div key={item.id} className="flex gap-3 group">
+                          <div className="size-11 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center shrink-0">
+                            {item.type === 'coins' ? <Coins className="size-5 text-yellow-400" /> : <ShoppingBag className="size-5 text-primary" />}
                           </div>
                           <div className="flex-grow">
-                            <div className="flex justify-between items-start mb-1">
-                              <h4 className="font-black uppercase text-xs tracking-widest">{item.name || item.amount}</h4>
+                            <div className="flex justify-between items-start mb-0.5">
+                              <h4 className="font-black uppercase text-[10px] tracking-widest">{item.name || item.amount}</h4>
                               <Button 
                                 variant="ghost" 
                                 size="icon" 
-                                className="size-6 text-white/20 hover:text-red-500 hover:bg-red-500/10"
+                                className="size-5 text-white/20 hover:text-red-500 hover:bg-red-500/10"
                                 onClick={() => removeFromCart(item.id)}
                               >
-                                <Trash2 className="size-3" />
+                                <Trash2 className="size-2.5" />
                               </Button>
                             </div>
                             <div className="flex justify-between items-center">
-                              <div className="flex items-center gap-2 bg-white/5 rounded-lg px-2 py-1">
-                                <Button variant="ghost" size="icon" className="size-5 hover:bg-white/10" onClick={() => updateQuantity(item.id, -1)}><Minus className="size-2" /></Button>
-                                <span className="text-[10px] font-black w-4 text-center">{item.quantity || 1}</span>
-                                <Button variant="ghost" size="icon" className="size-5 hover:bg-white/10" onClick={() => updateQuantity(item.id, 1)}><Plus className="size-2" /></Button>
+                              <div className="flex items-center gap-1.5 bg-white/5 rounded-md px-1.5 py-0.5">
+                                <Button variant="ghost" size="icon" className="size-4 hover:bg-white/10" onClick={() => updateQuantity(item.id, -1)}><Minus className="size-2" /></Button>
+                                <span className="text-[9px] font-black w-3 text-center">{item.quantity || 1}</span>
+                                <Button variant="ghost" size="icon" className="size-4 hover:bg-white/10" onClick={() => updateQuantity(item.id, 1)}><Plus className="size-2" /></Button>
                               </div>
-                              <span className="font-black text-primary text-sm">{item.price}</span>
+                              <span className="font-black text-primary text-xs">{item.price}</span>
                             </div>
                           </div>
                         </div>
@@ -375,53 +375,53 @@ export default function StorePage() {
                     <Separator className="bg-white/5" />
 
                     {/* Coupon Section */}
-                    <div className="space-y-2">
-                      <Label className="text-[10px] font-black uppercase tracking-[0.2em] text-white/40 flex items-center gap-2">
-                        <Tag className="size-3" /> Coupon Code
+                    <div className="space-y-1.5">
+                      <Label className="text-[9px] font-black uppercase tracking-[0.2em] text-white/30 flex items-center gap-1.5">
+                        <Tag className="size-2.5" /> Code
                       </Label>
-                      <div className="flex gap-2">
+                      <div className="flex gap-1.5">
                         <Input 
-                          placeholder="ENTER CODE" 
+                          placeholder="PROMO" 
                           value={coupon}
                           onChange={(e) => setCoupon(e.target.value)}
-                          className="bg-black/40 border-white/10 rounded-xl h-11 text-[10px] font-black uppercase tracking-widest focus:border-primary/50"
+                          className="bg-black/40 border-white/10 rounded-lg h-9 text-[9px] font-black uppercase tracking-widest focus:border-primary/50"
                         />
-                        <Button onClick={handleApplyCoupon} size="sm" className="bg-primary text-black font-black uppercase px-6 rounded-xl text-[10px] h-11">
+                        <Button onClick={handleApplyCoupon} size="sm" className="bg-primary text-black font-black uppercase px-4 rounded-lg text-[9px] h-9">
                           Apply
                         </Button>
                       </div>
                     </div>
 
-                    {/* Identity Collection (The Form) */}
-                    <div className="space-y-6">
-                      <div className="space-y-2">
-                        <Label className="text-[10px] font-black uppercase tracking-[0.2em] text-white/40 flex items-center gap-2">
-                          <User className="size-3" /> Minecraft IGN
+                    {/* Identity Collection Form */}
+                    <div className="space-y-4 pt-1">
+                      <div className="space-y-1.5">
+                        <Label className="text-[9px] font-black uppercase tracking-[0.2em] text-white/30 flex items-center gap-1.5">
+                          <User className="size-2.5" /> Minecraft IGN
                         </Label>
                         <Input 
                           placeholder="In-Game Name" 
                           value={ign}
                           onChange={(e) => setIgn(e.target.value)}
-                          className="bg-black/40 border-white/10 rounded-xl h-11 text-xs font-bold"
+                          className="bg-black/40 border-white/10 rounded-lg h-9 text-xs font-bold"
                         />
                       </div>
                       
-                      <div className="space-y-2">
-                        <Label className="text-[10px] font-black uppercase tracking-[0.2em] text-white/40">Select Platform</Label>
-                        <RadioGroup value={platform} onValueChange={setPlatform} className="grid grid-cols-2 gap-2">
+                      <div className="space-y-1.5">
+                        <Label className="text-[9px] font-black uppercase tracking-[0.2em] text-white/30">Platform</Label>
+                        <RadioGroup value={platform} onValueChange={setPlatform} className="grid grid-cols-2 gap-1.5">
                           <div 
-                            className={`flex items-center space-x-2 bg-black/40 px-3 py-3 rounded-xl border transition-all cursor-pointer ${platform === 'java' ? 'border-primary bg-primary/5' : 'border-white/10'}`}
+                            className={`flex items-center space-x-1.5 bg-black/40 px-2 py-2 rounded-lg border transition-all cursor-pointer ${platform === 'java' ? 'border-primary bg-primary/5' : 'border-white/10'}`}
                             onClick={() => setPlatform('java')}
                           >
-                            <RadioGroupItem value="java" id="java" className="size-3" />
-                            <Label htmlFor="java" className="font-black text-[9px] uppercase tracking-widest cursor-pointer">JAVA</Label>
+                            <RadioGroupItem value="java" id="java" className="size-2.5" />
+                            <Label htmlFor="java" className="font-black text-[8px] uppercase tracking-widest cursor-pointer">JAVA</Label>
                           </div>
                           <div 
-                            className={`flex items-center space-x-2 bg-black/40 px-3 py-3 rounded-xl border transition-all cursor-pointer ${platform === 'pe' ? 'border-primary bg-primary/5' : 'border-white/10'}`}
+                            className={`flex items-center space-x-1.5 bg-black/40 px-2 py-2 rounded-lg border transition-all cursor-pointer ${platform === 'pe' ? 'border-primary bg-primary/5' : 'border-white/10'}`}
                             onClick={() => setPlatform('pe')}
                           >
-                            <RadioGroupItem value="pe" id="pe" className="size-3" />
-                            <Label htmlFor="pe" className="font-black text-[9px] uppercase tracking-widest cursor-pointer">PE / Bedrock</Label>
+                            <RadioGroupItem value="pe" id="pe" className="size-2.5" />
+                            <Label htmlFor="pe" className="font-black text-[8px] uppercase tracking-widest cursor-pointer">PE</Label>
                           </div>
                         </RadioGroup>
                       </div>
@@ -429,33 +429,33 @@ export default function StorePage() {
                   </div>
                 </ScrollArea>
 
-                <DialogFooter className="p-6 bg-zinc-950 flex-col sm:flex-col gap-4 border-t border-white/5 shrink-0">
-                  <div className="w-full space-y-1">
-                    <div className="flex justify-between items-center">
-                      <span className="text-[10px] font-black uppercase text-white/40 tracking-widest">Subtotal</span>
-                      <span className={`text-sm font-black ${appliedCoupon ? 'line-through text-white/20' : 'text-white/60'}`}>{totalRawPrice}₹</span>
+                <DialogFooter className="p-4 bg-zinc-950 flex-col sm:flex-col gap-3 border-t border-white/5 shrink-0">
+                  <div className="w-full space-y-0.5">
+                    <div className="flex justify-between items-center text-[10px]">
+                      <span className="font-black uppercase text-white/30 tracking-widest">Subtotal</span>
+                      <span className={`font-black ${appliedCoupon ? 'line-through text-white/20' : 'text-white/60'}`}>{totalRawPrice}₹</span>
                     </div>
                     {appliedCoupon && (
-                      <div className="flex justify-between items-center">
-                        <span className="text-[10px] font-black uppercase text-primary tracking-widest flex items-center gap-1">
-                          <Ticket className="size-3" /> {appliedCoupon.code} (-{appliedCoupon.percent}%)
+                      <div className="flex justify-between items-center text-[10px]">
+                        <span className="font-black uppercase text-primary tracking-widest flex items-center gap-1">
+                          <Ticket className="size-2.5" /> {appliedCoupon.code}
                         </span>
-                        <span className="text-sm font-black text-primary">-{totalRawPrice - discountedPrice}₹</span>
+                        <span className="font-black text-primary">-{totalRawPrice - discountedPrice}₹</span>
                       </div>
                     )}
-                    <Separator className="bg-white/10 my-3" />
+                    <Separator className="bg-white/5 my-2" />
                     <div className="flex justify-between items-end">
-                      <span className="text-xs font-black uppercase tracking-[0.2em]">Total</span>
-                      <span className="text-4xl font-black text-primary tracking-tighter drop-shadow-[0_0_15px_rgba(127,255,0,0.3)]">{discountedPrice}₹</span>
+                      <span className="text-[10px] font-black uppercase tracking-[0.2em]">Total</span>
+                      <span className="text-2xl font-black text-primary tracking-tighter drop-shadow-[0_0_10px_rgba(127,255,0,0.3)]">{discountedPrice}₹</span>
                     </div>
                   </div>
                   <Button 
-                    className="w-full h-14 rounded-xl bg-primary text-black font-black uppercase tracking-widest text-xs gap-3 mt-2 shadow-[0_0_30px_rgba(127,255,0,0.2)] hover:scale-[1.02] transition-transform"
+                    className="w-full h-11 rounded-lg bg-primary text-black font-black uppercase tracking-widest text-[10px] gap-2 shadow-[0_0_20px_rgba(127,255,0,0.1)] hover:scale-[1.01] transition-transform"
                     onClick={handleCheckout}
                     disabled={isProcessing}
                   >
-                    {isProcessing ? <Loader2 className="size-5 animate-spin" /> : <CreditCard className="size-5" />}
-                    Proceed to Checkout
+                    {isProcessing ? <Loader2 className="size-3 animate-spin" /> : <CreditCard className="size-3" />}
+                    Checkout
                   </Button>
                 </DialogFooter>
               </DialogContent>
