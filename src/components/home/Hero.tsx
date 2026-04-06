@@ -86,7 +86,7 @@ export function Hero() {
     <section 
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      className="relative min-h-screen flex flex-col items-center justify-center overflow-hidden"
+      className="relative min-h-screen flex flex-col items-center justify-center overflow-hidden pb-32"
     >
       <AnimatePresence>
         {isAdmin && (
@@ -125,17 +125,17 @@ export function Hero() {
           className="w-full flex flex-col items-center gap-12"
         >
           {/* Main Layout Row: IP | Logo | Discord */}
-          <div className="flex flex-col lg:flex-row items-center justify-center gap-8 lg:gap-12 xl:gap-20 w-full max-w-7xl">
+          <div className="flex flex-col lg:flex-row items-center justify-center gap-8 lg:gap-4 xl:gap-8 w-full max-w-7xl">
             
             {/* IP Identity (Left on Desktop) */}
             <motion.div 
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.98 }}
-              className="order-2 lg:order-1 w-full lg:w-[320px] xl:w-[380px] bg-primary/10 backdrop-blur-xl border border-primary/30 p-1.5 rounded-3xl flex items-center gap-4 group cursor-pointer shadow-2xl hover:border-primary transition-all duration-500"
+              className="order-2 lg:order-1 w-full lg:w-[280px] xl:w-[320px] bg-primary/10 backdrop-blur-xl border border-primary/30 p-1.5 rounded-3xl flex items-center gap-4 group cursor-pointer shadow-2xl hover:border-primary transition-all duration-500"
               onClick={copyIp}
             >
-              <div className="size-12 md:size-14 rounded-2xl bg-primary flex items-center justify-center text-black shrink-0 shadow-[0_0_30px_rgba(127,255,0,0.5)] group-hover:scale-105 transition-transform duration-500">
-                <Play className="size-6 fill-black ml-1" />
+              <div className="size-10 md:size-12 rounded-2xl bg-primary flex items-center justify-center text-black shrink-0 shadow-[0_0_30px_rgba(127,255,0,0.5)] group-hover:scale-105 transition-transform duration-500">
+                <Play className="size-5 fill-black ml-1" />
               </div>
               <div className="flex-grow min-w-0">
                 <div className="flex items-center gap-2 overflow-hidden h-4">
@@ -145,13 +145,13 @@ export function Hero() {
                       initial={{ y: 20, opacity: 0 }}
                       animate={{ y: 0, opacity: 1 }}
                       exit={{ y: -20, opacity: 0 }}
-                      className="text-[9px] md:text-[10px] font-black uppercase tracking-widest text-primary italic truncate"
+                      className="text-[8px] md:text-[9px] font-black uppercase tracking-widest text-primary italic truncate"
                     >
                       {cycleTexts[textIndex]}
                     </motion.span>
                   </AnimatePresence>
                 </div>
-                <div className="text-lg md:text-xl font-black text-white uppercase tracking-tighter leading-none mt-0.5 truncate">
+                <div className="text-base md:text-lg font-black text-white uppercase tracking-tighter leading-none mt-0.5 truncate">
                   {ip}
                 </div>
               </div>
@@ -168,7 +168,7 @@ export function Hero() {
               <motion.div 
                 animate={{ y: [0, -10, 0], rotate: [0, 2, 0] }}
                 transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
-                className="relative w-[280px] md:w-[380px] lg:w-[420px] xl:w-[500px] aspect-[4/3] flex items-center justify-center"
+                className="relative w-[280px] md:w-[380px] lg:w-[420px] xl:w-[480px] aspect-[4/3] flex items-center justify-center"
               >
                 <div className="absolute inset-0 bg-primary/20 blur-[100px] rounded-full scale-75 animate-pulse" />
                 <Image 
@@ -188,12 +188,12 @@ export function Hero() {
               rel="noopener noreferrer"
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.98 }}
-              className="order-3 lg:order-3 w-full lg:w-[240px] xl:w-[300px] px-6 h-[72px] md:h-[84px] rounded-3xl bg-[#5865F2]/10 backdrop-blur-xl border border-[#5865F2]/30 flex items-center justify-center gap-4 hover:border-[#5865F2] transition-all duration-500 group shadow-2xl"
+              className="order-3 lg:order-3 w-full lg:w-[200px] xl:w-[260px] px-6 h-[64px] md:h-[72px] rounded-3xl bg-[#5865F2]/10 backdrop-blur-xl border border-[#5865F2]/30 flex items-center justify-center gap-4 hover:border-[#5865F2] transition-all duration-500 group shadow-2xl"
             >
-              <DiscordIcon className="size-8 md:size-10 text-[#5865F2] group-hover:scale-110 transition-transform duration-500 shrink-0" />
+              <DiscordIcon className="size-6 md:size-8 text-[#5865F2] group-hover:scale-110 transition-transform duration-500 shrink-0" />
               <div className="flex flex-col text-left min-w-0">
-                <span className="text-[9px] md:text-[10px] font-black uppercase tracking-widest text-[#5865F2]/80 italic leading-none mb-1">Join Community</span>
-                <span className="text-lg md:text-xl font-black text-white uppercase tracking-tighter leading-none truncate">Discord</span>
+                <span className="text-[8px] md:text-[9px] font-black uppercase tracking-widest text-[#5865F2]/80 italic leading-none mb-1">Join Community</span>
+                <span className="text-base md:text-lg font-black text-white uppercase tracking-tighter leading-none truncate">Discord</span>
               </div>
             </motion.a>
           </div>
