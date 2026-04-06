@@ -1,3 +1,4 @@
+
 'use client';
 
 import { Navbar } from "@/components/layout/Navbar";
@@ -311,7 +312,7 @@ export default function StorePage() {
         </div>
       </main>
 
-      {/* Cart Dialog */}
+      {/* Cart Dialog - Redesigned to be centered and scrollable */}
       <AnimatePresence>
         {cart.length > 0 && (
           <motion.div 
@@ -336,7 +337,6 @@ export default function StorePage() {
                   </DialogTitle>
                 </DialogHeader>
                 
-                {/* Scrollable middle section containing items and form */}
                 <ScrollArea className="flex-1">
                   <div className="p-6 space-y-8">
                     {/* Cart Items List */}
@@ -392,7 +392,7 @@ export default function StorePage() {
                       </div>
                     </div>
 
-                    {/* Identity & Platform Collection */}
+                    {/* Identity Collection (The Form) */}
                     <div className="space-y-6">
                       <div className="space-y-2">
                         <Label className="text-[10px] font-black uppercase tracking-[0.2em] text-white/40 flex items-center gap-2">
