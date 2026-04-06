@@ -13,7 +13,7 @@ export function Announcements() {
   const postsQuery = useMemoFirebase(() => {
     // Strictly gate the query until the authentication state is definitively resolved.
     // This prevents "Missing or insufficient permissions" errors by ensuring the 
-    // SDK doesn't initiate requests before the user's identity context is established.
+    // SDK doesn't initiate requests before the user's identity context (guest or logged-in) is established.
     if (isUserLoading || !firestore) return null;
     
     return query(

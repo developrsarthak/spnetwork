@@ -29,7 +29,7 @@ export default function AdminPage() {
   const { toast } = useToast();
 
   const adminRoleRef = useMemoFirebase(() => {
-    // Strictly gate reference creation until auth is settled.
+    // Strictly gate reference creation until auth is settled and user is available.
     if (isUserLoading || !user || !firestore) return null;
     return doc(firestore, 'admin_roles', user.uid);
   }, [user, firestore, isUserLoading]);
