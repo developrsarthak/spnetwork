@@ -4,7 +4,7 @@ import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
 import { cn } from "@/lib/utils"
 import { Home, Scale, CheckSquare, ShoppingBag, ShieldCheck, LogIn, UserPlus, LogOut, ShieldAlert, User as UserIcon } from "lucide-react"
-import { useUser, useAuth, useFirestore, useDoc, useMemoFirebase } from "@/firebase"
+import { useFirebase, useAuth, useFirestore, useDoc, useMemoFirebase } from "@/firebase"
 import { signOut } from "firebase/auth"
 import { doc } from "firebase/firestore"
 import { motion, AnimatePresence } from "framer-motion"
@@ -23,14 +23,13 @@ const ADMIN_EMAIL = "rg6636016@gmail.com";
 export function Navbar() {
   const pathname = usePathname()
   const router = useRouter()
-  const { user, isUserLoading } = useUser();
+  const { user, isUserLoading, firestore } = useFirebase();
   const auth = useAuth();
-  const firestore = useFirestore();
 
   const adminRef = useMemoFirebase(() => {
-    if (!user || !firestore) return null;
+    if (isUserLoading || !user || !firestore) return null;
     return doc(firestore, 'admin_roles', user.uid);
-  }, [user, firestore]);
+  }, [user, firestore, isUserLoading]);
   
   const { data: adminRole } = useDoc(adminRef);
   const isAdmin = user?.email === ADMIN_EMAIL || !!adminRole;
@@ -48,7 +47,9 @@ export function Navbar() {
       <div className="fixed bottom-6 md:bottom-auto md:left-2 md:top-1/2 md:-translate-y-1/2 left-1/2 -translate-x-1/2 md:translate-x-0 z-50">
         <div className="flex flex-row md:flex-col gap-4 p-2 md:p-0 bg-black/60 md:bg-transparent backdrop-blur-xl md:backdrop-blur-none border border-white/10 md:border-none rounded-[2rem] md:rounded-none shadow-2xl md:shadow-none">
           <AnimatePresence mode="wait">
-            {!user ? (
+            {isUserLoading ? (
+              <motion.div key="loading" className="size-12 flex items-center justify-center"><div className="size-4 border-2 border-primary/20 border-t-primary rounded-full animate-spin" /></motion.div>
+            ) : !user ? (
               <motion.div 
                 key="logged-out"
                 initial={{ opacity: 0, scale: 0.8 }}

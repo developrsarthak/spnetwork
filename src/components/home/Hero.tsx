@@ -6,7 +6,7 @@ import { useState, useEffect } from "react"
 import Image from "next/image"
 import Link from "next/link"
 import { motion, AnimatePresence, useScroll, useTransform, useMotionValue, useSpring } from "framer-motion"
-import { useUser, useDoc, useFirestore, useMemoFirebase } from "@/firebase"
+import { useFirebase, useDoc, useMemoFirebase } from "@/firebase"
 import { doc } from "firebase/firestore"
 import { Button } from "@/components/ui/button"
 
@@ -25,17 +25,16 @@ const DiscordIcon = ({ className }: { className?: string }) => (
 
 export function Hero() {
   const { toast } = useToast()
-  const { user } = useUser()
-  const firestore = useFirestore()
+  const { user, firestore, isUserLoading } = useFirebase()
   const [ip] = useState("SPNETWORK.IN")
   const discordUrl = "https://discord.gg/29k8YpmRuY"
   const { scrollY } = useScroll()
   const y1 = useTransform(scrollY, [0, 500], [0, 80])
 
   const adminRef = useMemoFirebase(() => {
-    if (!user || !firestore) return null;
+    if (isUserLoading || !user || !firestore) return null;
     return doc(firestore, 'admin_roles', user.uid);
-  }, [user, firestore]);
+  }, [user, firestore, isUserLoading]);
   
   const { data: adminRole } = useDoc(adminRef);
   const isAdmin = user?.email === ADMIN_EMAIL || !!adminRole;
