@@ -7,7 +7,7 @@ import { Navbar } from "@/components/layout/Navbar"
 import { Footer } from "@/components/layout/Footer"
 import { Button } from "@/components/ui/button"
 import { motion, useScroll, useTransform } from "framer-motion"
-import { Shield, Zap, Trophy, Heart, Sword, Gamepad2, Users, ArrowRight } from "lucide-react"
+import { Shield, Zap, Trophy, Heart, Sword, Gamepad2, Users, ArrowRight, Rocket, Star } from "lucide-react"
 import Link from "next/link"
 import Image from "next/image"
 
@@ -123,24 +123,42 @@ export default function Home() {
               </div>
 
               {/* Community CTA */}
-              <div className="flex flex-col md:flex-row items-center justify-between gap-12 bg-primary p-8 md:p-16 rounded-[3rem] text-black">
-                <div className="max-w-xl">
-                  <h2 className="text-4xl md:text-6xl font-black uppercase tracking-tighter leading-none mb-6">
-                    Join the <span className="italic">Elite</span> Network
+              <motion.div 
+                initial={{ opacity: 0, scale: 0.95 }}
+                whileInView={{ opacity: 1, scale: 1 }}
+                viewport={{ once: true }}
+                className="relative group flex flex-col md:flex-row items-center justify-between gap-12 bg-primary p-10 md:p-20 rounded-[3.5rem] text-black overflow-hidden shadow-[0_0_50px_rgba(127,255,0,0.2)]"
+              >
+                {/* Decorative background elements */}
+                <div className="absolute top-0 right-0 w-1/2 h-full bg-black/5 opacity-20 pointer-events-none" style={{ clipPath: 'polygon(20% 0%, 100% 0%, 100% 100%, 0% 100%)' }} />
+                <div className="absolute bottom-0 left-0 size-40 bg-white/10 blur-3xl rounded-full -translate-x-1/2 translate-y-1/2" />
+                
+                <div className="relative z-10 max-w-xl text-center md:text-left">
+                  <div className="flex items-center justify-center md:justify-start gap-3 mb-6">
+                    <Star className="size-6 text-black fill-black" />
+                    <span className="font-black uppercase tracking-[0.3em] text-[10px] md:text-xs">Community First</span>
+                  </div>
+                  <h2 className="text-4xl md:text-6xl lg:text-7xl font-black uppercase tracking-tighter leading-[0.85] mb-8">
+                    Join the <span className="italic underline decoration-4 underline-offset-8">Elite</span> Network
                   </h2>
-                  <p className="text-black/60 font-bold uppercase tracking-widest text-xs md:text-sm">
-                    Connect with thousands of players and climb the leaderboards today.
+                  <p className="text-black/70 font-bold uppercase tracking-widest text-xs md:text-sm leading-relaxed max-w-md">
+                    Connect with thousands of players and climb the competitive leaderboards today.
                   </p>
                 </div>
-                <div className="flex flex-col sm:flex-row gap-4 w-full md:w-auto">
-                  <Button asChild className="h-16 px-10 rounded-2xl bg-black text-white hover:bg-zinc-800 font-black uppercase tracking-widest text-xs shadow-2xl transition-all hover:scale-105">
-                    <Link href="/auth/register">Get Started</Link>
+
+                <div className="relative z-10 flex flex-col sm:flex-row gap-4 w-full md:w-auto">
+                  <Button asChild className="h-20 px-12 rounded-[1.5rem] bg-black text-white hover:bg-zinc-800 font-black uppercase tracking-[0.2em] text-xs shadow-2xl transition-all hover:scale-105 active:scale-95 group/btn">
+                    <Link href="/auth/register" className="flex items-center gap-3">
+                      Get Started <Rocket className="size-5 group-hover/btn:translate-x-1 group-hover/btn:-translate-y-1 transition-transform" />
+                    </Link>
                   </Button>
-                  <Button asChild variant="outline" className="h-16 px-10 rounded-2xl border-black/20 hover:bg-black/5 text-black font-black uppercase tracking-widest text-xs transition-all">
-                    <Link href="/vote">Vote for us</Link>
+                  <Button asChild variant="outline" className="h-20 px-12 rounded-[1.5rem] border-black/30 hover:bg-black/5 text-black font-black uppercase tracking-[0.2em] text-xs transition-all active:scale-95">
+                    <Link href="/vote" className="flex items-center gap-3">
+                      Vote for us <Star className="size-5" />
+                    </Link>
                   </Button>
                 </div>
-              </div>
+              </motion.div>
             </div>
           </div>
         </section>
