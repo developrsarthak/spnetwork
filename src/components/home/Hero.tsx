@@ -118,7 +118,7 @@ export function Hero() {
         <div className="absolute inset-0 bg-gradient-to-b from-black via-transparent to-black" />
       </motion.div>
 
-      <div className="container relative z-10 mx-auto px-4 flex flex-col items-center">
+      <div className="container relative z-10 mx-auto px-4 flex flex-col items-center pb-32 pt-20">
         
         <motion.div
           initial={{ opacity: 0, y: 30 }}

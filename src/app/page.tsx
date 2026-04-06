@@ -58,7 +58,7 @@ export default function Home() {
           <Hero />
         </motion.div>
         
-        <section className="relative z-20 -mt-24 pb-24">
+        <section className="relative z-20 -mt-16 pb-24">
           <div className="container mx-auto px-4 lg:px-8">
             <Announcements />
             
