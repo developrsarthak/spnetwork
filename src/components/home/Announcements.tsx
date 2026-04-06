@@ -15,6 +15,7 @@ export function Announcements() {
   const postsQuery = useMemoFirebase(() => {
     // Strictly gate the query initialization until the authentication context is settled.
     // This prevents premature 'list' method calls that trigger permission errors before identity resolution.
+    // This is critical for guest access to work without throwing errors during initial load.
     if (isUserLoading || !firestore) return null;
     
     return query(
