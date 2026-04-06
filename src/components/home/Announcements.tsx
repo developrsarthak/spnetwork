@@ -47,17 +47,30 @@ export function Announcements() {
             <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-primary/50 to-transparent opacity-50" />
             
             <div className="flex flex-col lg:flex-row">
-              <div className="w-full lg:w-3/5 relative aspect-video overflow-hidden">
+              <div className="w-full lg:w-3/5 relative aspect-video overflow-hidden bg-black/40">
+                {/* Ambiance Layer: Fills the container with a blurred version of the image to remove black space */}
+                <div className="absolute inset-0 opacity-40 blur-2xl scale-110 pointer-events-none">
+                  <Image 
+                    src={defaultPost.imageUrl} 
+                    alt="ambiance" 
+                    fill 
+                    className="object-cover" 
+                    unoptimized
+                  />
+                </div>
+
+                {/* Primary Image: Shows the full image without any cropping */}
                 <Image 
                   src={defaultPost.imageUrl} 
                   alt={defaultPost.title} 
                   fill 
-                  className="object-cover group-hover:scale-105 transition-transform duration-1000 ease-out" 
+                  className="object-contain relative z-10 group-hover:scale-[1.02] transition-transform duration-1000 ease-out" 
                   unoptimized
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-zinc-950 via-transparent to-transparent opacity-20 pointer-events-none" />
                 
-                <div className="absolute top-6 left-6">
+                <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/40 via-transparent to-transparent opacity-20 z-20 pointer-events-none" />
+                
+                <div className="absolute top-6 left-6 z-30">
                   <div className="px-4 py-2 bg-primary text-black font-black uppercase tracking-widest text-[9px] rounded-xl flex items-center gap-2 shadow-2xl">
                     <Sparkles className="size-3" /> Featured Post
                   </div>
