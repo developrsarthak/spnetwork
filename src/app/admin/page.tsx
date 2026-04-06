@@ -38,7 +38,7 @@ export default function AdminPage() {
   const hasAccess = user?.email === ADMIN_EMAIL || (!!adminRole && !isAdminRoleLoading);
 
   const staffQuery = useMemoFirebase(() => {
-    // Gate query initialization by both auth settlement and access level verification.
+    // Gate query initialization by auth settlement, access level verification, and admin state resolution.
     if (isUserLoading || isAdminRoleLoading || !user || !hasAccess || !firestore) return null;
     return query(collection(firestore, 'staff_members'), orderBy('order', 'asc'));
   }, [firestore, user, hasAccess, isUserLoading, isAdminRoleLoading]);
