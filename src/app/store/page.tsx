@@ -311,7 +311,7 @@ export default function StorePage() {
         </div>
       </main>
 
-      {/* Centered Cart Dialog */}
+      {/* Cart Dialog */}
       <AnimatePresence>
         {cart.length > 0 && (
           <motion.div 
@@ -329,102 +329,107 @@ export default function StorePage() {
                   </Badge>
                 </Button>
               </DialogTrigger>
-              <DialogContent className="bg-zinc-950 border-white/10 text-white w-[95vw] sm:max-w-md p-0 overflow-hidden rounded-[2.5rem]">
-                <DialogHeader className="p-6 border-b border-white/5 flex flex-row items-center justify-between">
+              <DialogContent className="bg-zinc-950 border-white/10 text-white w-[95vw] sm:max-w-md p-0 overflow-hidden rounded-[2.5rem] max-h-[90vh] flex flex-col">
+                <DialogHeader className="p-6 border-b border-white/5 flex flex-row items-center justify-between shrink-0">
                   <DialogTitle className="text-2xl font-black uppercase tracking-tighter flex items-center gap-3">
                     <ShoppingBag className="size-6 text-primary" /> YOUR CART
                   </DialogTitle>
                 </DialogHeader>
                 
-                <ScrollArea className="max-h-[40vh] p-6">
-                  <div className="space-y-6">
-                    {cart.map((item) => (
-                      <div key={item.id} className="flex gap-4 group">
-                        <div className="size-14 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center shrink-0">
-                          {item.type === 'coins' ? <Coins className="size-6 text-yellow-400" /> : <ShoppingBag className="size-6 text-primary" />}
-                        </div>
-                        <div className="flex-grow">
-                          <div className="flex justify-between items-start mb-1">
-                            <h4 className="font-black uppercase text-xs tracking-widest">{item.name || item.amount}</h4>
-                            <Button 
-                              variant="ghost" 
-                              size="icon" 
-                              className="size-6 text-white/20 hover:text-red-500 hover:bg-red-500/10"
-                              onClick={() => removeFromCart(item.id)}
-                            >
-                              <Trash2 className="size-3" />
-                            </Button>
+                {/* Scrollable middle section containing items and form */}
+                <ScrollArea className="flex-1">
+                  <div className="p-6 space-y-8">
+                    {/* Cart Items List */}
+                    <div className="space-y-6">
+                      <Label className="text-[10px] font-black uppercase tracking-[0.2em] text-white/40">Purchasing Assets</Label>
+                      {cart.map((item) => (
+                        <div key={item.id} className="flex gap-4 group">
+                          <div className="size-14 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center shrink-0">
+                            {item.type === 'coins' ? <Coins className="size-6 text-yellow-400" /> : <ShoppingBag className="size-6 text-primary" />}
                           </div>
-                          <div className="flex justify-between items-center">
-                            <div className="flex items-center gap-2 bg-white/5 rounded-lg px-2 py-1">
-                              <Button variant="ghost" size="icon" className="size-5 hover:bg-white/10" onClick={() => updateQuantity(item.id, -1)}><Minus className="size-2" /></Button>
-                              <span className="text-[10px] font-black w-4 text-center">{item.quantity || 1}</span>
-                              <Button variant="ghost" size="icon" className="size-5 hover:bg-white/10" onClick={() => updateQuantity(item.id, 1)}><Plus className="size-2" /></Button>
+                          <div className="flex-grow">
+                            <div className="flex justify-between items-start mb-1">
+                              <h4 className="font-black uppercase text-xs tracking-widest">{item.name || item.amount}</h4>
+                              <Button 
+                                variant="ghost" 
+                                size="icon" 
+                                className="size-6 text-white/20 hover:text-red-500 hover:bg-red-500/10"
+                                onClick={() => removeFromCart(item.id)}
+                              >
+                                <Trash2 className="size-3" />
+                              </Button>
                             </div>
-                            <span className="font-black text-primary text-sm">{item.price}</span>
+                            <div className="flex justify-between items-center">
+                              <div className="flex items-center gap-2 bg-white/5 rounded-lg px-2 py-1">
+                                <Button variant="ghost" size="icon" className="size-5 hover:bg-white/10" onClick={() => updateQuantity(item.id, -1)}><Minus className="size-2" /></Button>
+                                <span className="text-[10px] font-black w-4 text-center">{item.quantity || 1}</span>
+                                <Button variant="ghost" size="icon" className="size-5 hover:bg-white/10" onClick={() => updateQuantity(item.id, 1)}><Plus className="size-2" /></Button>
+                              </div>
+                              <span className="font-black text-primary text-sm">{item.price}</span>
+                            </div>
                           </div>
                         </div>
+                      ))}
+                    </div>
+
+                    <Separator className="bg-white/5" />
+
+                    {/* Coupon Section */}
+                    <div className="space-y-2">
+                      <Label className="text-[10px] font-black uppercase tracking-[0.2em] text-white/40 flex items-center gap-2">
+                        <Tag className="size-3" /> Coupon Code
+                      </Label>
+                      <div className="flex gap-2">
+                        <Input 
+                          placeholder="ENTER CODE" 
+                          value={coupon}
+                          onChange={(e) => setCoupon(e.target.value)}
+                          className="bg-black/40 border-white/10 rounded-xl h-11 text-[10px] font-black uppercase tracking-widest focus:border-primary/50"
+                        />
+                        <Button onClick={handleApplyCoupon} size="sm" className="bg-primary text-black font-black uppercase px-6 rounded-xl text-[10px] h-11">
+                          Apply
+                        </Button>
                       </div>
-                    ))}
+                    </div>
+
+                    {/* Identity & Platform Collection */}
+                    <div className="space-y-6">
+                      <div className="space-y-2">
+                        <Label className="text-[10px] font-black uppercase tracking-[0.2em] text-white/40 flex items-center gap-2">
+                          <User className="size-3" /> Minecraft IGN
+                        </Label>
+                        <Input 
+                          placeholder="In-Game Name" 
+                          value={ign}
+                          onChange={(e) => setIgn(e.target.value)}
+                          className="bg-black/40 border-white/10 rounded-xl h-11 text-xs font-bold"
+                        />
+                      </div>
+                      
+                      <div className="space-y-2">
+                        <Label className="text-[10px] font-black uppercase tracking-[0.2em] text-white/40">Select Platform</Label>
+                        <RadioGroup value={platform} onValueChange={setPlatform} className="grid grid-cols-2 gap-2">
+                          <div 
+                            className={`flex items-center space-x-2 bg-black/40 px-3 py-3 rounded-xl border transition-all cursor-pointer ${platform === 'java' ? 'border-primary bg-primary/5' : 'border-white/10'}`}
+                            onClick={() => setPlatform('java')}
+                          >
+                            <RadioGroupItem value="java" id="java" className="size-3" />
+                            <Label htmlFor="java" className="font-black text-[9px] uppercase tracking-widest cursor-pointer">JAVA</Label>
+                          </div>
+                          <div 
+                            className={`flex items-center space-x-2 bg-black/40 px-3 py-3 rounded-xl border transition-all cursor-pointer ${platform === 'pe' ? 'border-primary bg-primary/5' : 'border-white/10'}`}
+                            onClick={() => setPlatform('pe')}
+                          >
+                            <RadioGroupItem value="pe" id="pe" className="size-3" />
+                            <Label htmlFor="pe" className="font-black text-[9px] uppercase tracking-widest cursor-pointer">PE / Bedrock</Label>
+                          </div>
+                        </RadioGroup>
+                      </div>
+                    </div>
                   </div>
                 </ScrollArea>
 
-                <div className="px-6 py-4 bg-white/5 border-y border-white/5 space-y-4">
-                  {/* Coupon Section in Cart */}
-                  <div className="space-y-2">
-                    <Label className="text-[10px] font-black uppercase tracking-[0.2em] text-white/40 flex items-center gap-2">
-                      <Tag className="size-3" /> Coupon Code
-                    </Label>
-                    <div className="flex gap-2">
-                      <Input 
-                        placeholder="ENTER CODE" 
-                        value={coupon}
-                        onChange={(e) => setCoupon(e.target.value)}
-                        className="bg-black/40 border-white/10 rounded-xl h-10 text-[10px] font-black uppercase tracking-widest focus:border-primary/50"
-                      />
-                      <Button onClick={handleApplyCoupon} size="sm" className="bg-primary text-black font-black uppercase px-4 rounded-xl text-[10px]">
-                        Apply
-                      </Button>
-                    </div>
-                  </div>
-
-                  {/* Identity & Platform Collection */}
-                  <div className="grid grid-cols-1 gap-4">
-                    <div className="space-y-2">
-                      <Label className="text-[10px] font-black uppercase tracking-[0.2em] text-white/40 flex items-center gap-2">
-                        <User className="size-3" /> Minecraft IGN
-                      </Label>
-                      <Input 
-                        placeholder="In-Game Name" 
-                        value={ign}
-                        onChange={(e) => setIgn(e.target.value)}
-                        className="bg-black/40 border-white/10 rounded-xl h-11 text-xs font-bold"
-                      />
-                    </div>
-                    
-                    <div className="space-y-2">
-                      <Label className="text-[10px] font-black uppercase tracking-[0.2em] text-white/40">Platform</Label>
-                      <RadioGroup value={platform} onValueChange={setPlatform} className="flex gap-2">
-                        <div 
-                          className={`flex items-center space-x-2 bg-black/40 px-3 py-2 rounded-xl border transition-all flex-1 cursor-pointer ${platform === 'java' ? 'border-primary bg-primary/5' : 'border-white/10'}`}
-                          onClick={() => setPlatform('java')}
-                        >
-                          <RadioGroupItem value="java" id="java" className="size-3" />
-                          <Label htmlFor="java" className="font-black text-[9px] uppercase tracking-widest cursor-pointer">JAVA</Label>
-                        </div>
-                        <div 
-                          className={`flex items-center space-x-2 bg-black/40 px-3 py-2 rounded-xl border transition-all flex-1 cursor-pointer ${platform === 'pe' ? 'border-primary bg-primary/5' : 'border-white/10'}`}
-                          onClick={() => setPlatform('pe')}
-                        >
-                          <RadioGroupItem value="pe" id="pe" className="size-3" />
-                          <Label htmlFor="pe" className="font-black text-[9px] uppercase tracking-widest cursor-pointer">PE / Bedrock</Label>
-                        </div>
-                      </RadioGroup>
-                    </div>
-                  </div>
-                </div>
-
-                <DialogFooter className="p-6 bg-zinc-950 flex-col sm:flex-col gap-4">
+                <DialogFooter className="p-6 bg-zinc-950 flex-col sm:flex-col gap-4 border-t border-white/5 shrink-0">
                   <div className="w-full space-y-1">
                     <div className="flex justify-between items-center">
                       <span className="text-[10px] font-black uppercase text-white/40 tracking-widest">Subtotal</span>
