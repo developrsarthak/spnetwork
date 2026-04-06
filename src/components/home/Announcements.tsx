@@ -47,15 +47,15 @@ export function Announcements() {
             <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-primary/50 to-transparent opacity-50" />
             
             <div className="flex flex-col lg:flex-row">
-              <div className="w-full lg:w-3/5 relative aspect-video lg:aspect-auto h-[300px] lg:h-auto overflow-hidden">
+              <div className="w-full lg:w-3/5 relative aspect-video overflow-hidden bg-black/40">
                 <Image 
                   src={defaultPost.imageUrl} 
                   alt={defaultPost.title} 
                   fill 
-                  className="object-cover group-hover:scale-105 transition-transform duration-1000 ease-out" 
+                  className="object-contain group-hover:scale-105 transition-transform duration-1000 ease-out" 
                   unoptimized
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-zinc-950 via-transparent to-transparent lg:bg-gradient-to-r lg:from-transparent lg:to-zinc-950/20" />
+                <div className="absolute inset-0 bg-gradient-to-t from-zinc-950 via-transparent to-transparent opacity-40 pointer-events-none" />
                 
                 <div className="absolute top-6 left-6">
                   <div className="px-4 py-2 bg-primary text-black font-black uppercase tracking-widest text-[9px] rounded-xl flex items-center gap-2 shadow-2xl">
@@ -64,7 +64,7 @@ export function Announcements() {
                 </div>
               </div>
 
-              <div className="flex-1 p-8 md:p-12 flex flex-col justify-between">
+              <div className="flex-1 p-8 md:p-12 flex flex-col justify-between bg-zinc-900/60 lg:bg-transparent">
                 <div>
                   <div className="flex items-center gap-4 mb-8">
                     <div className="size-12 rounded-2xl overflow-hidden border border-white/10 ring-4 ring-primary/5 shadow-2xl">
