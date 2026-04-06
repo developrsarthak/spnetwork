@@ -34,7 +34,6 @@ export function Hero() {
   const y1 = useTransform(scrollY, [0, 500], [0, 150])
 
   const adminRef = useMemoFirebase(() => {
-    // Only fetch admin status if auth is definitively resolved and user exists
     if (isUserLoading || !user || !firestore) return null;
     return doc(firestore, 'admin_roles', user.uid);
   }, [user, firestore, isUserLoading]);
@@ -87,14 +86,14 @@ export function Hero() {
     <section 
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      className="relative min-h-[90vh] md:min-h-[100vh] flex flex-col items-center justify-center overflow-hidden"
+      className="relative min-h-screen flex flex-col items-center justify-center overflow-hidden"
     >
       <AnimatePresence>
         {isAdmin && (
           <motion.div 
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="absolute top-32 z-30"
+            className="absolute top-24 z-30"
           >
             <Button asChild variant="outline" className="h-10 rounded-full bg-red-500/10 border-red-500/20 text-red-500 hover:bg-red-500 hover:text-white transition-all text-xs font-black uppercase tracking-[0.2em] gap-2 backdrop-blur-md shadow-2xl">
               <Link href="/admin">
@@ -118,111 +117,108 @@ export function Hero() {
         <div className="absolute inset-0 bg-gradient-to-b from-black via-transparent to-black" />
       </motion.div>
 
-      <div className="container relative z-10 mx-auto px-4 flex flex-col items-center pb-32 pt-20">
-        
+      <div className="container relative z-10 mx-auto px-4 flex flex-col items-center pt-20">
         <motion.div
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8 }}
-          className="flex flex-col items-center gap-12"
+          className="w-full flex flex-col items-center gap-12"
         >
-          {/* Logo with 3D Interaction */}
-          <motion.div 
-            style={{ rotateX, rotateY, perspective: 1000 }}
-            className="relative"
-          >
+          {/* Main Layout Row: IP | Logo | Discord */}
+          <div className="flex flex-col lg:flex-row items-center justify-center gap-8 lg:gap-12 xl:gap-20 w-full max-w-7xl">
+            
+            {/* IP Identity (Left on Desktop) */}
             <motion.div 
-              animate={{ y: [0, -10, 0], rotate: [0, 2, 0] }}
-              transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
-              className="relative w-[280px] md:w-[420px] lg:w-[500px] aspect-[4/3] flex items-center justify-center"
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
+              className="order-2 lg:order-1 w-full lg:w-[320px] xl:w-[380px] bg-primary/10 backdrop-blur-xl border border-primary/30 p-1.5 rounded-3xl flex items-center gap-4 group cursor-pointer shadow-2xl hover:border-primary transition-all duration-500"
+              onClick={copyIp}
             >
-              <div className="absolute inset-0 bg-primary/20 blur-[100px] rounded-full scale-75 animate-pulse" />
-              <Image 
-                src={logoImg}
-                alt="SPNETWORK"
-                fill
-                className="object-contain drop-shadow-[0_20px_60px_rgba(0,0,0,0.9)]"
-                priority
-              />
+              <div className="size-12 md:size-14 rounded-2xl bg-primary flex items-center justify-center text-black shrink-0 shadow-[0_0_30px_rgba(127,255,0,0.5)] group-hover:scale-105 transition-transform duration-500">
+                <Play className="size-6 fill-black ml-1" />
+              </div>
+              <div className="flex-grow min-w-0">
+                <div className="flex items-center gap-2 overflow-hidden h-4">
+                  <AnimatePresence mode="wait">
+                    <motion.span
+                      key={textIndex}
+                      initial={{ y: 20, opacity: 0 }}
+                      animate={{ y: 0, opacity: 1 }}
+                      exit={{ y: -20, opacity: 0 }}
+                      className="text-[9px] md:text-[10px] font-black uppercase tracking-widest text-primary italic truncate"
+                    >
+                      {cycleTexts[textIndex]}
+                    </motion.span>
+                  </AnimatePresence>
+                </div>
+                <div className="text-lg md:text-xl font-black text-white uppercase tracking-tighter leading-none mt-0.5 truncate">
+                  {ip}
+                </div>
+              </div>
+              <div className="pr-4 shrink-0">
+                <Badge variant="outline" className="border-primary/20 text-primary uppercase text-[8px] px-2 font-black">COPY</Badge>
+              </div>
             </motion.div>
-          </motion.div>
 
-          {/* Action Center */}
-          <div className="flex flex-col items-center gap-8 w-full max-w-2xl">
-            <div className="flex flex-col md:flex-row items-center gap-6 w-full">
-              
-              {/* Play Button / IP Copy */}
+            {/* Logo Centerpiece */}
+            <motion.div 
+              style={{ rotateX, rotateY, perspective: 1000 }}
+              className="order-1 lg:order-2 relative"
+            >
               <motion.div 
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
-                className="flex-1 w-full bg-primary/10 backdrop-blur-xl border border-primary/30 p-1.5 rounded-3xl flex items-center gap-4 group cursor-pointer shadow-2xl hover:border-primary transition-all duration-500"
-                onClick={copyIp}
+                animate={{ y: [0, -10, 0], rotate: [0, 2, 0] }}
+                transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
+                className="relative w-[280px] md:w-[380px] lg:w-[420px] xl:w-[500px] aspect-[4/3] flex items-center justify-center"
               >
-                <div className="size-14 md:size-16 rounded-2xl bg-primary flex items-center justify-center text-black shrink-0 shadow-[0_0_30px_rgba(127,255,0,0.5)] group-hover:scale-105 transition-transform duration-500">
-                  <Play className="size-8 fill-black ml-1" />
-                </div>
-                <div className="flex-grow">
-                  <div className="flex items-center gap-2 overflow-hidden h-5">
-                    <AnimatePresence mode="wait">
-                      <motion.span
-                        key={textIndex}
-                        initial={{ y: 20, opacity: 0 }}
-                        animate={{ y: 0, opacity: 1 }}
-                        exit={{ y: -20, opacity: 0 }}
-                        className="text-[10px] md:text-xs font-black uppercase tracking-widest text-primary italic"
-                      >
-                        {cycleTexts[textIndex]}
-                      </motion.span>
-                    </AnimatePresence>
-                  </div>
-                  <div className="text-xl md:text-2xl font-black text-white uppercase tracking-tighter leading-none mt-1">
-                    {ip}
-                  </div>
-                </div>
-                <div className="pr-6">
-                  <Badge variant="outline" className="border-primary/20 text-primary uppercase text-[9px] px-3 font-black">COPY</Badge>
-                </div>
+                <div className="absolute inset-0 bg-primary/20 blur-[100px] rounded-full scale-75 animate-pulse" />
+                <Image 
+                  src={logoImg}
+                  alt="SPNETWORK"
+                  fill
+                  className="object-contain drop-shadow-[0_20px_60px_rgba(0,0,0,0.9)]"
+                  priority
+                />
               </motion.div>
+            </motion.div>
 
-              {/* Discord Button */}
-              <motion.a 
-                href={discordUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
-                className="w-full md:w-auto px-8 h-[76px] md:h-[92px] rounded-3xl bg-[#5865F2]/10 backdrop-blur-xl border border-[#5865F2]/30 flex items-center justify-center gap-4 hover:border-[#5865F2] transition-all duration-500 group shadow-2xl"
-              >
-                <DiscordIcon className="size-8 md:size-10 text-[#5865F2] group-hover:scale-110 transition-transform duration-500" />
-                <div className="flex flex-col text-left">
-                  <span className="text-[10px] font-black uppercase tracking-widest text-[#5865F2]/80 italic leading-none mb-1">Join Community</span>
-                  <span className="text-lg md:text-xl font-black text-white uppercase tracking-tighter leading-none">Discord</span>
-                </div>
-              </motion.a>
+            {/* Discord Portal (Right on Desktop) */}
+            <motion.a 
+              href={discordUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
+              className="order-3 lg:order-3 w-full lg:w-[240px] xl:w-[300px] px-6 h-[72px] md:h-[84px] rounded-3xl bg-[#5865F2]/10 backdrop-blur-xl border border-[#5865F2]/30 flex items-center justify-center gap-4 hover:border-[#5865F2] transition-all duration-500 group shadow-2xl"
+            >
+              <DiscordIcon className="size-8 md:size-10 text-[#5865F2] group-hover:scale-110 transition-transform duration-500 shrink-0" />
+              <div className="flex flex-col text-left min-w-0">
+                <span className="text-[9px] md:text-[10px] font-black uppercase tracking-widest text-[#5865F2]/80 italic leading-none mb-1">Join Community</span>
+                <span className="text-lg md:text-xl font-black text-white uppercase tracking-tighter leading-none truncate">Discord</span>
+              </div>
+            </motion.a>
+          </div>
+
+          {/* Micro Stats (Below the main layout) */}
+          <div className="flex flex-wrap justify-center gap-8 md:gap-16 pt-8 border-t border-white/5 w-full max-w-2xl">
+            <div className="flex items-center gap-3">
+              <Users className="size-4 text-primary" />
+              <div className="flex flex-col">
+                <span className="text-lg font-black text-white leading-none">1.2k+</span>
+                <span className="text-[9px] font-black uppercase tracking-widest text-white/30">Players Today</span>
+              </div>
             </div>
-
-            {/* Micro Stats */}
-            <div className="flex flex-wrap justify-center gap-8 md:gap-16">
-              <div className="flex items-center gap-3">
-                <Users className="size-4 text-primary" />
-                <div className="flex flex-col">
-                  <span className="text-lg font-black text-white leading-none">1.2k+</span>
-                  <span className="text-[9px] font-black uppercase tracking-widest text-white/30">Players Today</span>
-                </div>
+            <div className="flex items-center gap-3">
+              <Trophy className="size-4 text-primary" />
+              <div className="flex flex-col">
+                <span className="text-lg font-black text-white leading-none">Active</span>
+                <span className="text-[9px] font-black uppercase tracking-widest text-white/30">Daily Events</span>
               </div>
-              <div className="flex items-center gap-3">
-                <Trophy className="size-4 text-primary" />
-                <div className="flex flex-col">
-                  <span className="text-lg font-black text-white leading-none">Active</span>
-                  <span className="text-[9px] font-black uppercase tracking-widest text-white/30">Daily Events</span>
-                </div>
-              </div>
-              <div className="flex items-center gap-3">
-                <Sparkles className="size-4 text-primary" />
-                <div className="flex flex-col">
-                  <span className="text-lg font-black text-white leading-none">No Lag</span>
-                  <span className="text-[9px] font-black uppercase tracking-widest text-white/30">Optimized Hardware</span>
-                </div>
+            </div>
+            <div className="flex items-center gap-3">
+              <Sparkles className="size-4 text-primary" />
+              <div className="flex flex-col">
+                <span className="text-lg font-black text-white leading-none">No Lag</span>
+                <span className="text-[9px] font-black uppercase tracking-widest text-white/30">Optimized Hardware</span>
               </div>
             </div>
           </div>
