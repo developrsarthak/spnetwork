@@ -440,11 +440,11 @@ function StoreHomeView() {
 
       {/* Payment Methods */}
       <div className="pt-8 border-t border-white/5">
-        <div className="flex flex-wrap justify-center items-center gap-4 md:gap-8 opacity-40 grayscale hover:grayscale-0 transition-all duration-500">
-          <Image src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/b5/PayPal.svg/1200px-PayPal.svg.png" alt="PayPal" width={40} height={10} className="h-3 md:h-4 w-auto object-contain" unoptimized />
-          <Image src="https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/UPI-Logo-vector.svg/1200px-UPI-Logo-vector.svg.png" alt="UPI" width={30} height={10} className="h-3 md:h-4 w-auto object-contain" unoptimized />
-          <Image src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/b0/Apple_Pay_logo.svg/1200px-Apple_Pay_logo.svg.png" alt="Apple Pay" width={30} height={10} className="h-3 md:h-4 w-auto object-contain" unoptimized />
-          <Image src="https://upload.wikimedia.org/wikipedia/commons/thumb/c/cb/Google_Pay_Logo.svg/1200px-Google_Pay_Logo.svg.png" alt="Google Pay" width={30} height={10} className="h-3 md:h-4 w-auto object-contain" unoptimized />
+        <div className="flex flex-wrap justify-center items-center gap-4 md:gap-6 opacity-30 grayscale hover:grayscale-0 transition-all duration-500">
+          <Image src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/b5/PayPal.svg/1200px-PayPal.svg.png" alt="PayPal" width={40} height={10} className="h-2 md:h-2.5 w-auto object-contain" unoptimized />
+          <Image src="https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/UPI-Logo-vector.svg/1200px-UPI-Logo-vector.svg.png" alt="UPI" width={30} height={10} className="h-2 md:h-2.5 w-auto object-contain" unoptimized />
+          <Image src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/b0/Apple_Pay_logo.svg/1200px-Apple_Pay_logo.svg.png" alt="Apple Pay" width={30} height={10} className="h-2 md:h-2.5 w-auto object-contain" unoptimized />
+          <Image src="https://upload.wikimedia.org/wikipedia/commons/thumb/c/cb/Google_Pay_Logo.svg/1200px-Google_Pay_Logo.svg.png" alt="Google Pay" width={30} height={10} className="h-2 md:h-2.5 w-auto object-contain" unoptimized />
         </div>
       </div>
       
