@@ -9,7 +9,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { 
   ShoppingBag, 
-  Clock, 
   Check, 
   HeartPulse, 
   Sword, 
@@ -24,14 +23,11 @@ import {
   Minus,
   User,
   Ticket,
-  Tag,
-  Home as HomeIcon,
-  Crown,
-  Gift,
-  ArrowRight,
-  LogIn,
   Mail,
-  ShieldCheck
+  ShieldCheck,
+  Diamond,
+  Gift,
+  Home as HomeIcon
 } from "lucide-react";
 import { useState, useMemo, useEffect } from "react";
 import { useToast } from "@/hooks/use-toast";
@@ -102,7 +98,7 @@ export default function StorePage() {
     return query(collection(firestore, 'coupons'), where('isActive', '==', true));
   }, [firestore, isUserLoading]);
 
-  const { data: storeItems, isLoading } = useCollection(storeQuery);
+  const { data: storeItems } = useCollection(storeQuery);
   const { data: coupons } = useCollection(couponsQuery);
 
   const handleApplyCoupon = () => {
@@ -190,8 +186,8 @@ export default function StorePage() {
   };
 
   const sideMenu = [
-    { id: 'home', label: 'Home', icon: <HomeIcon className="size-4" />, color: 'text-red-500' },
-    { id: 'ranks', label: 'Ranks', icon: <Crown className="size-4 text-cyan-400" /> },
+    { id: 'home', label: 'Home', icon: <HomeIcon className="size-4" /> },
+    { id: 'ranks', label: 'Global+', icon: <Diamond className="size-4 text-cyan-400" /> },
     { id: 'coins', label: 'Coins', icon: <Coins className="size-4 text-yellow-400" /> },
     { id: 'lifesteal', label: 'Lifesteal Realm', icon: <HeartPulse className="size-4 text-red-500" /> },
     { id: 'survival', label: 'Survival Realm', icon: <Sword className="size-4 text-primary" /> },
@@ -200,7 +196,7 @@ export default function StorePage() {
   ];
 
   const renderContent = () => {
-    if (activeCategory === 'home') return <StoreHomeView onAddToCart={addToCart} />;
+    if (activeCategory === 'home') return <StoreHomeView />;
     if (activeCategory === 'ranks') return <ItemsView items={RANK_DATA} onAddToCart={addToCart} title="Global Ranks" />;
     if (activeCategory === 'coins') return <ItemsView items={COIN_DATA} onAddToCart={addToCart} title="Global Coins" isCoin />;
     if (activeCategory === 'gifts') return <ComingSoonSection mode="Gift Cards" />;
@@ -220,10 +216,10 @@ export default function StorePage() {
         <div className="container mx-auto max-w-7xl flex flex-col lg:flex-row gap-8">
           
           {/* Sidebar */}
-          <aside className="w-full lg:w-72 shrink-0 space-y-4">
-            {/* Profile Card */}
-            <div className="bg-zinc-900/60 border border-white/5 rounded-2xl p-4 flex items-center gap-4">
-              <div className="size-12 rounded-xl bg-black/40 border border-white/10 relative overflow-hidden shrink-0">
+          <aside className="w-full lg:w-64 shrink-0 space-y-4">
+            {/* Profile Card - Small */}
+            <div className="bg-zinc-900/40 border border-white/5 rounded-xl p-3 flex items-center gap-3">
+              <div className="size-10 rounded-lg bg-black/40 border border-white/10 relative overflow-hidden shrink-0">
                 <Image 
                   src={user ? `https://mc-heads.net/avatar/${user.displayName || 'Steve'}/64` : `https://mc-heads.net/avatar/Steve/64`} 
                   alt="Avatar" 
@@ -232,30 +228,30 @@ export default function StorePage() {
                 />
               </div>
               <div className="flex-grow min-w-0">
-                <p className="text-white/40 text-[10px] font-black uppercase tracking-widest">{user ? 'Logged in as' : 'Guest Player'}</p>
-                <h4 className="text-sm font-black text-white truncate">{user?.displayName || 'Guest'}</h4>
+                <h4 className="text-[11px] font-black text-white truncate uppercase tracking-widest">{user?.displayName || 'Guest'}</h4>
+                {!user && (
+                  <Link href="/auth/login" className="text-[9px] font-black text-white/30 uppercase hover:text-primary transition-colors">Login</Link>
+                )}
               </div>
-              {!user && (
-                <Button asChild size="sm" variant="outline" className="h-8 rounded-lg text-[10px] font-black border-white/10 hover:bg-white/5">
-                  <Link href="/auth/login">Login</Link>
-                </Button>
-              )}
             </div>
 
             {/* Nav Menu */}
-            <nav className="bg-zinc-900/60 border border-white/5 rounded-2xl p-2 space-y-1">
+            <nav className="bg-zinc-900/40 border border-white/5 rounded-xl p-1.5 space-y-1">
               {sideMenu.map((item) => (
                 <button
                   key={item.id}
                   onClick={() => setActiveCategory(item.id)}
                   className={cn(
-                    "w-full flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-black uppercase tracking-widest transition-all",
+                    "w-full flex items-center gap-3 px-4 py-2.5 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all relative group",
                     activeCategory === item.id 
-                      ? "bg-white/5 text-primary border-l-2 border-primary" 
+                      ? "bg-white/5 text-white" 
                       : "text-white/40 hover:bg-white/5 hover:text-white"
                   )}
                 >
-                  {item.icon}
+                  {activeCategory === item.id && (
+                    <motion.div layoutId="activeBar" className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-4 bg-red-500 rounded-r-full" />
+                  )}
+                  <span className={cn("transition-transform group-hover:scale-110", activeCategory === item.id ? "text-red-500" : "")}>{item.icon}</span>
                   {item.label}
                 </button>
               ))}
@@ -263,42 +259,42 @@ export default function StorePage() {
           </aside>
 
           {/* Main Content Area */}
-          <div className="flex-grow space-y-8">
+          <div className="flex-grow space-y-6">
             {/* Featured Section */}
-            <div className="bg-zinc-900/60 border border-white/5 rounded-3xl p-6 md:p-8">
-              <h3 className="text-white/40 text-[10px] font-black uppercase tracking-widest mb-6">Featured Packages</h3>
+            <div className="bg-zinc-900/40 border border-white/5 rounded-2xl p-6">
+              <h3 className="text-white/20 text-[9px] font-black uppercase tracking-[0.2em] mb-4">Featured Packages</h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <FeaturedCard 
-                  title="Void Rank (+1800 Coins)" 
-                  price="449₹" 
-                  image="https://picsum.photos/seed/void/200/200"
-                  onAdd={() => addToCart({ id: 'f-void', name: 'Void Rank (+1800 Coins)', price: '449₹' })}
+                  title="Ninja Rank (+950 Coins)" 
+                  price="699₹" 
+                  image="https://picsum.photos/seed/ninja/120/120"
+                  onAdd={() => addToCart({ id: 'f-ninja', name: 'Ninja Rank (+950 Coins)', price: '699₹' })}
                 />
                 <FeaturedCard 
-                  title="3200 Coins Bundle" 
-                  price="499₹" 
-                  image="https://picsum.photos/seed/coins/200/200"
-                  onAdd={() => addToCart({ id: 'f-coins', name: '3200 Coins Bundle', price: '499₹' })}
+                  title="9,750 Coins Bundle" 
+                  price="1249₹" 
+                  image="https://picsum.photos/seed/coinsc/120/120"
+                  onAdd={() => addToCart({ id: 'f-coinsc', name: '9,750 Coins Bundle', price: '1249₹' })}
                 />
               </div>
             </div>
 
             {/* Dynamic Content */}
-            <div className="bg-zinc-900/60 border border-white/5 rounded-3xl p-8 md:p-12 min-h-[400px]">
+            <div className="bg-zinc-900/40 border border-white/5 rounded-2xl p-8 md:p-10 min-h-[400px]">
               {renderContent()}
             </div>
           </div>
         </div>
       </main>
 
-      {/* Cart Dialog */}
+      {/* Cart Dialog - Small & Centered */}
       <AnimatePresence>
         {cart.length > 0 && (
           <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.9 }} className="fixed bottom-6 right-6 z-[60]">
             <Dialog>
               <DialogTrigger asChild>
                 <Button className="size-14 rounded-full bg-primary text-black shadow-2xl hover:scale-105 transition-transform group relative border-4 border-black/20">
-                  <ShoppingCart className="size-6" />
+                  <ShoppingCart className="size-5" />
                   <Badge className="absolute -top-1.5 -right-1.5 bg-white text-black font-black px-1.5 py-0.5 rounded-md border-2 border-primary text-[10px]">
                     {cart.reduce((a, b) => a + (b.quantity || 1), 0)}
                   </Badge>
@@ -315,8 +311,8 @@ export default function StorePage() {
                     <div className="space-y-4">
                       {cart.map((item) => (
                         <div key={item.id} className="flex gap-3 group">
-                          <div className="size-11 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center shrink-0">
-                            {item.type === 'coins' ? <Coins className="size-5 text-yellow-400" /> : <ShoppingBag className="size-5 text-primary" />}
+                          <div className="size-10 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center shrink-0">
+                            {item.type === 'coins' ? <Coins className="size-4 text-yellow-400" /> : <ShoppingBag className="size-4 text-primary" />}
                           </div>
                           <div className="flex-grow">
                             <div className="flex justify-between items-start mb-0.5">
@@ -408,51 +404,51 @@ export default function StorePage() {
   );
 }
 
-function StoreHomeView({ onAddToCart }: { onAddToCart: (item: any) => void }) {
+function StoreHomeView() {
   return (
     <div className="space-y-12 animate-in fade-in slide-in-from-bottom-4 duration-700">
       <div className="text-center space-y-4">
         <h2 className="text-3xl md:text-4xl font-black uppercase tracking-tighter">SPNETWORK Store</h2>
-        <div className="h-1 w-24 bg-primary mx-auto rounded-full" />
+        <div className="h-1 w-24 bg-red-500 mx-auto rounded-full" />
       </div>
 
       <div className="space-y-8 max-w-2xl mx-auto">
-        <div className="space-y-4">
-          <h4 className="text-sm font-black uppercase tracking-widest flex items-center gap-2">
-            <Mail className="size-4 text-primary" /> Welcome
+        <div className="space-y-3">
+          <h4 className="text-xs font-black uppercase tracking-widest flex items-center gap-2">
+            <Mail className="size-4 text-red-500" /> Welcome
           </h4>
-          <p className="text-white/50 text-xs md:text-sm leading-relaxed font-medium">
+          <p className="text-white/50 text-xs leading-relaxed font-medium">
             If you have made a purchase but haven't received it then please make a ticket in our support Discord server for help. Any billing issues or other payment-related inquiries can be sent by creating a ticket on our support Discord server, where you will receive a response within 48 hours.
           </p>
-          <p className="text-white/50 text-xs md:text-sm font-medium">
+          <p className="text-white/50 text-[11px] font-medium">
             Or use our Contact Email: <span className="text-red-500 font-black">support@spnetwork.in</span>
           </p>
         </div>
 
-        <div className="space-y-4">
-          <h4 className="text-sm font-black uppercase tracking-widest flex items-center gap-2">
-            <ShieldCheck className="size-4 text-primary" /> Refund policy
+        <div className="space-y-3">
+          <h4 className="text-xs font-black uppercase tracking-widest flex items-center gap-2">
+            <ShieldCheck className="size-4 text-red-500" /> Refund policy
           </h4>
-          <p className="text-white/50 text-xs md:text-sm leading-relaxed font-medium">
+          <p className="text-white/50 text-xs leading-relaxed font-medium">
             All payments are final and non-refundable. Initiating a chargeback or opening a PayPal dispute will result in a permanent and irreversible ban from all of our servers and other Minecraft stores.
           </p>
-          <p className="text-white/40 text-[10px] md:text-xs font-medium italic">
+          <p className="text-white/40 text-[10px] font-medium italic">
             Please note that it may take between 1 to 20 minutes for your purchase to be credited in-game. If you haven't been credited after this time frame, kindly create a support ticket on our support Discord with proof of purchase, and we will investigate your issue.
           </p>
         </div>
       </div>
 
       {/* Payment Methods */}
-      <div className="pt-12 border-t border-white/5">
-        <div className="flex flex-wrap justify-center items-center gap-6 md:gap-10 opacity-60">
-          <Image src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/b5/PayPal.svg/1200px-PayPal.svg.png" alt="PayPal" width={100} height={30} className="grayscale hover:grayscale-0 transition-all cursor-pointer h-auto w-auto" unoptimized />
-          <Image src="https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/UPI-Logo-vector.svg/1200px-UPI-Logo-vector.svg.png" alt="UPI" width={60} height={30} className="grayscale hover:grayscale-0 transition-all cursor-pointer h-auto w-auto" unoptimized />
-          <Image src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/b0/Apple_Pay_logo.svg/1200px-Apple_Pay_logo.svg.png" alt="Apple Pay" width={60} height={30} className="grayscale hover:grayscale-0 transition-all cursor-pointer h-auto w-auto" unoptimized />
-          <Image src="https://upload.wikimedia.org/wikipedia/commons/thumb/c/cb/Google_Pay_Logo.svg/1200px-Google_Pay_Logo.svg.png" alt="Google Pay" width={60} height={30} className="grayscale hover:grayscale-0 transition-all cursor-pointer h-auto w-auto" unoptimized />
+      <div className="pt-8 border-t border-white/5">
+        <div className="flex flex-wrap justify-center items-center gap-6 md:gap-10 opacity-60 grayscale hover:grayscale-0 transition-all duration-500">
+          <Image src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/b5/PayPal.svg/1200px-PayPal.svg.png" alt="PayPal" width={80} height={20} className="h-auto w-auto" unoptimized />
+          <Image src="https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/UPI-Logo-vector.svg/1200px-UPI-Logo-vector.svg.png" alt="UPI" width={50} height={20} className="h-auto w-auto" unoptimized />
+          <Image src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/b0/Apple_Pay_logo.svg/1200px-Apple_Pay_logo.svg.png" alt="Apple Pay" width={50} height={20} className="h-auto w-auto" unoptimized />
+          <Image src="https://upload.wikimedia.org/wikipedia/commons/thumb/c/cb/Google_Pay_Logo.svg/1200px-Google_Pay_Logo.svg.png" alt="Google Pay" width={50} height={20} className="h-auto w-auto" unoptimized />
         </div>
       </div>
       
-      <p className="text-center text-white/20 text-[9px] font-black uppercase tracking-[0.4em]">
+      <p className="text-center text-white/10 text-[8px] font-black uppercase tracking-[0.4em]">
         SPNETWORK © {new Date().getFullYear()}. All rights reserved.
       </p>
     </div>
@@ -461,43 +457,40 @@ function StoreHomeView({ onAddToCart }: { onAddToCart: (item: any) => void }) {
 
 function FeaturedCard({ title, price, image, onAdd }: any) {
   return (
-    <div className="bg-black/20 border border-white/5 rounded-2xl p-4 flex items-center gap-4 hover:border-primary/20 transition-all group">
-      <div className="size-16 rounded-xl bg-white/5 overflow-hidden shrink-0 relative">
+    <div className="bg-black/20 border border-white/5 rounded-xl p-3 flex items-center gap-4 hover:border-white/10 transition-all group cursor-pointer" onClick={onAdd}>
+      <div className="size-14 rounded-lg bg-white/5 overflow-hidden shrink-0 relative">
         <Image src={image} alt="Package" fill className="object-cover group-hover:scale-110 transition-transform" unoptimized />
       </div>
       <div className="flex-grow min-w-0">
-        <h4 className="text-xs font-black text-white uppercase tracking-tight truncate">{title}</h4>
-        <p className="text-primary font-black text-xs">{price}</p>
+        <h4 className="text-[10px] font-black text-white uppercase tracking-tight truncate mb-1">{title}</h4>
+        <p className="text-white/40 font-black text-[10px]">{price}</p>
       </div>
-      <Button size="icon" variant="ghost" className="size-10 rounded-xl hover:bg-primary hover:text-black shrink-0" onClick={onAdd}>
-        <Plus className="size-4" />
-      </Button>
     </div>
   );
 }
 
 function ItemsView({ items, onAddToCart, title, isCoin = false }: any) {
   return (
-    <div className="space-y-10 animate-in fade-in slide-in-from-bottom-4 duration-500">
+    <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
       <div className="flex items-center justify-between">
-        <h2 className="text-2xl font-black uppercase tracking-tighter">{title}</h2>
-        <Badge variant="outline" className="border-white/10 text-[10px] uppercase font-black">{items.length} Assets</Badge>
+        <h2 className="text-xl font-black uppercase tracking-tighter">{title}</h2>
+        <Badge variant="outline" className="border-white/10 text-[9px] uppercase font-black">{items.length} Assets</Badge>
       </div>
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
         {items.map((item: any) => (
-          <div key={item.id} className="bg-black/40 border border-white/5 rounded-2xl p-6 flex flex-col gap-6 hover:border-primary/40 transition-all group">
+          <div key={item.id} className="bg-black/40 border border-white/5 rounded-xl p-6 flex flex-col gap-6 hover:border-primary/40 transition-all group">
             <div className="flex justify-between items-start">
-              <div className="size-12 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center">
-                {isCoin ? <Coins className="size-6 text-yellow-400" /> : <Crown className="size-6 text-primary" />}
+              <div className="size-10 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center">
+                {isCoin ? <Coins className="size-5 text-yellow-400" /> : <Diamond className="size-5 text-primary" />}
               </div>
-              <Badge variant="outline" className="bg-primary/5 text-primary border-primary/20 text-[9px] font-black uppercase tracking-widest">Active</Badge>
+              <Badge variant="outline" className="bg-primary/5 text-primary border-primary/20 text-[8px] font-black uppercase tracking-widest">Active</Badge>
             </div>
             <div>
-              <h3 className="text-lg font-black uppercase tracking-tight text-white">{item.name || item.amount}</h3>
-              <p className="text-primary font-black text-xl mt-1">{item.price}</p>
+              <h3 className="text-sm font-black uppercase tracking-tight text-white">{item.name || item.amount}</h3>
+              <p className="text-primary font-black text-lg mt-1">{item.price}</p>
             </div>
-            <Button onClick={() => onAddToCart(item)} className="w-full h-11 bg-white/5 hover:bg-primary hover:text-black border-none text-[10px] font-black uppercase tracking-widest gap-2">
-              <ShoppingCart className="size-4" /> Add to Cart
+            <Button onClick={() => onAddToCart(item)} className="w-full h-10 bg-white/5 hover:bg-primary hover:text-black border-none text-[9px] font-black uppercase tracking-widest gap-2">
+              <ShoppingCart className="size-3" /> Add
             </Button>
           </div>
         ))}
@@ -509,10 +502,10 @@ function ItemsView({ items, onAddToCart, title, isCoin = false }: any) {
 function ComingSoonSection({ mode }: { mode: string }) {
   return (
     <div className="py-24 flex flex-col items-center justify-center text-center space-y-6">
-      <Construction className="size-12 text-primary/40 animate-pulse-subtle" />
+      <Construction className="size-10 text-white/10 animate-pulse-subtle" />
       <div>
-        <h2 className="text-4xl font-black uppercase tracking-tighter mb-1">{mode} <span className="text-primary">Mode</span></h2>
-        <p className="text-white/30 font-bold uppercase tracking-widest text-xs">Preparing for deployment...</p>
+        <h2 className="text-2xl font-black uppercase tracking-tighter mb-1">{mode} <span className="text-red-500">Mode</span></h2>
+        <p className="text-white/20 font-bold uppercase tracking-widest text-[10px]">Preparing for deployment...</p>
       </div>
     </div>
   );
