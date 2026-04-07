@@ -26,6 +26,8 @@ export function Navbar() {
   const { user, isUserLoading, firestore } = useFirebase();
   const auth = useAuth();
 
+  const isStorePage = pathname === '/store'
+
   const adminRef = useMemoFirebase(() => {
     if (isUserLoading || !user || !firestore) return null;
     return doc(firestore, 'admin_roles', user.uid);
@@ -43,78 +45,80 @@ export function Navbar() {
 
   return (
     <>
-      {/* Floating Auth Dock - Shifted further left */}
-      <div className="fixed bottom-6 md:bottom-auto md:left-2 md:top-1/2 md:-translate-y-1/2 left-1/2 -translate-x-1/2 md:translate-x-0 z-50">
-        <div className="flex flex-row md:flex-col gap-4 p-2 md:p-0 bg-black/60 md:bg-transparent backdrop-blur-xl md:backdrop-blur-none border border-white/10 md:border-none rounded-[2rem] md:rounded-none shadow-2xl md:shadow-none">
-          <AnimatePresence mode="wait">
-            {isUserLoading ? (
-              <motion.div key="loading" className="size-12 flex items-center justify-center"><div className="size-4 border-2 border-primary/20 border-t-primary rounded-full animate-spin" /></motion.div>
-            ) : !user ? (
-              <motion.div 
-                key="logged-out"
-                initial={{ opacity: 0, scale: 0.8 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.8 }}
-                className="flex flex-row md:flex-col gap-4"
-              >
-                <Link href="/auth/login">
-                  <motion.div 
-                    whileHover={{ scale: 1.1, y: -5 }}
-                    className="size-12 flex items-center justify-center rounded-2xl bg-black/60 backdrop-blur-xl border border-white/10 text-white/60 hover:text-primary hover:border-primary transition-all group relative"
-                  >
-                    <LogIn className="size-6 group-hover:drop-shadow-[0_0_8px_rgba(127,255,0,0.5)]" />
-                    <span className="hidden md:block absolute left-16 bg-black/80 backdrop-blur-md border border-white/10 px-3 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-widest text-white opacity-0 group-hover:opacity-100 -translate-x-4 group-hover:translate-x-0 transition-all pointer-events-none whitespace-nowrap shadow-2xl">
-                      Login
-                    </span>
-                  </motion.div>
-                </Link>
-                <Link href="/auth/register">
-                  <motion.div 
-                    whileHover={{ scale: 1.1, y: -5 }}
-                    className="size-12 flex items-center justify-center rounded-2xl bg-black/60 backdrop-blur-xl border border-white/10 text-white/60 hover:text-primary hover:border-primary transition-all group relative"
-                  >
-                    <UserPlus className="size-6 group-hover:drop-shadow-[0_0_8px_rgba(127,255,0,0.5)]" />
-                    <span className="hidden md:block absolute left-16 bg-black/80 backdrop-blur-md border border-white/10 px-3 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-widest text-white opacity-0 group-hover:opacity-100 -translate-x-4 group-hover:translate-x-0 transition-all pointer-events-none whitespace-nowrap shadow-2xl">
-                      Register
-                    </span>
-                  </motion.div>
-                </Link>
-              </motion.div>
-            ) : (
-              <motion.div 
-                key="logged-in"
-                initial={{ opacity: 0, scale: 0.8 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.8 }}
-                className="flex flex-row md:flex-col gap-4"
-              >
+      {/* Floating Auth Dock - Hidden on Store Page to avoid clutter */}
+      {!isStorePage && (
+        <div className="fixed bottom-6 md:bottom-auto md:left-2 md:top-1/2 md:-translate-y-1/2 left-1/2 -translate-x-1/2 md:translate-x-0 z-50">
+          <div className="flex flex-row md:flex-col gap-4 p-2 md:p-0 bg-black/60 md:bg-transparent backdrop-blur-xl md:backdrop-blur-none border border-white/10 md:border-none rounded-[2rem] md:rounded-none shadow-2xl md:shadow-none">
+            <AnimatePresence mode="wait">
+              {isUserLoading ? (
+                <motion.div key="loading" className="size-12 flex items-center justify-center"><div className="size-4 border-2 border-primary/20 border-t-primary rounded-full animate-spin" /></motion.div>
+              ) : !user ? (
                 <motion.div 
-                  whileHover={{ scale: 1.1, y: -5 }}
-                  className="size-12 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary font-black text-xs group relative"
+                  key="logged-out"
+                  initial={{ opacity: 0, scale: 0.8 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.8 }}
+                  className="flex flex-row md:flex-col gap-4"
                 >
-                  {user.displayName?.substring(0, 2).toUpperCase() || user.email?.substring(0, 2).toUpperCase() || <UserIcon className="size-5" />}
-                  <span className="hidden md:block absolute left-16 bg-black/80 backdrop-blur-md border border-white/10 px-3 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-widest text-white opacity-0 group-hover:opacity-100 -translate-x-4 group-hover:translate-x-0 transition-all pointer-events-none whitespace-nowrap shadow-2xl">
-                    {user.displayName || 'Profile'}
-                  </span>
+                  <Link href="/auth/login">
+                    <motion.div 
+                      whileHover={{ scale: 1.1, y: -5 }}
+                      className="size-12 flex items-center justify-center rounded-2xl bg-black/60 backdrop-blur-xl border border-white/10 text-white/60 hover:text-primary hover:border-primary transition-all group relative"
+                    >
+                      <LogIn className="size-6 group-hover:drop-shadow-[0_0_8px_rgba(127,255,0,0.5)]" />
+                      <span className="hidden md:block absolute left-16 bg-black/80 backdrop-blur-md border border-white/10 px-3 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-widest text-white opacity-0 group-hover:opacity-100 -translate-x-4 group-hover:translate-x-0 transition-all pointer-events-none whitespace-nowrap shadow-2xl">
+                        Login
+                      </span>
+                    </motion.div>
+                  </Link>
+                  <Link href="/auth/register">
+                    <motion.div 
+                      whileHover={{ scale: 1.1, y: -5 }}
+                      className="size-12 flex items-center justify-center rounded-2xl bg-black/60 backdrop-blur-xl border border-white/10 text-white/60 hover:text-primary hover:border-primary transition-all group relative"
+                    >
+                      <UserPlus className="size-6 group-hover:drop-shadow-[0_0_8px_rgba(127,255,0,0.5)]" />
+                      <span className="hidden md:block absolute left-16 bg-black/80 backdrop-blur-md border border-white/10 px-3 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-widest text-white opacity-0 group-hover:opacity-100 -translate-x-4 group-hover:translate-x-0 transition-all pointer-events-none whitespace-nowrap shadow-2xl">
+                        Register
+                      </span>
+                    </motion.div>
+                  </Link>
                 </motion.div>
-                <motion.button 
-                  whileHover={{ scale: 1.1, y: -5 }}
-                  onClick={() => {
-                    signOut(auth);
-                    router.push('/');
-                  }} 
-                  className="size-12 flex items-center justify-center rounded-2xl bg-red-500/10 backdrop-blur-xl border border-red-500/30 text-red-500 hover:bg-red-500 hover:text-white transition-all group relative"
+              ) : (
+                <motion.div 
+                  key="logged-in"
+                  initial={{ opacity: 0, scale: 0.8 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.8 }}
+                  className="flex flex-row md:flex-col gap-4"
                 >
-                  <LogOut className="size-6" />
-                  <span className="hidden md:block absolute left-16 bg-red-500/80 backdrop-blur-md border border-red-500/10 px-3 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-widest text-white opacity-0 group-hover:opacity-100 -translate-x-4 group-hover:translate-x-0 transition-all pointer-events-none whitespace-nowrap shadow-2xl">
-                    Logout
-                  </span>
-                </motion.button>
-              </motion.div>
-            )}
-          </AnimatePresence>
+                  <motion.div 
+                    whileHover={{ scale: 1.1, y: -5 }}
+                    className="size-12 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary font-black text-xs group relative"
+                  >
+                    {user.displayName?.substring(0, 2).toUpperCase() || user.email?.substring(0, 2).toUpperCase() || <UserIcon className="size-5" />}
+                    <span className="hidden md:block absolute left-16 bg-black/80 backdrop-blur-md border border-white/10 px-3 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-widest text-white opacity-0 group-hover:opacity-100 -translate-x-4 group-hover:translate-x-0 transition-all pointer-events-none whitespace-nowrap shadow-2xl">
+                      {user.displayName || 'Profile'}
+                    </span>
+                  </motion.div>
+                  <motion.button 
+                    whileHover={{ scale: 1.1, y: -5 }}
+                    onClick={() => {
+                      signOut(auth);
+                      router.push('/');
+                    }} 
+                    className="size-12 flex items-center justify-center rounded-2xl bg-red-500/10 backdrop-blur-xl border border-red-500/30 text-red-500 hover:bg-red-500 hover:text-white transition-all group relative"
+                  >
+                    <LogOut className="size-6" />
+                    <span className="hidden md:block absolute left-16 bg-red-500/80 backdrop-blur-md border border-red-500/10 px-3 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-widest text-white opacity-0 group-hover:opacity-100 -translate-x-4 group-hover:translate-x-0 transition-all pointer-events-none whitespace-nowrap shadow-2xl">
+                      Logout
+                    </span>
+                  </motion.button>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
         </div>
-      </div>
+      )}
 
       {/* Main Top Navbar */}
       <nav className="fixed top-4 md:top-8 z-40 w-full flex justify-center px-4">
