@@ -27,7 +27,8 @@ import {
   ShieldCheck,
   Diamond,
   Gift,
-  Home as HomeIcon
+  Home as HomeIcon,
+  Package
 } from "lucide-react";
 import { useState, useMemo, useEffect } from "react";
 import { useToast } from "@/hooks/use-toast";
@@ -35,7 +36,7 @@ import { useFirebase, useCollection, useMemoFirebase } from "@/firebase";
 import { collection, query, orderBy, where, doc } from "firebase/firestore";
 import { setDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { motion, AnimatePresence } from "framer-motion";
-import { useRouter } from "next/navigation";
+import { useRouter } from "navigation";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -68,6 +69,12 @@ const COIN_DATA = [
   { id: 'c1100', amount: "1100 Coins", price: "199₹", type: 'coins', category: 'lifesteal' },
   { id: 'c1800', amount: "1800 Coins", price: "299₹", type: 'coins', category: 'lifesteal' },
   { id: 'c3200', amount: "3200 Coins", price: "499₹", type: 'coins', category: 'lifesteal' },
+];
+
+const KIT_DATA = [
+  { id: 'k-starter', name: "Starter Kit", price: "49₹", type: 'kits', category: 'lifesteal' },
+  { id: 'k-diamond', name: "Diamond Kit", price: "149₹", type: 'kits', category: 'lifesteal' },
+  { id: 'k-netherite', name: "Netherite Kit", price: "299₹", type: 'kits', category: 'lifesteal' },
 ];
 
 export default function StorePage() {
@@ -188,19 +195,18 @@ export default function StorePage() {
 
   const sideMenu = [
     { id: 'home', label: 'Home', icon: <HomeIcon className="size-4" /> },
-    { id: 'ranks', label: 'Global+', icon: <Diamond className="size-4 text-cyan-400" /> },
-    { id: 'coins', label: 'Coins', icon: <Coins className="size-4 text-yellow-400" /> },
-    { id: 'lifesteal', label: 'Lifesteal Realm', icon: <HeartPulse className="size-4 text-red-500" /> },
+    { id: 'lifesteal-ranks', label: 'Lifesteal Ranks', icon: <Diamond className="size-4 text-red-500" /> },
+    { id: 'lifesteal-coins', label: 'Lifesteal Coins', icon: <Coins className="size-4 text-red-500" /> },
+    { id: 'lifesteal-kits', label: 'Lifesteal Kits', icon: <Package className="size-4 text-red-500" /> },
     { id: 'survival', label: 'Survival Realm', icon: <Sword className="size-4 text-primary" /> },
     { id: 'practice', label: 'Practice Realm', icon: <Gamepad2 className="size-4 text-blue-500" /> },
-    { id: 'gifts', label: 'Gift Cards', icon: <Gift className="size-4 text-orange-400" /> },
   ];
 
   const renderContent = () => {
     if (activeCategory === 'home') return <StoreHomeView />;
-    if (activeCategory === 'ranks') return <ItemsView items={RANK_DATA} onAddToCart={addToCart} title="Global Ranks" />;
-    if (activeCategory === 'coins') return <ItemsView items={COIN_DATA} onAddToCart={addToCart} title="Global Coins" isCoin />;
-    if (activeCategory === 'gifts') return <ComingSoonSection mode="Gift Cards" />;
+    if (activeCategory === 'lifesteal-ranks') return <ItemsView items={RANK_DATA} onAddToCart={addToCart} title="Lifesteal Ranks" />;
+    if (activeCategory === 'lifesteal-coins') return <ItemsView items={COIN_DATA} onAddToCart={addToCart} title="Lifesteal Coins" isCoin />;
+    if (activeCategory === 'lifesteal-kits') return <ItemsView items={KIT_DATA} onAddToCart={addToCart} title="Lifesteal Kits" isKit />;
     
     // Realms
     if (activeCategory === 'survival') return <ComingSoonSection mode="Survival" />;
@@ -269,13 +275,13 @@ export default function StorePage() {
                   title="Ninja Rank (+950 Coins)" 
                   price="699₹" 
                   image="https://picsum.photos/seed/ninja/120/120"
-                  onAdd={() => addToCart({ id: 'f-ninja', name: 'Ninja Rank (+950 Coins)', price: '699₹', category: 'Global' })}
+                  onAdd={() => addToCart({ id: 'f-ninja', name: 'Ninja Rank (+950 Coins)', price: '699₹', category: 'Lifesteal' })}
                 />
                 <FeaturedCard 
                   title="9,750 Coins Bundle" 
                   price="1249₹" 
                   image="https://picsum.photos/seed/coinsc/120/120"
-                  onAdd={() => addToCart({ id: 'f-coinsc', name: '9,750 Coins Bundle', price: '1249₹', category: 'Global' })}
+                  onAdd={() => addToCart({ id: 'f-coinsc', name: '9,750 Coins Bundle', price: '1249₹', category: 'Lifesteal' })}
                 />
               </div>
             </div>
@@ -470,7 +476,7 @@ function FeaturedCard({ title, price, image, onAdd }: any) {
   );
 }
 
-function ItemsView({ items, onAddToCart, title, isCoin = false }: any) {
+function ItemsView({ items, onAddToCart, title, isCoin = false, isKit = false }: any) {
   return (
     <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
       <div className="flex items-center justify-between">
@@ -482,7 +488,7 @@ function ItemsView({ items, onAddToCart, title, isCoin = false }: any) {
           <div key={item.id} className="bg-black/40 border border-white/5 rounded-xl p-6 flex flex-col gap-6 hover:border-primary/40 transition-all group">
             <div className="flex justify-between items-start">
               <div className="size-10 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center">
-                {isCoin ? <Coins className="size-5 text-yellow-400" /> : <Diamond className="size-5 text-primary" />}
+                {isCoin ? <Coins className="size-5 text-yellow-400" /> : isKit ? <Package className="size-5 text-primary" /> : <Diamond className="size-5 text-primary" />}
               </div>
               <Badge variant="outline" className="bg-primary/5 text-primary border-primary/20 text-[8px] font-black uppercase tracking-widest">Active</Badge>
             </div>
