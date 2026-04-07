@@ -51,12 +51,12 @@ import { Separator } from "@/components/ui/separator";
 import { cn } from "@/lib/utils";
 
 const RANK_DATA = [
-  { id: 'nova', name: "Nova", price: "69₹", color: "text-blue-400", type: 'ranks', category: 'lifesteal' },
-  { id: 'reaper', name: "Reaper", price: "139₹", color: "text-purple-400", type: 'ranks', category: 'lifesteal' },
-  { id: 'slayer', name: "Slayer", price: "219₹", color: "text-red-400", type: 'ranks', category: 'lifesteal' },
-  { id: 'knight', name: "Knight", price: "299₹", color: "text-cyan-400", type: 'ranks', category: 'lifesteal' },
-  { id: 'void', name: "Void", price: "449₹", color: "text-zinc-400", type: 'ranks', category: 'lifesteal' },
-  { id: 'custom', name: "Custom", price: "649₹", color: "text-primary", type: 'ranks', category: 'lifesteal' },
+  { id: 'nova', name: "Nova Rank", price: "69₹", color: "text-blue-400", type: 'ranks', category: 'lifesteal' },
+  { id: 'reaper', name: "Reaper Rank", price: "139₹", color: "text-purple-400", type: 'ranks', category: 'lifesteal' },
+  { id: 'slayer', name: "Slayer Rank", price: "219₹", color: "text-red-400", type: 'ranks', category: 'lifesteal' },
+  { id: 'knight', name: "Knight Rank", price: "299₹", color: "text-cyan-400", type: 'ranks', category: 'lifesteal' },
+  { id: 'void', name: "Void Rank", price: "449₹", color: "text-zinc-400", type: 'ranks', category: 'lifesteal' },
+  { id: 'custom', name: "Custom Rank", price: "649₹", color: "text-primary", type: 'ranks', category: 'lifesteal' },
 ];
 
 const COIN_DATA = [
@@ -81,6 +81,8 @@ export default function StorePage() {
   const { user, firestore, isUserLoading } = useFirebase();
   const router = useRouter();
   const [activeCategory, setActiveCategory] = useState("home");
+  const [lifestealSubTab, setLifestealSubTab] = useState("ranks");
+  
   const [coupon, setCoupon] = useState("");
   const [appliedCoupon, setAppliedCoupon] = useState<{ code: string, percent: number } | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
@@ -194,20 +196,47 @@ export default function StorePage() {
 
   const sideMenu = [
     { id: 'home', label: 'Home', icon: <HomeIcon className="size-4" /> },
-    { id: 'lifesteal-ranks', label: 'Lifesteal Ranks', icon: <Diamond className="size-4 text-red-500" /> },
-    { id: 'lifesteal-coins', label: 'Lifesteal Coins', icon: <Coins className="size-4 text-red-500" /> },
-    { id: 'lifesteal-kits', label: 'Lifesteal Kits', icon: <Package className="size-4 text-red-500" /> },
+    { id: 'lifesteal', label: 'Lifesteal Realm', icon: <Diamond className="size-4 text-red-500" /> },
     { id: 'survival', label: 'Survival Realm', icon: <Sword className="size-4 text-primary" /> },
     { id: 'practice', label: 'Practice Realm', icon: <Gamepad2 className="size-4 text-blue-500" /> },
   ];
 
   const renderContent = () => {
     if (activeCategory === 'home') return <StoreHomeView />;
-    if (activeCategory === 'lifesteal-ranks') return <ItemsView items={RANK_DATA} onAddToCart={addToCart} title="Lifesteal Ranks" />;
-    if (activeCategory === 'lifesteal-coins') return <ItemsView items={COIN_DATA} onAddToCart={addToCart} title="Lifesteal Coins" isCoin />;
-    if (activeCategory === 'lifesteal-kits') return <ItemsView items={KIT_DATA} onAddToCart={addToCart} title="Lifesteal Kits" isKit />;
     
-    // Realms
+    if (activeCategory === 'lifesteal') {
+      return (
+        <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <h2 className="text-2xl font-black uppercase tracking-tighter">Lifesteal <span className="text-red-500">Realm</span></h2>
+            
+            <div className="flex bg-black/40 p-1 rounded-xl border border-white/5">
+              {['ranks', 'coins', 'kits'].map((tab) => (
+                <button
+                  key={tab}
+                  onClick={() => setLifestealSubTab(tab)}
+                  className={cn(
+                    "px-6 py-2 text-[10px] font-black uppercase tracking-widest rounded-lg transition-all",
+                    lifestealSubTab === tab 
+                      ? "bg-white/10 text-white shadow-xl" 
+                      : "text-white/40 hover:text-white"
+                  )}
+                >
+                  {tab}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="pt-4">
+            {lifestealSubTab === 'ranks' && <ItemsView items={RANK_DATA} onAddToCart={addToCart} title="Lifesteal Ranks" />}
+            {lifestealSubTab === 'coins' && <ItemsView items={COIN_DATA} onAddToCart={addToCart} title="Lifesteal Coins" isCoin />}
+            {lifestealSubTab === 'kits' && <ItemsView items={KIT_DATA} onAddToCart={addToCart} title="Lifesteal Kits" isKit />}
+          </div>
+        </div>
+      );
+    }
+    
     if (activeCategory === 'survival') return <ComingSoonSection mode="Survival" />;
     if (activeCategory === 'practice') return <ComingSoonSection mode="Practice" />;
     
@@ -477,27 +506,39 @@ function FeaturedCard({ title, price, image, onAdd }: any) {
 
 function ItemsView({ items, onAddToCart, title, isCoin = false, isKit = false }: any) {
   return (
-    <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
-      <div className="flex items-center justify-between">
-        <h2 className="text-xl font-black uppercase tracking-tighter">{title}</h2>
-        <Badge variant="outline" className="border-white/10 text-[9px] uppercase font-black">{items.length} Assets</Badge>
+    <div className="space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-500">
+      <div className="flex items-center justify-between px-2">
+        <h3 className="text-lg font-black uppercase tracking-tighter">{title}</h3>
+        <Badge variant="outline" className="border-white/5 text-[8px] uppercase font-black text-white/20">{items.length} Assets</Badge>
       </div>
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
         {items.map((item: any) => (
-          <div key={item.id} className="bg-black/40 border border-white/5 rounded-xl p-6 flex flex-col gap-6 hover:border-primary/40 transition-all group">
-            <div className="flex justify-between items-start">
-              <div className="size-10 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center">
-                {isCoin ? <Coins className="size-5 text-yellow-400" /> : isKit ? <Package className="size-5 text-primary" /> : <Diamond className="size-5 text-primary" />}
+          <div key={item.id} className="bg-zinc-900/60 border border-white/5 rounded-2xl p-6 flex flex-col gap-6 hover:border-primary/20 transition-all group relative overflow-hidden">
+            <div className="flex justify-between items-start relative z-10">
+              <div className="size-12 rounded-xl bg-black/40 border border-white/10 flex items-center justify-center shadow-inner group-hover:scale-105 transition-transform">
+                {isCoin ? <Coins className="size-6 text-primary" /> : isKit ? <Package className="size-6 text-primary" /> : <Diamond className="size-6 text-primary" />}
               </div>
-              <Badge variant="outline" className="bg-primary/5 text-primary border-primary/20 text-[8px] font-black uppercase tracking-widest">Active</Badge>
+              <Badge className="bg-primary/10 text-primary border-primary/20 text-[8px] font-black uppercase tracking-widest px-2 py-1">Active</Badge>
             </div>
-            <div>
-              <h3 className="text-sm font-black uppercase tracking-tight text-white">{item.name || item.amount}</h3>
-              <p className="text-primary font-black text-lg mt-1">{item.price}</p>
+            
+            <div className="space-y-2 relative z-10">
+              <h3 className="text-sm font-black uppercase tracking-tighter text-white/90 group-hover:text-white transition-colors">
+                {item.name || item.amount}
+              </h3>
+              <div className="text-3xl font-black text-primary tracking-tighter drop-shadow-[0_0_10px_rgba(127,255,0,0.2)]">
+                {item.price}
+              </div>
             </div>
-            <Button onClick={() => onAddToCart(item)} className="w-full h-10 bg-white/5 hover:bg-primary hover:text-black border-none text-[9px] font-black uppercase tracking-widest gap-2">
-              <ShoppingCart className="size-3" /> Add
+
+            <Button 
+              onClick={() => onAddToCart(item)} 
+              className="w-full h-11 bg-white/5 hover:bg-primary hover:text-black border-none text-[9px] font-black uppercase tracking-widest gap-2 relative z-10 transition-all active:scale-95"
+            >
+              <ShoppingCart className="size-3" /> Add to cart
             </Button>
+
+            {/* Subtle glow effect */}
+            <div className="absolute -bottom-10 -right-10 size-32 bg-primary/5 blur-3xl rounded-full opacity-0 group-hover:opacity-100 transition-opacity" />
           </div>
         ))}
       </div>
