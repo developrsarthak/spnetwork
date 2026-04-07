@@ -337,7 +337,10 @@ export default function StorePage() {
                     </div>
                     <Separator className="bg-white/5" />
                     <div className="space-y-1.5">
-                      <Label className="text-[9px] font-black uppercase tracking-[0.2em] text-white/30 flex items-center gap-1.5"><Tag className="size-2.5" /> Code</Label>
+                      <div className="flex items-center justify-between">
+                        <Label className="text-[9px] font-black uppercase tracking-[0.2em] text-white/30 flex items-center gap-1.5"><Ticket className="size-2.5" /> Code</Label>
+                        {appliedCoupon && <span className="text-[8px] font-black text-primary uppercase">Active: {appliedCoupon.percent}% OFF</span>}
+                      </div>
                       <div className="flex gap-1.5">
                         <Input placeholder="PROMO" value={coupon} onChange={(e) => setCoupon(e.target.value)} className="bg-black/40 border-white/10 h-9 text-[9px] font-black" />
                         <Button onClick={handleApplyCoupon} size="sm" className="bg-primary text-black font-black uppercase px-4 rounded-lg text-[9px] h-9">Apply</Button>
@@ -348,6 +351,27 @@ export default function StorePage() {
                         <Label className="text-[9px] font-black uppercase tracking-[0.2em] text-white/30 flex items-center gap-1.5"><User className="size-2.5" /> Minecraft IGN</Label>
                         <Input placeholder="In-Game Name" value={ign} onChange={(e) => setIgn(e.target.value)} className="bg-black/40 border-white/10 h-9 text-xs font-bold" />
                       </div>
+                      <div className="space-y-1.5">
+                        <Label className="text-[9px] font-black uppercase tracking-[0.2em] text-white/30 flex items-center gap-1.5">Platform</Label>
+                        <div className="flex gap-2">
+                          <Button 
+                            variant="outline" 
+                            size="sm" 
+                            className={cn("flex-1 h-9 text-[9px] font-black uppercase tracking-widest border-white/10", platform === 'java' ? "bg-primary text-black" : "bg-black/40")}
+                            onClick={() => setPlatform('java')}
+                          >
+                            Java Edition
+                          </Button>
+                          <Button 
+                            variant="outline" 
+                            size="sm" 
+                            className={cn("flex-1 h-9 text-[9px] font-black uppercase tracking-widest border-white/10", platform === 'pe' ? "bg-primary text-black" : "bg-black/40")}
+                            onClick={() => setPlatform('pe')}
+                          >
+                            Bedrock / PE
+                          </Button>
+                        </div>
+                      </div>
                     </div>
                   </div>
                 </ScrollArea>
@@ -355,7 +379,7 @@ export default function StorePage() {
                   <div className="w-full space-y-0.5">
                     <div className="flex justify-between items-center text-[10px]">
                       <span className="font-black uppercase text-white/30 tracking-widest">Subtotal</span>
-                      <span className={`font-black ${appliedCoupon ? 'line-through text-white/20' : 'text-white/60'}`}>{totalRawPrice}₹</span>
+                      <span className={cn("font-black", appliedCoupon ? 'line-through text-white/20' : 'text-white/60')}>{totalRawPrice}₹</span>
                     </div>
                     {appliedCoupon && (
                       <div className="flex justify-between items-center text-[10px]">
@@ -421,10 +445,10 @@ function StoreHomeView({ onAddToCart }: { onAddToCart: (item: any) => void }) {
       {/* Payment Methods */}
       <div className="pt-12 border-t border-white/5">
         <div className="flex flex-wrap justify-center items-center gap-6 md:gap-10 opacity-60">
-          <Image src="https://imgup.infinityfreeapp.com/wp-content/uploads/2025/02/paypal_logo.png" alt="PayPal" width={100} height={30} className="grayscale hover:grayscale-0 transition-all cursor-pointer" unoptimized />
-          <Image src="https://imgup.infinityfreeapp.com/wp-content/uploads/2025/02/upi_logo.png" alt="UPI" width={60} height={30} className="grayscale hover:grayscale-0 transition-all cursor-pointer" unoptimized />
-          <Image src="https://imgup.infinityfreeapp.com/wp-content/uploads/2025/02/apple_pay_logo.png" alt="Apple Pay" width={60} height={30} className="grayscale hover:grayscale-0 transition-all cursor-pointer" unoptimized />
-          <Image src="https://imgup.infinityfreeapp.com/wp-content/uploads/2025/02/google_pay_logo.png" alt="Google Pay" width={60} height={30} className="grayscale hover:grayscale-0 transition-all cursor-pointer" unoptimized />
+          <Image src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/b5/PayPal.svg/1200px-PayPal.svg.png" alt="PayPal" width={100} height={30} className="grayscale hover:grayscale-0 transition-all cursor-pointer h-auto w-auto" unoptimized />
+          <Image src="https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/UPI-Logo-vector.svg/1200px-UPI-Logo-vector.svg.png" alt="UPI" width={60} height={30} className="grayscale hover:grayscale-0 transition-all cursor-pointer h-auto w-auto" unoptimized />
+          <Image src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/b0/Apple_Pay_logo.svg/1200px-Apple_Pay_logo.svg.png" alt="Apple Pay" width={60} height={30} className="grayscale hover:grayscale-0 transition-all cursor-pointer h-auto w-auto" unoptimized />
+          <Image src="https://upload.wikimedia.org/wikipedia/commons/thumb/c/cb/Google_Pay_Logo.svg/1200px-Google_Pay_Logo.svg.png" alt="Google Pay" width={60} height={30} className="grayscale hover:grayscale-0 transition-all cursor-pointer h-auto w-auto" unoptimized />
         </div>
       </div>
       
