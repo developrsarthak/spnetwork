@@ -128,6 +128,8 @@ export function Navbar() {
               <Link
                 key={link.name}
                 href={link.href}
+                target={link.href === "/store" ? "_blank" : undefined}
+                rel={link.href === "/store" ? "noopener noreferrer" : undefined}
                 className={cn(
                   "flex items-center gap-2 py-2 px-3 md:px-4 text-[9px] md:text-xs font-black uppercase tracking-[0.1em] md:tracking-[0.15em] transition-all hover:text-primary whitespace-nowrap rounded-full hover:bg-white/5",
                   pathname === link.href ? "text-primary bg-primary/5" : "text-white/40"

@@ -1,4 +1,3 @@
-
 import Link from "next/link"
 
 export function Footer() {
@@ -30,7 +29,7 @@ export function Footer() {
           <div>
             <h4 className="font-bold mb-4 uppercase text-sm tracking-widest text-primary">Support</h4>
             <ul className="space-y-3">
-              <li><Link href="/store" className="text-muted-foreground hover:text-primary transition-colors">Web Store</Link></li>
+              <li><Link href="/store" target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-primary transition-colors">Web Store</Link></li>
               <li><a href="https://discord.gg/29k8YpmRuY" target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-primary transition-colors">Discord Support</a></li>
               <li><Link href="/terms" className="text-muted-foreground hover:text-primary transition-colors">Terms of Service</Link></li>
             </ul>

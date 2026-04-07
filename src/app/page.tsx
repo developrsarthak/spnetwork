@@ -1,4 +1,3 @@
-
 'use client';
 
 import { Hero } from "@/components/home/Hero"
@@ -58,7 +57,7 @@ export default function Home() {
           <Hero />
         </motion.div>
         
-        <section className="relative z-20 -mt-16 pb-24">
+        <section className="relative z-20 pb-24">
           <div className="container mx-auto px-4 lg:px-8">
             <Announcements />
             
@@ -91,7 +90,7 @@ export default function Home() {
                         {mode.desc}
                       </p>
                       <Button asChild variant="ghost" className="p-0 hover:bg-transparent text-primary font-black uppercase tracking-widest text-[10px] gap-2">
-                        <Link href="/store">Explore Rewards <ArrowRight className="size-3" /></Link>
+                        <Link href="/store" target="_blank" rel="noopener noreferrer">Explore Rewards <ArrowRight className="size-3" /></Link>
                       </Button>
                     </div>
                   </motion.div>
