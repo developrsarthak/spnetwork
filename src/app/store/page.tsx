@@ -441,10 +441,10 @@ function StoreHomeView() {
       {/* Payment Methods */}
       <div className="pt-8 border-t border-white/5">
         <div className="flex flex-wrap justify-center items-center gap-6 md:gap-10 opacity-60 grayscale hover:grayscale-0 transition-all duration-500">
-          <Image src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/b5/PayPal.svg/1200px-PayPal.svg.png" alt="PayPal" width={80} height={20} className="h-auto w-auto" unoptimized />
-          <Image src="https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/UPI-Logo-vector.svg/1200px-UPI-Logo-vector.svg.png" alt="UPI" width={50} height={20} className="h-auto w-auto" unoptimized />
-          <Image src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/b0/Apple_Pay_logo.svg/1200px-Apple_Pay_logo.svg.png" alt="Apple Pay" width={50} height={20} className="h-auto w-auto" unoptimized />
-          <Image src="https://upload.wikimedia.org/wikipedia/commons/thumb/c/cb/Google_Pay_Logo.svg/1200px-Google_Pay_Logo.svg.png" alt="Google Pay" width={50} height={20} className="h-auto w-auto" unoptimized />
+          <Image src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/b5/PayPal.svg/1200px-PayPal.svg.png" alt="PayPal" width={60} height={15} className="h-auto w-auto" unoptimized />
+          <Image src="https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/UPI-Logo-vector.svg/1200px-UPI-Logo-vector.svg.png" alt="UPI" width={40} height={15} className="h-auto w-auto" unoptimized />
+          <Image src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/b0/Apple_Pay_logo.svg/1200px-Apple_Pay_logo.svg.png" alt="Apple Pay" width={40} height={15} className="h-auto w-auto" unoptimized />
+          <Image src="https://upload.wikimedia.org/wikipedia/commons/thumb/c/cb/Google_Pay_Logo.svg/1200px-Google_Pay_Logo.svg.png" alt="Google Pay" width={40} height={15} className="h-auto w-auto" unoptimized />
         </div>
       </div>
       
