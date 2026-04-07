@@ -15,7 +15,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useFirebase, useCollection, useDoc, useMemoFirebase, useFirestore } from "@/firebase";
 import { collection, doc, query, orderBy } from "firebase/firestore";
-import { ShieldCheck, Plus, Trash2, Edit, Save, Ticket, Users, Store, ExternalLink, Newspaper, ShoppingCart, Smartphone, Monitor, Loader2 } from "lucide-react";
+import { ShieldCheck, Plus, Trash2, Edit, Save, Ticket, Users, Store, ExternalLink, Newspaper, ShoppingCart, Smartphone, Monitor, Loader2, BadgeInfo } from "lucide-react";
 import { setDocumentNonBlocking, deleteDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { useToast } from "@/hooks/use-toast";
 import Link from 'next/link';
@@ -30,7 +30,6 @@ export default function AdminPage() {
   const { toast } = useToast();
 
   const adminRoleRef = useMemoFirebase(() => {
-    // Gate query until auth is settled and user is available
     if (isUserLoading || !user || !firestore) return null;
     return doc(firestore, 'admin_roles', user.uid);
   }, [user, firestore, isUserLoading]);
@@ -39,7 +38,6 @@ export default function AdminPage() {
   const hasAccess = user?.email === ADMIN_EMAIL || (!!adminRole && !isAdminRoleLoading);
 
   const staffQuery = useMemoFirebase(() => {
-    // Strictly gate query initialization by auth settlement and access resolution
     if (isUserLoading || isAdminRoleLoading || !user || !hasAccess || !firestore) return null;
     return query(collection(firestore, 'staff_members'), orderBy('order', 'asc'));
   }, [firestore, user, hasAccess, isUserLoading, isAdminRoleLoading]);
@@ -294,12 +292,13 @@ export default function AdminPage() {
                               <TableHead className="text-primary font-black uppercase text-[10px] tracking-widest px-8 h-14">Identity</TableHead>
                               <TableHead className="text-primary font-black uppercase text-[10px] tracking-widest h-14">Platform</TableHead>
                               <TableHead className="text-primary font-black uppercase text-[10px] tracking-widest h-14">Resource</TableHead>
+                              <TableHead className="text-primary font-black uppercase text-[10px] tracking-widest h-14">Sector</TableHead>
                               <TableHead className="text-primary font-black uppercase text-[10px] tracking-widest h-14">Value</TableHead>
                               <TableHead className="text-primary font-black uppercase text-[10px] tracking-widest h-14">Timestamp</TableHead>
                             </TableRow>
                           </TableHeader>
                           <TableBody>
-                            {isOrdersLoading ? <TableRow><TableCell colSpan={5} className="text-center py-12"><Loader2 className="animate-spin text-primary mx-auto" /></TableCell></TableRow> : orders?.map((order) => (
+                            {isOrdersLoading ? <TableRow><TableCell colSpan={6} className="text-center py-12"><Loader2 className="animate-spin text-primary mx-auto" /></TableCell></TableRow> : orders?.map((order) => (
                               <TableRow key={`order-${order.id}`} className="border-white/5 hover:bg-white/5 transition-colors">
                                 <TableCell className="px-8 py-5">
                                   <div className="flex items-center gap-3">
@@ -322,12 +321,24 @@ export default function AdminPage() {
                                   </div>
                                 </TableCell>
                                 <TableCell className="font-bold text-xs text-white/60">{order.itemName}</TableCell>
+                                <TableCell>
+                                  <span className="text-[9px] font-black uppercase tracking-widest text-primary/60 bg-primary/5 px-2 py-1 rounded-md border border-primary/10">
+                                    {order.category || 'Global'}
+                                  </span>
+                                </TableCell>
                                 <TableCell className="font-black text-primary text-xs">{order.price}</TableCell>
                                 <TableCell className="text-[10px] text-white/30 uppercase font-black">
                                   {new Date(order.createdAt).toLocaleString()}
                                 </TableCell>
                               </TableRow>
                             ))}
+                            {orders?.length === 0 && !isOrdersLoading && (
+                              <TableRow>
+                                <TableCell colSpan={6} className="text-center py-24 text-white/20 font-black uppercase tracking-widest text-xs">
+                                  No transaction history found.
+                                </TableCell>
+                              </TableRow>
+                            )}
                           </TableBody>
                         </Table>
                       </div>

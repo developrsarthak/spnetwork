@@ -118,7 +118,7 @@ export default function StorePage() {
       if (existing) {
         return prev.map(i => i.id === item.id ? { ...i, quantity: (i.quantity || 1) + 1 } : i);
       }
-      return [...prev, { ...item, quantity: 1 }];
+      return [...prev, { ...item, quantity: 1, category: item.category || activeCategory }];
     });
     toast({ title: "Added to cart", description: `${item.name || item.amount} added.` });
   };
@@ -173,6 +173,7 @@ export default function StorePage() {
         username: ign,
         platform: platform,
         itemName: `${item.quantity}x ${item.name || item.amount}`,
+        category: item.category || activeCategory,
         price: `${parseInt(item.price.replace(/[^\d]/g, '')) * item.quantity}₹`,
         createdAt: new Date().toISOString(),
         status: "Success"
@@ -268,13 +269,13 @@ export default function StorePage() {
                   title="Ninja Rank (+950 Coins)" 
                   price="699₹" 
                   image="https://picsum.photos/seed/ninja/120/120"
-                  onAdd={() => addToCart({ id: 'f-ninja', name: 'Ninja Rank (+950 Coins)', price: '699₹' })}
+                  onAdd={() => addToCart({ id: 'f-ninja', name: 'Ninja Rank (+950 Coins)', price: '699₹', category: 'Global' })}
                 />
                 <FeaturedCard 
                   title="9,750 Coins Bundle" 
                   price="1249₹" 
                   image="https://picsum.photos/seed/coinsc/120/120"
-                  onAdd={() => addToCart({ id: 'f-coinsc', name: '9,750 Coins Bundle', price: '1249₹' })}
+                  onAdd={() => addToCart({ id: 'f-coinsc', name: '9,750 Coins Bundle', price: '1249₹', category: 'Global' })}
                 />
               </div>
             </div>
