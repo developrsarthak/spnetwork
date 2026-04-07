@@ -7,8 +7,6 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { 
   ShoppingBag, 
   Clock, 
@@ -26,7 +24,14 @@ import {
   Minus,
   User,
   Ticket,
-  Tag
+  Tag,
+  Home as HomeIcon,
+  Crown,
+  Gift,
+  ArrowRight,
+  LogIn,
+  Mail,
+  ShieldCheck
 } from "lucide-react";
 import { useState, useMemo, useEffect } from "react";
 import { useToast } from "@/hooks/use-toast";
@@ -35,6 +40,8 @@ import { collection, query, orderBy, where, doc } from "firebase/firestore";
 import { setDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { motion, AnimatePresence } from "framer-motion";
 import { useRouter } from "next/navigation";
+import Image from "next/image";
+import Link from "next/link";
 import {
   Dialog,
   DialogContent,
@@ -45,6 +52,7 @@ import {
 } from "@/components/ui/dialog";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
+import { cn } from "@/lib/utils";
 
 const RANK_DATA = [
   { id: 'nova', name: "Nova", price: "69₹", color: "text-blue-400", type: 'ranks', category: 'lifesteal' },
@@ -70,22 +78,19 @@ export default function StorePage() {
   const { toast } = useToast();
   const { user, firestore, isUserLoading } = useFirebase();
   const router = useRouter();
+  const [activeCategory, setActiveCategory] = useState("home");
   const [coupon, setCoupon] = useState("");
   const [appliedCoupon, setAppliedCoupon] = useState<{ code: string, percent: number } | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
-
-  // Checkout Info
   const [ign, setIgn] = useState("");
   const [platform, setPlatform] = useState<string>("");
+  const [cart, setCart] = useState<any[]>([]);
 
   useEffect(() => {
     if (user?.displayName && !ign) {
       setIgn(user.displayName);
     }
   }, [user, ign]);
-
-  // Cart State
-  const [cart, setCart] = useState<any[]>([]);
 
   const storeQuery = useMemoFirebase(() => {
     if (isUserLoading || !firestore) return null;
@@ -154,30 +159,16 @@ export default function StorePage() {
       router.push('/auth/login');
       return;
     }
-
     if (cart.length === 0) return;
-
     if (!ign.trim()) {
-      toast({ 
-        variant: "destructive", 
-        title: "IGN Required", 
-        description: "Please enter your Minecraft In-Game Name to receive items." 
-      });
+      toast({ variant: "destructive", title: "IGN Required" });
       return;
     }
-
     if (!platform) {
-      toast({ 
-        variant: "destructive", 
-        title: "Platform Required", 
-        description: "Please select whether you play on Java or PE." 
-      });
+      toast({ variant: "destructive", title: "Platform Required" });
       return;
     }
-
     setIsProcessing(true);
-    
-    // Process each item in cart as an order
     cart.forEach(item => {
       const orderId = doc(collection(firestore, 'orders')).id;
       setDocumentNonBlocking(doc(firestore, 'orders', orderId), {
@@ -191,136 +182,119 @@ export default function StorePage() {
         status: "Success"
       }, { merge: true });
     });
-
     setTimeout(() => {
       setIsProcessing(false);
       setCart([]);
-      toast({ 
-        title: "Order Processed!", 
-        description: "Thank you for your support! Items will be credited shortly." 
-      });
+      toast({ title: "Order Processed!", description: "Thank you for your support!" });
     }, 1500);
   };
 
-  const renderItems = (category: string, type: string) => {
-    if (category === 'survival') return <ComingSoonSection mode="Survival" />;
-    if (category === 'practice' && type !== 'ranks') return <ComingSoonSection mode={`Practice ${type}`} />;
+  const sideMenu = [
+    { id: 'home', label: 'Home', icon: <HomeIcon className="size-4" />, color: 'text-red-500' },
+    { id: 'ranks', label: 'Ranks', icon: <Crown className="size-4 text-cyan-400" /> },
+    { id: 'coins', label: 'Coins', icon: <Coins className="size-4 text-yellow-400" /> },
+    { id: 'lifesteal', label: 'Lifesteal Realm', icon: <HeartPulse className="size-4 text-red-500" /> },
+    { id: 'survival', label: 'Survival Realm', icon: <Sword className="size-4 text-primary" /> },
+    { id: 'practice', label: 'Practice Realm', icon: <Gamepad2 className="size-4 text-blue-500" /> },
+    { id: 'gifts', label: 'Gift Cards', icon: <Gift className="size-4 text-orange-400" /> },
+  ];
 
-    const filtered = storeItems?.filter(item => item.category?.toLowerCase() === category.toLowerCase() && item.type === type) || [];
+  const renderContent = () => {
+    if (activeCategory === 'home') return <StoreHomeView onAddToCart={addToCart} />;
+    if (activeCategory === 'ranks') return <ItemsView items={RANK_DATA} onAddToCart={addToCart} title="Global Ranks" />;
+    if (activeCategory === 'coins') return <ItemsView items={COIN_DATA} onAddToCart={addToCart} title="Global Coins" isCoin />;
+    if (activeCategory === 'gifts') return <ComingSoonSection mode="Gift Cards" />;
     
-    if (isLoading || isUserLoading) return <div className="py-24 flex justify-center"><Loader2 className="animate-spin text-primary" /></div>;
-
-    if (filtered.length === 0) {
-      if (type === 'ranks') {
-        return (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
-            {RANK_DATA.map((rank) => (
-              <StoreItemCard 
-                key={rank.id}
-                title={rank.name} 
-                price={rank.price} 
-                features={["Priority Access", "Exclusive Kit", "Custom Prefix"]} 
-                color={rank.color} 
-                onAddToCart={() => addToCart(rank)}
-              />
-            ))}
-          </div>
-        );
-      }
-      if (type === 'coins') {
-        return (
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
-            {COIN_DATA.map((coin) => (
-              <CoinCard 
-                key={coin.id}
-                amount={coin.amount} 
-                price={coin.price} 
-                onAddToCart={() => addToCart(coin)}
-              />
-            ))}
-          </div>
-        );
-      }
-      if (type === 'offers') {
-        return (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8">
-            <OfferCard 
-              offer={{ id: 'void-c', name: "Void Combo", desc: "Void Rank + 3200 Coins", price: "699₹", realPrice: "948₹", badge: 'Limited' }} 
-              onAddToCart={() => addToCart({ id: 'void-c', name: 'Void Combo', price: '699₹' })}
-            />
-            <OfferCard 
-              offer={{ id: 'cust-c', name: "Custom Combo", desc: "Custom Rank + 3200 Coins", price: "900₹", realPrice: "1148₹", badge: 'Launch' }} 
-              onAddToCart={() => addToCart({ id: 'cust-c', name: 'Custom Combo', price: '900₹' })}
-            />
-          </div>
-        );
-      }
-    }
-    return null;
+    // Realms
+    if (activeCategory === 'survival') return <ComingSoonSection mode="Survival" />;
+    if (activeCategory === 'practice') return <ComingSoonSection mode="Practice" />;
+    
+    const filtered = storeItems?.filter(item => item.category?.toLowerCase() === activeCategory.toLowerCase()) || [];
+    return <ItemsView items={filtered} onAddToCart={addToCart} title={`${activeCategory.charAt(0).toUpperCase() + activeCategory.slice(1)} Assets`} />;
   };
 
   return (
     <div className="flex flex-col min-h-screen bg-black">
       <Navbar />
-      <main className="flex-grow pt-24 md:pt-32 pb-24">
-        <div className="container mx-auto px-4 lg:px-8 max-w-7xl">
+      <main className="flex-grow pt-28 md:pt-36 pb-24 px-4 lg:px-8">
+        <div className="container mx-auto max-w-7xl flex flex-col lg:flex-row gap-8">
           
-          <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="text-center max-w-3xl mx-auto mb-12 md:mb-16">
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 border border-primary/20 mb-6 md:mb-8">
-              <Clock className="size-3 text-primary" />
-              <span className="text-[9px] md:text-xs font-black uppercase tracking-widest text-primary">
-                Launch Special: Extra 10% OFF on all Ranks!
-              </span>
-            </div>
-            <h1 className="text-5xl md:text-7xl lg:text-8xl font-black uppercase font-headline mb-6 tracking-tighter">
-              The <span className="text-primary italic">Webstore</span>
-            </h1>
-          </motion.div>
-
-          <Tabs defaultValue="lifesteal" className="w-full">
-            <div className="flex justify-center mb-8 md:mb-12">
-              <TabsList className="bg-white/5 border border-white/10 p-1 h-12 md:h-16 rounded-xl md:rounded-2xl w-full max-w-lg md:max-w-none md:w-auto overflow-x-auto no-scrollbar">
-                <TabsTrigger value="lifesteal" className="flex-1 md:flex-none md:px-8 rounded-lg md:rounded-xl data-[state=active]:bg-primary data-[state=active]:text-black font-black uppercase tracking-widest text-[10px] md:text-xs gap-2">
-                  <HeartPulse className="size-3 md:size-4" /> Lifesteal
-                </TabsTrigger>
-                <TabsTrigger value="survival" className="flex-1 md:flex-none md:px-8 rounded-lg md:rounded-xl data-[state=active]:bg-primary data-[state=active]:text-black font-black uppercase tracking-widest text-[10px] md:text-xs gap-2">
-                  <Sword className="size-3 md:size-4" /> Survival
-                </TabsTrigger>
-                <TabsTrigger value="practice" className="flex-1 md:flex-none md:px-8 rounded-lg md:rounded-xl data-[state=active]:bg-primary data-[state=active]:text-black font-black uppercase tracking-widest text-[10px] md:text-xs gap-2">
-                  <Gamepad2 className="size-3 md:size-4" /> Practice
-                </TabsTrigger>
-              </TabsList>
+          {/* Sidebar */}
+          <aside className="w-full lg:w-72 shrink-0 space-y-4">
+            {/* Profile Card */}
+            <div className="bg-zinc-900/60 border border-white/5 rounded-2xl p-4 flex items-center gap-4">
+              <div className="size-12 rounded-xl bg-black/40 border border-white/10 relative overflow-hidden shrink-0">
+                <Image 
+                  src={user ? `https://mc-heads.net/avatar/${user.displayName || 'Steve'}/64` : `https://mc-heads.net/avatar/Steve/64`} 
+                  alt="Avatar" 
+                  fill 
+                  unoptimized 
+                />
+              </div>
+              <div className="flex-grow min-w-0">
+                <p className="text-white/40 text-[10px] font-black uppercase tracking-widest">{user ? 'Logged in as' : 'Guest Player'}</p>
+                <h4 className="text-sm font-black text-white truncate">{user?.displayName || 'Guest'}</h4>
+              </div>
+              {!user && (
+                <Button asChild size="sm" variant="outline" className="h-8 rounded-lg text-[10px] font-black border-white/10 hover:bg-white/5">
+                  <Link href="/auth/login">Login</Link>
+                </Button>
+              )}
             </div>
 
-            {['lifesteal', 'survival', 'practice'].map((cat) => (
-              <TabsContent key={cat} value={cat}>
-                <Tabs defaultValue="ranks" className="w-full">
-                  <div className="flex justify-center mb-8 md:mb-10">
-                    <TabsList className="bg-transparent gap-4 md:gap-8 overflow-x-auto no-scrollbar">
-                      <TabsTrigger value="ranks" className="data-[state=active]:text-primary border-b-2 border-transparent data-[state=active]:border-primary rounded-none bg-transparent font-black uppercase tracking-widest text-[10px] md:text-xs px-0 pb-1">Ranks</TabsTrigger>
-                      <TabsTrigger value="coins" className="data-[state=active]:text-primary border-b-2 border-transparent data-[state=active]:border-primary rounded-none bg-transparent font-black uppercase tracking-widest text-[10px] md:text-xs px-0 pb-1">Coins</TabsTrigger>
-                      <TabsTrigger value="offers" className="data-[state=active]:text-primary border-b-2 border-transparent data-[state=active]:border-primary rounded-none bg-transparent font-black uppercase tracking-widest text-[10px] md:text-xs px-0 pb-1">Offers</TabsTrigger>
-                    </TabsList>
-                  </div>
-                  <TabsContent value="ranks">{renderItems(cat, 'ranks')}</TabsContent>
-                  <TabsContent value="coins">{renderItems(cat, 'coins')}</TabsContent>
-                  <TabsContent value="offers">{renderItems(cat, 'offers')}</TabsContent>
-                </Tabs>
-              </TabsContent>
-            ))}
-          </Tabs>
+            {/* Nav Menu */}
+            <nav className="bg-zinc-900/60 border border-white/5 rounded-2xl p-2 space-y-1">
+              {sideMenu.map((item) => (
+                <button
+                  key={item.id}
+                  onClick={() => setActiveCategory(item.id)}
+                  className={cn(
+                    "w-full flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-black uppercase tracking-widest transition-all",
+                    activeCategory === item.id 
+                      ? "bg-white/5 text-primary border-l-2 border-primary" 
+                      : "text-white/40 hover:bg-white/5 hover:text-white"
+                  )}
+                >
+                  {item.icon}
+                  {item.label}
+                </button>
+              ))}
+            </nav>
+          </aside>
+
+          {/* Main Content Area */}
+          <div className="flex-grow space-y-8">
+            {/* Featured Section */}
+            <div className="bg-zinc-900/60 border border-white/5 rounded-3xl p-6 md:p-8">
+              <h3 className="text-white/40 text-[10px] font-black uppercase tracking-widest mb-6">Featured Packages</h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <FeaturedCard 
+                  title="Void Rank (+1800 Coins)" 
+                  price="449₹" 
+                  image="https://picsum.photos/seed/void/200/200"
+                  onAdd={() => addToCart({ id: 'f-void', name: 'Void Rank (+1800 Coins)', price: '449₹' })}
+                />
+                <FeaturedCard 
+                  title="3200 Coins Bundle" 
+                  price="499₹" 
+                  image="https://picsum.photos/seed/coins/200/200"
+                  onAdd={() => addToCart({ id: 'f-coins', name: '3200 Coins Bundle', price: '499₹' })}
+                />
+              </div>
+            </div>
+
+            {/* Dynamic Content */}
+            <div className="bg-zinc-900/60 border border-white/5 rounded-3xl p-8 md:p-12 min-h-[400px]">
+              {renderContent()}
+            </div>
+          </div>
         </div>
       </main>
 
-      {/* Cart Dialog - Compact Centered Modal */}
+      {/* Cart Dialog */}
       <AnimatePresence>
         {cart.length > 0 && (
-          <motion.div 
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.9 }}
-            className="fixed bottom-6 right-6 z-[60]"
-          >
+          <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.9 }} className="fixed bottom-6 right-6 z-[60]">
             <Dialog>
               <DialogTrigger asChild>
                 <Button className="size-14 rounded-full bg-primary text-black shadow-2xl hover:scale-105 transition-transform group relative border-4 border-black/20">
@@ -336,12 +310,9 @@ export default function StorePage() {
                     <ShoppingBag className="size-4 text-primary" /> CART
                   </DialogTitle>
                 </DialogHeader>
-                
                 <ScrollArea className="flex-1">
                   <div className="p-4 space-y-5">
-                    {/* Cart Items List */}
                     <div className="space-y-4">
-                      <Label className="text-[9px] font-black uppercase tracking-[0.2em] text-white/30">Assets</Label>
                       {cart.map((item) => (
                         <div key={item.id} className="flex gap-3 group">
                           <div className="size-11 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center shrink-0">
@@ -350,20 +321,13 @@ export default function StorePage() {
                           <div className="flex-grow">
                             <div className="flex justify-between items-start mb-0.5">
                               <h4 className="font-black uppercase text-[10px] tracking-widest">{item.name || item.amount}</h4>
-                              <Button 
-                                variant="ghost" 
-                                size="icon" 
-                                className="size-5 text-white/20 hover:text-red-500 hover:bg-red-500/10"
-                                onClick={() => removeFromCart(item.id)}
-                              >
-                                <Trash2 className="size-2.5" />
-                              </Button>
+                              <Button variant="ghost" size="icon" className="size-5 text-white/20 hover:text-red-500" onClick={() => removeFromCart(item.id)}><Trash2 className="size-2.5" /></Button>
                             </div>
                             <div className="flex justify-between items-center">
                               <div className="flex items-center gap-1.5 bg-white/5 rounded-md px-1.5 py-0.5">
-                                <Button variant="ghost" size="icon" className="size-4 hover:bg-white/10" onClick={() => updateQuantity(item.id, -1)}><Minus className="size-2" /></Button>
+                                <Button variant="ghost" size="icon" className="size-4" onClick={() => updateQuantity(item.id, -1)}><Minus className="size-2" /></Button>
                                 <span className="text-[9px] font-black w-3 text-center">{item.quantity || 1}</span>
-                                <Button variant="ghost" size="icon" className="size-4 hover:bg-white/10" onClick={() => updateQuantity(item.id, 1)}><Plus className="size-2" /></Button>
+                                <Button variant="ghost" size="icon" className="size-4" onClick={() => updateQuantity(item.id, 1)}><Plus className="size-2" /></Button>
                               </div>
                               <span className="font-black text-primary text-xs">{item.price}</span>
                             </div>
@@ -371,64 +335,22 @@ export default function StorePage() {
                         </div>
                       ))}
                     </div>
-
                     <Separator className="bg-white/5" />
-
-                    {/* Coupon Section */}
                     <div className="space-y-1.5">
-                      <Label className="text-[9px] font-black uppercase tracking-[0.2em] text-white/30 flex items-center gap-1.5">
-                        <Tag className="size-2.5" /> Code
-                      </Label>
+                      <Label className="text-[9px] font-black uppercase tracking-[0.2em] text-white/30 flex items-center gap-1.5"><Tag className="size-2.5" /> Code</Label>
                       <div className="flex gap-1.5">
-                        <Input 
-                          placeholder="PROMO" 
-                          value={coupon}
-                          onChange={(e) => setCoupon(e.target.value)}
-                          className="bg-black/40 border-white/10 rounded-lg h-9 text-[9px] font-black uppercase tracking-widest focus:border-primary/50"
-                        />
-                        <Button onClick={handleApplyCoupon} size="sm" className="bg-primary text-black font-black uppercase px-4 rounded-lg text-[9px] h-9">
-                          Apply
-                        </Button>
+                        <Input placeholder="PROMO" value={coupon} onChange={(e) => setCoupon(e.target.value)} className="bg-black/40 border-white/10 h-9 text-[9px] font-black" />
+                        <Button onClick={handleApplyCoupon} size="sm" className="bg-primary text-black font-black uppercase px-4 rounded-lg text-[9px] h-9">Apply</Button>
                       </div>
                     </div>
-
-                    {/* Identity Collection Form */}
                     <div className="space-y-4 pt-1">
                       <div className="space-y-1.5">
-                        <Label className="text-[9px] font-black uppercase tracking-[0.2em] text-white/30 flex items-center gap-1.5">
-                          <User className="size-2.5" /> Minecraft IGN
-                        </Label>
-                        <Input 
-                          placeholder="In-Game Name" 
-                          value={ign}
-                          onChange={(e) => setIgn(e.target.value)}
-                          className="bg-black/40 border-white/10 rounded-lg h-9 text-xs font-bold"
-                        />
-                      </div>
-                      
-                      <div className="space-y-1.5">
-                        <Label className="text-[9px] font-black uppercase tracking-[0.2em] text-white/30">Platform</Label>
-                        <RadioGroup value={platform} onValueChange={setPlatform} className="grid grid-cols-2 gap-1.5">
-                          <div 
-                            className={`flex items-center space-x-1.5 bg-black/40 px-2 py-2 rounded-lg border transition-all cursor-pointer ${platform === 'java' ? 'border-primary bg-primary/5' : 'border-white/10'}`}
-                            onClick={() => setPlatform('java')}
-                          >
-                            <RadioGroupItem value="java" id="java" className="size-2.5" />
-                            <Label htmlFor="java" className="font-black text-[8px] uppercase tracking-widest cursor-pointer">JAVA</Label>
-                          </div>
-                          <div 
-                            className={`flex items-center space-x-1.5 bg-black/40 px-2 py-2 rounded-lg border transition-all cursor-pointer ${platform === 'pe' ? 'border-primary bg-primary/5' : 'border-white/10'}`}
-                            onClick={() => setPlatform('pe')}
-                          >
-                            <RadioGroupItem value="pe" id="pe" className="size-2.5" />
-                            <Label htmlFor="pe" className="font-black text-[8px] uppercase tracking-widest cursor-pointer">PE</Label>
-                          </div>
-                        </RadioGroup>
+                        <Label className="text-[9px] font-black uppercase tracking-[0.2em] text-white/30 flex items-center gap-1.5"><User className="size-2.5" /> Minecraft IGN</Label>
+                        <Input placeholder="In-Game Name" value={ign} onChange={(e) => setIgn(e.target.value)} className="bg-black/40 border-white/10 h-9 text-xs font-bold" />
                       </div>
                     </div>
                   </div>
                 </ScrollArea>
-
                 <DialogFooter className="p-4 bg-zinc-950 flex-col sm:flex-col gap-3 border-t border-white/5 shrink-0">
                   <div className="w-full space-y-0.5">
                     <div className="flex justify-between items-center text-[10px]">
@@ -437,25 +359,18 @@ export default function StorePage() {
                     </div>
                     {appliedCoupon && (
                       <div className="flex justify-between items-center text-[10px]">
-                        <span className="font-black uppercase text-primary tracking-widest flex items-center gap-1">
-                          <Ticket className="size-2.5" /> {appliedCoupon.code}
-                        </span>
+                        <span className="font-black uppercase text-primary tracking-widest flex items-center gap-1"><Ticket className="size-2.5" /> {appliedCoupon.code}</span>
                         <span className="font-black text-primary">-{totalRawPrice - discountedPrice}₹</span>
                       </div>
                     )}
                     <Separator className="bg-white/5 my-2" />
                     <div className="flex justify-between items-end">
                       <span className="text-[10px] font-black uppercase tracking-[0.2em]">Total</span>
-                      <span className="text-2xl font-black text-primary tracking-tighter drop-shadow-[0_0_10px_rgba(127,255,0,0.3)]">{discountedPrice}₹</span>
+                      <span className="text-2xl font-black text-primary tracking-tighter">{discountedPrice}₹</span>
                     </div>
                   </div>
-                  <Button 
-                    className="w-full h-11 rounded-lg bg-primary text-black font-black uppercase tracking-widest text-[10px] gap-2 shadow-[0_0_20px_rgba(127,255,0,0.1)] hover:scale-[1.01] transition-transform"
-                    onClick={handleCheckout}
-                    disabled={isProcessing}
-                  >
-                    {isProcessing ? <Loader2 className="size-3 animate-spin" /> : <CreditCard className="size-3" />}
-                    Checkout
+                  <Button className="w-full h-11 bg-primary text-black font-black uppercase tracking-widest text-[10px]" onClick={handleCheckout} disabled={isProcessing}>
+                    {isProcessing ? <Loader2 className="size-3 animate-spin" /> : <CreditCard className="size-3" />} Checkout
                   </Button>
                 </DialogFooter>
               </DialogContent>
@@ -469,76 +384,99 @@ export default function StorePage() {
   );
 }
 
-function StoreItemCard({ title, price, features, color, onAddToCart }: any) {
+function StoreHomeView({ onAddToCart }: { onAddToCart: (item: any) => void }) {
   return (
-    <div className="glass-card rounded-[1.5rem] md:rounded-[2rem] p-6 md:p-8 border-white/5 hover:border-primary/40 transition-all flex flex-col group h-full">
-      <div className="mb-6 md:mb-8 text-center">
-        <h3 className={`text-2xl md:text-3xl font-black uppercase tracking-tighter mb-1 ${color}`}>{title}</h3>
-        <div className="text-2xl md:text-3xl font-black text-white">{price}</div>
+    <div className="space-y-12 animate-in fade-in slide-in-from-bottom-4 duration-700">
+      <div className="text-center space-y-4">
+        <h2 className="text-3xl md:text-4xl font-black uppercase tracking-tighter">SPNETWORK Store</h2>
+        <div className="h-1 w-24 bg-primary mx-auto rounded-full" />
       </div>
-      <ul className="space-y-3 md:space-y-4 mb-8 md:mb-10 flex-grow">
-        {features.map((feature: string, fIdx: number) => (
-          <li key={fIdx} className="flex items-center gap-2 md:gap-3 text-xs md:text-sm font-bold text-white/50">
-            <Check className="size-3 md:size-4 text-primary shrink-0" /> {feature}
-          </li>
-        ))}
-      </ul>
-      <Button 
-        variant="outline" 
-        onClick={onAddToCart}
-        className="w-full h-11 md:h-12 rounded-xl border-white/10 hover:bg-primary hover:text-black text-[10px] md:text-xs font-black uppercase tracking-widest transition-all gap-2"
-      >
-        <ShoppingCart className="size-3 md:size-4" /> Add to Cart
+
+      <div className="space-y-8 max-w-2xl mx-auto">
+        <div className="space-y-4">
+          <h4 className="text-sm font-black uppercase tracking-widest flex items-center gap-2">
+            <Mail className="size-4 text-primary" /> Welcome
+          </h4>
+          <p className="text-white/50 text-xs md:text-sm leading-relaxed font-medium">
+            If you have made a purchase but haven't received it then please make a ticket in our support Discord server for help. Any billing issues or other payment-related inquiries can be sent by creating a ticket on our support Discord server, where you will receive a response within 48 hours.
+          </p>
+          <p className="text-white/50 text-xs md:text-sm font-medium">
+            Or use our Contact Email: <span className="text-red-500 font-black">support@spnetwork.in</span>
+          </p>
+        </div>
+
+        <div className="space-y-4">
+          <h4 className="text-sm font-black uppercase tracking-widest flex items-center gap-2">
+            <ShieldCheck className="size-4 text-primary" /> Refund policy
+          </h4>
+          <p className="text-white/50 text-xs md:text-sm leading-relaxed font-medium">
+            All payments are final and non-refundable. Initiating a chargeback or opening a PayPal dispute will result in a permanent and irreversible ban from all of our servers and other Minecraft stores.
+          </p>
+          <p className="text-white/40 text-[10px] md:text-xs font-medium italic">
+            Please note that it may take between 1 to 20 minutes for your purchase to be credited in-game. If you haven't been credited after this time frame, kindly create a support ticket on our support Discord with proof of purchase, and we will investigate your issue.
+          </p>
+        </div>
+      </div>
+
+      {/* Payment Methods */}
+      <div className="pt-12 border-t border-white/5">
+        <div className="flex flex-wrap justify-center items-center gap-6 md:gap-10 opacity-60">
+          <Image src="https://imgup.infinityfreeapp.com/wp-content/uploads/2025/02/paypal_logo.png" alt="PayPal" width={100} height={30} className="grayscale hover:grayscale-0 transition-all cursor-pointer" unoptimized />
+          <Image src="https://imgup.infinityfreeapp.com/wp-content/uploads/2025/02/upi_logo.png" alt="UPI" width={60} height={30} className="grayscale hover:grayscale-0 transition-all cursor-pointer" unoptimized />
+          <Image src="https://imgup.infinityfreeapp.com/wp-content/uploads/2025/02/apple_pay_logo.png" alt="Apple Pay" width={60} height={30} className="grayscale hover:grayscale-0 transition-all cursor-pointer" unoptimized />
+          <Image src="https://imgup.infinityfreeapp.com/wp-content/uploads/2025/02/google_pay_logo.png" alt="Google Pay" width={60} height={30} className="grayscale hover:grayscale-0 transition-all cursor-pointer" unoptimized />
+        </div>
+      </div>
+      
+      <p className="text-center text-white/20 text-[9px] font-black uppercase tracking-[0.4em]">
+        SPNETWORK © {new Date().getFullYear()}. All rights reserved.
+      </p>
+    </div>
+  );
+}
+
+function FeaturedCard({ title, price, image, onAdd }: any) {
+  return (
+    <div className="bg-black/20 border border-white/5 rounded-2xl p-4 flex items-center gap-4 hover:border-primary/20 transition-all group">
+      <div className="size-16 rounded-xl bg-white/5 overflow-hidden shrink-0 relative">
+        <Image src={image} alt="Package" fill className="object-cover group-hover:scale-110 transition-transform" unoptimized />
+      </div>
+      <div className="flex-grow min-w-0">
+        <h4 className="text-xs font-black text-white uppercase tracking-tight truncate">{title}</h4>
+        <p className="text-primary font-black text-xs">{price}</p>
+      </div>
+      <Button size="icon" variant="ghost" className="size-10 rounded-xl hover:bg-primary hover:text-black shrink-0" onClick={onAdd}>
+        <Plus className="size-4" />
       </Button>
     </div>
   );
 }
 
-function CoinCard({ amount, price, onAddToCart }: any) {
+function ItemsView({ items, onAddToCart, title, isCoin = false }: any) {
   return (
-    <div className="glass-card rounded-xl md:rounded-2xl p-4 md:p-6 flex flex-col gap-4 md:gap-6 hover:border-primary/30 transition-all bg-white/5 border-white/5 h-full">
+    <div className="space-y-10 animate-in fade-in slide-in-from-bottom-4 duration-500">
       <div className="flex items-center justify-between">
-        <Coins className="size-5 md:size-6 text-yellow-400" />
-        <Badge variant="outline" className="border-white/10 text-[8px] md:text-[9px] font-black uppercase text-white/40">Coins</Badge>
+        <h2 className="text-2xl font-black uppercase tracking-tighter">{title}</h2>
+        <Badge variant="outline" className="border-white/10 text-[10px] uppercase font-black">{items.length} Assets</Badge>
       </div>
-      <div>
-        <div className="text-xl md:text-2xl font-black uppercase tracking-tight text-white leading-tight">{amount}</div>
-        <div className="text-base md:text-lg text-primary font-black mt-1">{price}</div>
-      </div>
-      <Button 
-        onClick={onAddToCart}
-        size="sm"
-        className="w-full bg-white/5 hover:bg-primary hover:text-black border-none text-[9px] md:text-[10px] font-black uppercase mt-auto gap-2"
-      >
-        <Plus className="size-3" /> Add
-      </Button>
-    </div>
-  );
-}
-
-function OfferCard({ offer, onAddToCart }: any) {
-  return (
-    <div className="glass-card relative overflow-hidden rounded-[1.5rem] md:rounded-[2.5rem] p-6 md:p-10 border-white/10 hover:border-primary/40 transition-all duration-500 bg-white/5 h-full flex flex-col">
-      <div className="absolute top-4 right-4 md:top-8 md:right-8">
-        <Badge className="bg-primary text-black font-black uppercase text-[8px] md:text-[10px] px-3 md:px-4 py-1 rounded-full tracking-widest">{offer.badge}</Badge>
-      </div>
-      <div className="flex flex-col h-full relative z-10">
-        <div className="mb-6 md:mb-8">
-          <h3 className="text-3xl md:text-4xl font-black uppercase tracking-tight mb-2">{offer.name}</h3>
-          <p className="text-white/60 font-medium text-sm md:text-base">{offer.desc}</p>
-        </div>
-        <div className="mt-auto pt-6 md:pt-8 border-t border-white/10">
-          <div className="flex items-baseline gap-3 md:gap-4 mb-6">
-            <span className="text-4xl md:text-5xl font-black text-white">{offer.price}</span>
-            {offer.realPrice && <span className="text-xl md:text-2xl text-white/30 line-through">{offer.realPrice}</span>}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        {items.map((item: any) => (
+          <div key={item.id} className="bg-black/40 border border-white/5 rounded-2xl p-6 flex flex-col gap-6 hover:border-primary/40 transition-all group">
+            <div className="flex justify-between items-start">
+              <div className="size-12 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center">
+                {isCoin ? <Coins className="size-6 text-yellow-400" /> : <Crown className="size-6 text-primary" />}
+              </div>
+              <Badge variant="outline" className="bg-primary/5 text-primary border-primary/20 text-[9px] font-black uppercase tracking-widest">Active</Badge>
+            </div>
+            <div>
+              <h3 className="text-lg font-black uppercase tracking-tight text-white">{item.name || item.amount}</h3>
+              <p className="text-primary font-black text-xl mt-1">{item.price}</p>
+            </div>
+            <Button onClick={() => onAddToCart(item)} className="w-full h-11 bg-white/5 hover:bg-primary hover:text-black border-none text-[10px] font-black uppercase tracking-widest gap-2">
+              <ShoppingCart className="size-4" /> Add to Cart
+            </Button>
           </div>
-          <Button 
-            onClick={onAddToCart}
-            className="w-full h-14 md:h-16 bg-primary hover:bg-primary/90 text-black font-black text-lg md:text-xl rounded-xl md:rounded-2xl uppercase tracking-widest shadow-2xl transition-all gap-3"
-          >
-            <ShoppingCart className="size-6" /> Add Bundle to Cart
-          </Button>
-        </div>
+        ))}
       </div>
     </div>
   );
@@ -546,11 +484,11 @@ function OfferCard({ offer, onAddToCart }: any) {
 
 function ComingSoonSection({ mode }: { mode: string }) {
   return (
-    <div className="py-16 md:py-24 flex flex-col items-center justify-center text-center space-y-4 md:space-y-6 bg-white/5 rounded-[2rem] md:rounded-[3rem] border border-white/5 w-full">
-      <Construction className="size-10 md:size-12 text-primary/40 animate-pulse-subtle" />
+    <div className="py-24 flex flex-col items-center justify-center text-center space-y-6">
+      <Construction className="size-12 text-primary/40 animate-pulse-subtle" />
       <div>
-        <h2 className="text-3xl md:text-4xl font-black uppercase tracking-tighter mb-1">{mode} <span className="text-primary">Mode</span></h2>
-        <p className="text-white/30 font-bold uppercase tracking-widest text-[10px] md:text-xs">Preparing for deployment...</p>
+        <h2 className="text-4xl font-black uppercase tracking-tighter mb-1">{mode} <span className="text-primary">Mode</span></h2>
+        <p className="text-white/30 font-bold uppercase tracking-widest text-xs">Preparing for deployment...</p>
       </div>
     </div>
   );
