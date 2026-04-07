@@ -1,14 +1,16 @@
+
 "use client"
 
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
 import { cn } from "@/lib/utils"
-import { Home, Scale, CheckSquare, ShoppingBag, ShieldCheck, LogIn, UserPlus, LogOut, ShieldAlert, User as UserIcon } from "lucide-react"
+import { Home, Scale, CheckSquare, ShoppingBag, ShieldCheck, LogIn, UserPlus, LogOut, ShieldAlert, User as UserIcon, ArrowLeft } from "lucide-react"
 import { useFirebase, useAuth, useFirestore, useDoc, useMemoFirebase } from "@/firebase"
 import { signOut } from "firebase/auth"
 import { doc } from "firebase/firestore"
 import { motion, AnimatePresence } from "framer-motion"
 import { useEffect } from "react"
+import { Button } from "@/components/ui/button"
 
 const NAV_LINKS = [
   { name: "Home", href: "/", icon: <Home className="size-4" /> },
@@ -42,6 +44,17 @@ export function Navbar() {
       router.push('/admin');
     }
   }, [isAdmin, pathname, router, isUserLoading]);
+
+  const handleBackToHome = () => {
+    // Attempt to close the tab if it was opened in a new tab
+    if (typeof window !== 'undefined') {
+      window.close();
+      // Fallback: if the tab doesn't close (browser restriction), navigate home
+      setTimeout(() => {
+        router.push('/');
+      }, 100);
+    }
+  };
 
   return (
     <>
@@ -121,43 +134,62 @@ export function Navbar() {
       )}
 
       {/* Main Top Navbar */}
-      <nav className="fixed top-4 md:top-8 z-40 w-full flex justify-center px-4">
-        <motion.div 
-          initial={{ y: -50, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          className="bg-black/40 backdrop-blur-xl border border-white/10 rounded-full px-4 md:px-6 h-12 md:h-14 flex items-center shadow-[0_10px_40px_rgba(0,0,0,0.5)] max-w-full overflow-hidden"
-        >
-          <div className="flex items-center gap-0.5 md:gap-2 overflow-x-auto no-scrollbar scroll-smooth">
-            {!isAdmin && NAV_LINKS.map((link) => (
-              <Link
-                key={link.name}
-                href={link.href}
-                target={link.href === "/store" ? "_blank" : undefined}
-                rel={link.href === "/store" ? "noopener noreferrer" : undefined}
-                className={cn(
-                  "flex items-center gap-2 py-2 px-3 md:px-4 text-[9px] md:text-xs font-black uppercase tracking-[0.1em] md:tracking-[0.15em] transition-all hover:text-primary whitespace-nowrap rounded-full hover:bg-white/5",
-                  pathname === link.href ? "text-primary bg-primary/5" : "text-white/40"
-                )}
-              >
-                <span className="hidden md:inline">{link.name}</span>
-                <span className="md:hidden">{link.icon}</span>
-              </Link>
-            ))}
-            
-            {isAdmin && (
-              <Link
-                href="/admin"
-                className={cn(
-                  "flex items-center gap-2 py-2 px-3 md:px-4 text-[9px] md:text-xs font-black uppercase tracking-[0.1em] transition-all hover:text-red-500 whitespace-nowrap rounded-full bg-red-500/5",
-                  pathname === "/admin" ? "text-red-500" : "text-red-500/60"
-                )}
-              >
-                <ShieldAlert className="size-3 md:size-4" />
-                <span className="font-black uppercase tracking-widest">Management Panel</span>
-              </Link>
-            )}
-          </div>
-        </motion.div>
+      <nav className={cn(
+        "fixed top-4 md:top-8 z-40 w-full flex px-4 transition-all duration-500",
+        isStorePage ? "justify-start" : "justify-center"
+      )}>
+        {!isStorePage ? (
+          <motion.div 
+            initial={{ y: -50, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            className="bg-black/40 backdrop-blur-xl border border-white/10 rounded-full px-4 md:px-6 h-12 md:h-14 flex items-center shadow-[0_10px_40px_rgba(0,0,0,0.5)] max-w-full overflow-hidden"
+          >
+            <div className="flex items-center gap-0.5 md:gap-2 overflow-x-auto no-scrollbar scroll-smooth">
+              {!isAdmin && NAV_LINKS.map((link) => (
+                <Link
+                  key={link.name}
+                  href={link.href}
+                  target={link.href === "/store" ? "_blank" : undefined}
+                  rel={link.href === "/store" ? "noopener noreferrer" : undefined}
+                  className={cn(
+                    "flex items-center gap-2 py-2 px-3 md:px-4 text-[9px] md:text-xs font-black uppercase tracking-[0.1em] md:tracking-[0.15em] transition-all hover:text-primary whitespace-nowrap rounded-full hover:bg-white/5",
+                    pathname === link.href ? "text-primary bg-primary/5" : "text-white/40"
+                  )}
+                >
+                  <span className="hidden md:inline">{link.name}</span>
+                  <span className="md:hidden">{link.icon}</span>
+                </Link>
+              ))}
+              
+              {isAdmin && (
+                <Link
+                  href="/admin"
+                  className={cn(
+                    "flex items-center gap-2 py-2 px-3 md:px-4 text-[9px] md:text-xs font-black uppercase tracking-[0.1em] transition-all hover:text-red-500 whitespace-nowrap rounded-full bg-red-500/5",
+                    pathname === "/admin" ? "text-red-500" : "text-red-500/60"
+                  )}
+                >
+                  <ShieldAlert className="size-3 md:size-4" />
+                  <span className="font-black uppercase tracking-widest">Management Panel</span>
+                </Link>
+              )}
+            </div>
+          </motion.div>
+        ) : (
+          <motion.div
+            initial={{ x: -20, opacity: 0 }}
+            animate={{ x: 0, opacity: 1 }}
+          >
+            <Button 
+              onClick={handleBackToHome}
+              variant="outline"
+              className="bg-black/40 backdrop-blur-xl border-white/10 hover:bg-white/5 text-white/60 hover:text-white rounded-2xl h-12 px-6 gap-3 font-black uppercase tracking-widest text-[10px] transition-all group shadow-2xl"
+            >
+              <ArrowLeft className="size-4 group-hover:-translate-x-1 transition-transform" />
+              Back to Home
+            </Button>
+          </motion.div>
+        )}
       </nav>
     </>
   )
